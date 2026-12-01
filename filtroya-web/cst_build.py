@@ -379,6 +379,9 @@ def pagina(path, title, desc, h1, cuerpo, marca=None, hero=None, crumbs=None, ld
         title = " | ".join(partes)
         if len(title) > _TM: title = re.sub(r"(\s+(?:de|en|y|a|la|el|los|las|con|para|del|que|o|u|al))+$", "", title[:_TM].rsplit(" ", 1)[0].rstrip(" ,|-:"))
     if marca and len(title) < 38 and len(title) + 20 <= _TM and "Servicio técnico" not in title: title += " | Servicio técnico"
+    if CFG.get("intl") and marca and path == base(marca) and title.endswith("| A domicilio"):      # portada de la ciudad: título con los equipos (palabras clave)
+        _nt = title[:-len("A domicilio")] + LOC(cap(junta([EQ[e][2] for e in M[marca]["equipos"][:3]])))
+        if len(_nt) <= _TM: title = _nt
     if len(desc) < 125 and len(desc) + 38 <= 158 and not noindex: desc = desc.rstrip(" ") + " Atención a domicilio y por WhatsApp."
     if len(desc) > 158:
         oraciones = re.split(r"(?<=\.)\s+", desc); acum = ""
@@ -480,8 +483,8 @@ def _enlaces_pro(m, path, chips_b, nm, url):
     if CFG.get("intl"):      # solo ciudades del mismo país; nunca enlaces a otros países
         from cst_sitio import INTL_PAISES, DOM_INTL
         _pre = CFG["prefijo"]
-        _en = lambda rp: _pre == rp or _pre.startswith(rp + "/") or (_pre == "" and rp == "/colombia")   # el sitio raíz (Cali) pertenece a Colombia
-        _hermanas = [(cn, cr) for pn, r, ci, cs, cc in INTL_PAISES for cn, cr in cs if _en(r.rstrip("/")) and cr.rstrip("/") != _pre]
+        _en = lambda rp, pn: _pre == rp or _pre.startswith(rp + "/") or (_pre == "" and pn == CFG["pais"])   # el sitio raíz pertenece a su país
+        _hermanas = [(cn, cr) for pn, r, ci, cs, cc in INTL_PAISES for cn, cr in cs if _en(r.rstrip("/"), pn) and cr.rstrip("/") != _pre]
         if _hermanas:
             otros = sec(f"Servicio técnico {N} en otras ciudades de {CFG['pais']}", "<p>" + "".join(f'<a class="pill" href="{DOM_INTL}{cr}">Servicio técnico {N} en {esc(cn)}</a>' for cn, cr in _hermanas) + "</p>", alt=True)
     return interno + externo + otros + sec(f"Búsquedas relacionadas con {N} en {CFG['ciudad']}", chips_b)

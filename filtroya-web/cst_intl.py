@@ -9,7 +9,8 @@ sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 from cst_sitio import MARCA_I as SLUG, NOMBRE_MARCA_I as NB, DOM_INTL as DOM, RAIZ
 from cst_datos import M as _M, EQ as _EQ
 INTRO = {"frigidaire": "Frigidaire es una marca de electrodomésticos de origen estadounidense, hoy parte del grupo Electrolux",
-         "general-electric": "General Electric (GE Appliances) es una marca de electrodomésticos de origen estadounidense, hoy parte del grupo Haier"}[SLUG]
+         "general-electric": "General Electric (GE Appliances) es una marca de electrodomésticos de origen estadounidense, hoy parte del grupo Haier",
+         "lg": "LG es una marca surcoreana de electrodomésticos y electrónica, con refrigeradores, lavadoras, secadoras, lavavajillas y aires acondicionados muy extendidos en toda Latinoamérica"}[SLUG]
 _EQS = [e for e in _M[SLUG]["equipos"] if not e.startswith("tv-")]
 def eqtxt(slug_pais):
     """Equipos de la marca con el vocabulario del país (nevera, refrigerador o refrigeradora)."""
@@ -30,8 +31,8 @@ PAISES = [   # (carpeta, nombre, locale, ciudades[(carpeta, nombre, resumen)], e
     ("chile", "Chile", "es-CL", [("", "Santiago", "las 52 comunas de la Región Metropolitana")], "refrigeradores, lavadoras, secadoras, cocinas y centros de lavado", "cl"),
 ]
 WA_HUB = {"colombia": "573013810242", "ecuador": "593980398179"}      # países con varias ciudades: mismo WhatsApp en todas
-ROOT = ("colombia", "cali") if RAIZ == "cali" else ("panama", "")     # (país, ciudad) que vive en la raíz del dominio (portada del sitio)
-ROOTNAME = "Cali" if RAIZ == "cali" else "Panamá"
+ROOT = {"cali": ("colombia", "cali"), "chile": ("chile", "")}.get(RAIZ, ("panama", ""))     # (país, ciudad) que vive en la raíz del dominio (portada del sitio)
+ROOTNAME = {"cali": "Cali", "chile": "Santiago"}.get(RAIZ, "Panamá")
 def DIRP(p, c=""):
     ck = c[0] if c else ""
     if (p[0], ck) == ROOT: return OUT
@@ -40,12 +41,12 @@ def RUTA(p): return "/" if (p[0], "") == ROOT else f"/{p[0]}/"
 def CU(p, c): return "/" if (p[0], c[0]) == ROOT else f"/{p[0]}/{c[0]}/"          # ruta de una ciudad
 def REL(p, c): return "" if (p[0], c[0]) == ROOT else (f"{p[0]}/" + (c[0] + "/" if c[0] else ""))
 PAISES = [p[:4] + (eqtxt(p[0]),) + p[5:] for p in PAISES]
-if RAIZ == "cali": PAISES = [x for x in PAISES if x[0] == "colombia"] + [x for x in PAISES if x[0] != "colombia"]      # Colombia primero
+if RAIZ in ("cali", "chile"): _r = ROOT[0]; PAISES = [x for x in PAISES if x[0] == _r] + [x for x in PAISES if x[0] != _r]      # el país de la portada primero
 PAISES = [p for p in PAISES if all((DIRP(p, c) / "index.html").exists() for c in p[3])]
 URLP = {p[0]: RUTA(p) for p in PAISES}
 _P0 = OUT
 CSSV = re.search(r"site\.css\?v=([0-9a-f]+)", (_P0 / "index.html").read_text(encoding="utf-8")).group(1)
-PAL = {"frigidaire": ("#c8102e", "#1f2a44", "#fff", "#fbf3f4", "#f8dde1", "#6e0719"), "general-electric": ("#005eb8", "#00a3e0", "#fff", "#eef5fb", "#d7e8f6", "#003464")}[SLUG]
+PAL = {"frigidaire": ("#c8102e", "#1f2a44", "#fff", "#fbf3f4", "#f8dde1", "#6e0719"), "general-electric": ("#005eb8", "#00a3e0", "#fff", "#eef5fb", "#d7e8f6", "#003464"), "lg": ("#a50034", "#3a3a3a", "#fff", "#fbf1f4", "#f3d5de", "#6b0022")}[SLUG]
 NOMBRE = "Servicio Técnico Frigidaire Latinoamérica"
 sec = lambda t, b, alt=False, id=None: f'<section class="s{" alt" if alt else ""}"{f" id={chr(34)}{id}{chr(34)}" if id else ""}><div class="w"><h2>{t}</h2>{b}</div></section>'
 flag = lambda cc, w=21, h=14: f'<img class="flag" src="/img/flags/{cc}.svg" alt="Bandera de {{}}" width="{w}" height="{h}">'
