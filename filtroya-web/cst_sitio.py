@@ -350,7 +350,7 @@ RAIZ = os.environ.get("CST_RAIZ", "panama")       # ciudad que vive en la raíz 
 if RAIZ == "cali": INTL["i_cali"] = ("", ""); INTL["i_panama"] = ("panama", "")
 if RAIZ == "chile": INTL["chile"] = ("", ""); INTL["i_panama"] = ("panama", "")
 MARCA_I = os.environ.get("CST_MARCA", "frigidaire")       # marca del sitio internacional: frigidaire | general-electric
-_MARCAS_I = {"lg": ("LG", "https://serviciotecnicolg.com"), "frigidaire": ("Frigidaire", "https://serviciotecnicofrigidaire.com"), "general-electric": ("General Electric", "https://serviciotecnicogeneralelectric.com")}
+_MARCAS_I = {"lg": ("LG", "https://centrodeserviciotecnicolg.com"), "frigidaire": ("Frigidaire", "https://serviciotecnicofrigidaire.com"), "general-electric": ("General Electric", "https://serviciotecnicogeneralelectric.com")}
 NOMBRE_MARCA_I, DOM_INTL = _MARCAS_I[MARCA_I]
 # países publicados en el sitio internacional: (nombre, ruta, ciudad principal). Se usa para el enlazado entre países y la portada.
 INTL_PAISES = [("Panamá", "/panama/" if RAIZ in ("cali", "chile") else "/", "Panamá", [], "pa"), ("Costa Rica", "/costa-rica/", "San José", [], "cr"), ("Guatemala", "/guatemala/", "Ciudad de Guatemala", [], "gt"), ("El Salvador", "/el-salvador/", "San Salvador", [], "sv"),

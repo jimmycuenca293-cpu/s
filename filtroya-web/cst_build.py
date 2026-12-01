@@ -227,6 +227,35 @@ if CFG.get("sin_recorte"):
 .why{display:grid;gap:14px}@media(min-width:800px){.why{grid-template-columns:repeat(3,1fr)}}.why .card h3{color:var(--c)}
 .wab{display:flex;gap:10px;flex-wrap:wrap}.wab a{background:#1fa855;color:#fff;text-decoration:none;font-weight:700;padding:12px 18px;border-radius:999px}
 """
+if CFG.get("intl"):      # mejora visual del sitio internacional
+    CSS += """
+header.h{background:rgba(255,255,255,.94);-webkit-backdrop-filter:saturate(1.5) blur(10px);backdrop-filter:saturate(1.5) blur(10px)}
+.hero{padding:56px 0 64px}.hero h1{font-size:clamp(2rem,5vw,3.1rem);text-shadow:0 2px 18px rgba(0,0,0,.28)}.hero p{font-size:1.12rem;max-width:560px}
+.hero img{border-radius:22px!important;box-shadow:0 22px 50px rgba(0,0,0,.35),0 0 0 6px rgba(255,255,255,.16)!important}
+.hero .bd{letter-spacing:.04em;text-transform:uppercase;font-size:.74rem;font-weight:800}
+.btn{box-shadow:0 8px 20px rgba(0,0,0,.18);transition:transform .15s,box-shadow .15s}.btn:hover{transform:translateY(-2px);box-shadow:0 12px 26px rgba(0,0,0,.24)}
+section.s h2:after{content:"";display:block;width:54px;height:4px;border-radius:4px;background:var(--a);margin-top:10px}.band h2:after,.hero h2:after{display:none}
+section.s{padding:44px 0}.lead{font-size:1.05rem}
+.trust{box-shadow:0 10px 30px rgba(0,0,0,.07);position:relative;z-index:2}.trust .tr li b{font-size:1.02rem}
+.stats{background:linear-gradient(135deg,var(--c),var(--hd));color:#fff;padding:0}.stats ul{list-style:none;margin:0;padding:26px 0;display:grid;gap:18px;grid-template-columns:repeat(4,1fr);align-items:center;text-align:center}
+.stats li b{display:block;font-size:2.5rem;line-height:1;font-weight:800;letter-spacing:-.02em}.stats li span{display:block;margin-top:6px;font-size:.9rem;opacity:.9}.stats .btn{background:#fff;color:var(--c);box-shadow:0 8px 22px rgba(0,0,0,.25)}
+@media(max-width:699px){.stats ul{grid-template-columns:repeat(3,1fr);gap:10px;padding:20px 0}.stats li b{font-size:1.7rem}.stats li span{font-size:.74rem}.stats li:last-child{grid-column:1/-1}}
+.tiles{gap:20px}@media(min-width:900px){.tiles{grid-template-columns:repeat(3,1fr)!important;justify-content:stretch}}@media(min-width:700px) and (max-width:899px){.tiles{grid-template-columns:repeat(3,1fr)!important}}
+.tile{border-radius:20px;border:1px solid #e6e9f1;background:#fff;transition:transform .18s,box-shadow .18s,border-color .18s}.tile:hover{transform:translateY(-6px);box-shadow:0 18px 40px rgba(0,0,0,.14);border-color:var(--c)}
+.ti-img{display:block;overflow:hidden;aspect-ratio:auto;height:250px;background:radial-gradient(circle at 50% 35%,#fff,var(--soft));padding:6px}.ti-img img{width:100%;height:100%;object-fit:contain;padding:14px;transition:transform .25s}@media(max-width:699px){.ti-img{height:170px}}.tile:hover .ti-img img{transform:scale(1.05)}
+.tile b{font-size:1.15rem;padding-top:14px}.tile .go{display:inline-block;margin:auto auto 16px;padding:8px 18px;border-radius:999px;background:var(--c);color:#fff;font-size:.9rem}
+@media(max-width:699px){.tiles>.tile:last-child:nth-child(odd){width:100%}.tile b{font-size:1rem}.tile small{display:none}}
+.card{border:1px solid #eceff5}.card.l:hover{box-shadow:0 14px 32px rgba(0,0,0,.12);border-color:var(--c)}
+.pasos li,.stp li{border:1px solid #eceff5}
+details{border:1px solid #eceff5;transition:box-shadow .15s}details:hover{box-shadow:0 8px 22px rgba(0,0,0,.1)}summary{list-style:none;display:flex;justify-content:space-between;gap:14px;align-items:center}summary::-webkit-details-marker{display:none}
+summary:after{content:"+";flex:none;width:28px;height:28px;border-radius:50%;background:var(--soft);color:var(--c);display:grid;place-items:center;font-size:1.3rem;font-weight:700;line-height:1}details[open] summary:after{content:"\\2212";background:var(--c);color:#fff}
+.gal img,.two img,.fgrid img{border-radius:18px}
+.rr{border-left-width:6px;background:linear-gradient(90deg,var(--soft),#fff 40%)}
+.chips a{transition:background .15s,color .15s}.chips a:hover{background:var(--c);color:#fff}
+footer{background:linear-gradient(160deg,var(--hd),#111)}footer h3{border-bottom:2px solid var(--a);display:inline-block;padding-bottom:4px;margin-bottom:10px}
+@media(min-width:900px){.fb{display:flex;left:auto;right:24px;bottom:24px;background:transparent;box-shadow:none;padding:0}.fb a:not(.wa){display:none}.fb a.wa{flex:none;padding:15px 26px;border-radius:999px;box-shadow:0 10px 28px rgba(0,0,0,.3)}}
+@media(prefers-reduced-motion:no-preference){.tile,.card.l,section.s .rr{animation:rise .5s both}@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}}
+"""
 CSSV = hashlib.md5(CSS.encode()).hexdigest()[:10]
 JS_WIZ = """<script>(function(){var d=window.WIZ;if(!d)return;var e=document.getElementById('wq'),s=document.getElementById('ws'),r=document.getElementById('wr');
 function eq(){s.innerHTML='<option value="">Elige el síntoma…</option>';(d[e.value]||[]).forEach(function(x,i){var o=document.createElement('option');o.value=i;o.textContent=x[0];s.appendChild(o)});r.style.display='none'}
@@ -353,6 +382,10 @@ def _pro(path, m, cuerpo):
             f'<li><b>Tú apruebas</b><span>Solo se repara con tu autorización</span></li><li><b>{CFG.get("trust_zonas", ("52 comunas", "Toda la Región Metropolitana"))[0]}</b><span>{CFG.get("trust_zonas", ("52 comunas", "Toda la Región Metropolitana"))[1]}</span></li></ul></div></section>')
     if CFG.get("intl") and path == base(m):
         _d = M[m]
+        _nf = sum(len(_d["fallas"][e_]) for e_ in _d["equipos"])
+        conf += (f'<section class="stats"><div class="w"><ul>'
+                 f'<li><b>{len(ZONAS)}</b><span>zonas y comunas con visita a domicilio</span></li><li><b>{len(_d["equipos"])}</b><span>tipos de equipo {esc(N)} que reparamos</span></li>'
+                 f'<li><b>{_nf}+</b><span>fallas explicadas paso a paso</span></li><li><a class="btn" href="{wa(f"Hola, necesito servicio técnico para mi equipo {N} en {CFG[chr(99)+chr(105)+chr(117)+chr(100)+chr(97)+chr(100)]}")}" target="_blank" rel="noopener">Pedir visita por WhatsApp</a></li></ul></div></section>')
         conf += sec(f"Respuesta rápida: servicio técnico {N} en {CFG['ciudad']}", f'<div class="rr"><p><b>¿Dónde y qué reparan?</b> Reparamos {esc(junta(EQ[e][2] for e in _d["equipos"]))} {esc(N)} a domicilio en {esc(CFG["ciudad"])} y su área metropolitana ({esc(CFG.get("zlista", ""))}). El técnico revisa el equipo en tu casa, te explica la causa y te da el valor antes de reparar; solo se repara si tú lo apruebas. Somos un servicio técnico independiente. Para pedir la visita, escríbenos por WhatsApp con el modelo, la falla y tu zona.</p></div>')
     return conf + "".join(bl)
 def _idsec2(m_, usados, items):
