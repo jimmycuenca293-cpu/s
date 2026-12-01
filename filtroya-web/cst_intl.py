@@ -6,7 +6,7 @@ import html, json, os, pathlib, re, secrets, shutil, sys, datetime
 
 OUT = pathlib.Path(sys.argv[1]); GSC = [x for x in (sys.argv[2] if len(sys.argv) > 2 else "").split(",") if x]
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
-from cst_sitio import MARCA_I as SLUG, NOMBRE_MARCA_I as NB, DOM_INTL as DOM
+from cst_sitio import MARCA_I as SLUG, NOMBRE_MARCA_I as NB, DOM_INTL as DOM, RAIZ
 from cst_datos import M as _M, EQ as _EQ
 INTRO = {"frigidaire": "Frigidaire es una marca de electrodomésticos de origen estadounidense, hoy parte del grupo Electrolux",
          "general-electric": "General Electric (GE Appliances) es una marca de electrodomésticos de origen estadounidense, hoy parte del grupo Haier"}[SLUG]
@@ -30,10 +30,17 @@ PAISES = [   # (carpeta, nombre, locale, ciudades[(carpeta, nombre, resumen)], e
     ("chile", "Chile", "es-CL", [("", "Santiago", "las 52 comunas de la Región Metropolitana")], "refrigeradores, lavadoras, secadoras, cocinas y centros de lavado", "cl"),
 ]
 WA_HUB = {"colombia": "573013810242", "ecuador": "593980398179"}      # países con varias ciudades: mismo WhatsApp en todas
-CR = "panama"          # vive en la raíz del dominio (portada del sitio)
-def DIRP(p, c=""): return OUT if p[0] == CR else (OUT / p[0] / c[0] if c else OUT / p[0])
-def RUTA(p): return "/" if p[0] == CR else f"/{p[0]}/"
+ROOT = ("colombia", "cali") if RAIZ == "cali" else ("panama", "")     # (país, ciudad) que vive en la raíz del dominio (portada del sitio)
+ROOTNAME = "Cali" if RAIZ == "cali" else "Panamá"
+def DIRP(p, c=""):
+    ck = c[0] if c else ""
+    if (p[0], ck) == ROOT: return OUT
+    return OUT / p[0] / ck if c else OUT / p[0]
+def RUTA(p): return "/" if (p[0], "") == ROOT else f"/{p[0]}/"
+def CU(p, c): return "/" if (p[0], c[0]) == ROOT else f"/{p[0]}/{c[0]}/"          # ruta de una ciudad
+def REL(p, c): return "" if (p[0], c[0]) == ROOT else (f"{p[0]}/" + (c[0] + "/" if c[0] else ""))
 PAISES = [p[:4] + (eqtxt(p[0]),) + p[5:] for p in PAISES]
+if RAIZ == "cali": PAISES = [x for x in PAISES if x[0] == "colombia"] + [x for x in PAISES if x[0] != "colombia"]      # Colombia primero
 PAISES = [p for p in PAISES if all((DIRP(p, c) / "index.html").exists() for c in p[3])]
 URLP = {p[0]: RUTA(p) for p in PAISES}
 _P0 = OUT
@@ -69,10 +76,10 @@ def pagina(path, title, desc, h1, lead, cuerpo, crumbs=None, extra_ld=None, href
          f'<link rel="icon" href="/img/logos/{SLUG}.png"><link rel="stylesheet" href="/assets/site.css?v={CSSV}"><style>body{{--c:{PAL[0]};--a:{PAL[1]};--ab:{PAL[2]};--bg:{PAL[3]};--soft:{PAL[4]};--hd:{PAL[5]}}}</style>'
          f'<script type="application/ld+json">{json.dumps({"@context": "https://schema.org", "@graph": graf}, ensure_ascii=False)}</script></head><body><a class="skip" href="#contenido">Saltar al contenido</a>'
          f'<header class="h"><div class="w"><a class="logo" href="{('/' + scope[0] + '/') if scope else '/'}"><img class="lgo" src="/img/logos/{SLUG}.png" alt="Logo Frigidaire" style="display:block;height:34px;width:auto;max-width:130px;aspect-ratio:auto;object-fit:contain;border-radius:0;box-shadow:none" width="600" height="71"><span>Servicio Técnico<small>Frigidaire · Latinoamérica</small></span></a></div></header>'
-         f'<nav class="chips" aria-label="Menú"><div class="w">' + ("".join(f'<a href="/{scope[0]}/{c[0]}/">{fl(scope[0], 21, 14)}{esc(c[1])}</a>' for c in scope[1]) if scope else '<a href="/paises/">Todos los países</a>' + "".join(f'<a href="{URLP[p[0]]}">{fl(p[0], 21, 14)}{esc(p[1])}</a>' for p in PAISES)) + '</div></nav>'
+         f'<nav class="chips" aria-label="Menú"><div class="w">' + ("".join(f'<a href="{CU(scope, c)}">{fl(scope[0], 21, 14)}{esc(c[1])}</a>' for c in scope[1]) if scope else '<a href="/paises/">Todos los países</a>' + "".join(f'<a href="{URLP[p[0]]}">{fl(p[0], 21, 14)}{esc(p[1])}</a>' for p in PAISES)) + '</div></nav>'
          f'<main id="contenido"><section class="hero"><div class="w"><div><span class="bd">Frigidaire · Latinoamérica</span><h1>{esc(h1)}</h1><p>{lead}</p>{wa_btn}</div></div></section>{bc}{cuerpo}'
          f'<div class="w"><p class="upd">Actualizado el {datetime.date.today().strftime("%d/%m/%Y")} · Información orientativa; el diagnóstico final se confirma con pruebas en el equipo.</p></div></main>'
-         f'<footer><div class="w"><div class="g c4"><div><h3>{"Ciudades" if scope else "Países"}</h3><ul>' + ("".join(f'<li><a href="/{scope[0]}/{c[0]}/">{fl(scope[0], 21, 14)}Servicio técnico Frigidaire en {esc(c[1])}</a></li>' for c in scope[1]) if scope else "".join(f'<li><a href="{URLP[p[0]]}">{fl(p[0], 21, 14)}Servicio técnico Frigidaire en {esc(p[1])}</a></li>' for p in PAISES)) + f'</ul></div><div><h3>{esc(NOMBRE)}</h3>'
+         f'<footer><div class="w"><div class="g c4"><div><h3>{"Ciudades" if scope else "Países"}</h3><ul>' + ("".join(f'<li><a href="{CU(scope, c)}">{fl(scope[0], 21, 14)}Servicio técnico Frigidaire en {esc(c[1])}</a></li>' for c in scope[1]) if scope else "".join(f'<li><a href="{URLP[p[0]]}">{fl(p[0], 21, 14)}Servicio técnico Frigidaire en {esc(p[1])}</a></li>' for p in PAISES)) + f'</ul></div><div><h3>{esc(NOMBRE)}</h3>'
          f'<p><small>Servicio técnico independiente. Frigidaire y su logo pertenecen a sus propietarios y se usan solo para indicar los equipos que reparamos.</small></p></div></div></div></footer></body></html>')
     h = h.replace("Frigidaire", NB)
     f = OUT / path.lstrip("/") / "index.html" if path != "/" else OUT / "index.html"
@@ -95,7 +102,7 @@ cuerpo = (sec("Elige tu país", f'<div class="g c3">{cards}</div>', id="paises")
           + sec("Cómo funciona la visita", "<ol><li><b>Elige tu país y tu ciudad</b> y escríbenos por WhatsApp con el modelo y lo que hace el equipo.</li><li><b>Coordinamos</b> el día y la franja en tu zona.</li><li><b>Diagnóstico en tu casa</b>: revisamos el equipo y te explicamos la causa.</li><li><b>Solo si tú lo apruebas</b> se repara, con el valor por escrito antes de empezar.</li></ol>")
           + sec("Preguntas frecuentes", faq_html(faq), alt=True))
 pagina("/paises/", "Servicio técnico Frigidaire en Latinoamérica | Por país", f"Servicio técnico independiente a domicilio para equipos Frigidaire en {len(PAISES)} países de Latinoamérica. Elige tu país y coordina la visita por WhatsApp.",
-       "Servicio técnico Frigidaire en Latinoamérica", f"Reparación a domicilio de {eqtxt('x')} Frigidaire. Elige tu país.", cuerpo, [("Frigidaire Panamá", "/"), ("Países", "/paises/")],
+       "Servicio técnico Frigidaire en Latinoamérica", f"Reparación a domicilio de {eqtxt('x')} Frigidaire. Elige tu país.", cuerpo, [(f"Frigidaire {ROOTNAME}", "/"), ("Países", "/paises/")],
        [faq_ld(faq), {"@type": "ItemList", "name": "Países donde atendemos equipos Frigidaire", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": p[1], "url": DOM + URLP[p[0]]} for i, p in enumerate(PAISES)]}],
        hreflangs=None, prio="0.9")
 
@@ -106,7 +113,7 @@ for p in PAISES:
     faq_p = [(f"¿En qué ciudades de {p[1]} dan servicio técnico para Frigidaire?", f"Atendemos equipos Frigidaire a domicilio en {jn(nombres)}. Elige tu ciudad para ver las zonas y los equipos que reparamos."),
              ("¿Cómo pido una visita?", "Entra a la página de tu ciudad y escríbenos por WhatsApp con el modelo, la falla y tu zona. Coordinamos el día y la franja."),
              ("¿Son servicio técnico oficial de Frigidaire?", "No. Somos un servicio técnico independiente: no somos el fabricante ni un servicio oficial, y la garantía de fábrica la define el fabricante o el vendedor.")]
-    cards_p = "".join(f'<a class="card l" href="/{p[0]}/{c[0]}/"><span class="t">{fl(p[0], 24, 16)}Servicio técnico Frigidaire en {esc(c[1])}</span><br><small>{esc(c[2])}</small></a>' for c in p[3])
+    cards_p = "".join(f'<a class="card l" href="{CU(p, c)}"><span class="t">{fl(p[0], 24, 16)}Servicio técnico Frigidaire en {esc(c[1])}</span><br><small>{esc(c[2])}</small></a>' for c in p[3])
     cuerpo_p = (sec(f"Ciudades de {p[1]} donde atendemos", f'<div class="g c3">{cards_p}</div>')
                 + sec(f"Servicio técnico independiente para equipos Frigidaire en {p[1]}", f"<p>Reparamos {esc(p[4])} Frigidaire a domicilio en {esc(jn(nombres))}. El técnico va a tu casa, revisa el equipo, te explica la causa y te da el valor antes de reparar.</p>", alt=True)
                 + sec("Preguntas frecuentes", faq_html(faq_p)))
@@ -130,13 +137,13 @@ for p in PAISES:
 # ---------------------------------------------------------------- sitemaps, robots, llms, 404, clave IndexNow
 sm_urls = "".join(f"<url><loc>{DOM}{u}</loc><lastmod>{HOY}</lastmod><priority>{pr}</priority></url>" for u, pr in URLS)
 (OUT / "sitemap-principal.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm_urls}</urlset>')
-subs = ["sitemap-principal.xml"] + [("" if p[0] == CR else f"{p[0]}/") + (c[0] + "/" if c[0] else "") + f"sitemap-{SLUG}.xml" for p in PAISES for c in p[3]]
+subs = ["sitemap-principal.xml"] + [REL(p, c) + f"sitemap-{SLUG}.xml" for p in PAISES for c in p[3]]
 (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?><sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<sitemap><loc>{DOM}/{s}</loc><lastmod>{HOY}</lastmod></sitemap>" for s in subs) + "</sitemapindex>")
 (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {DOM}/sitemap.xml\n")
 L = [f"# {NOMBRE}", "> Servicio técnico independiente a domicilio para equipos Frigidaire en varios países de Latinoamérica.", "", "## Países"]
 for p in PAISES:
     L.append(f"- [Servicio técnico Frigidaire en {p[1]}]({DOM}{URLP[p[0]]}): {', '.join(c[1] for c in p[3])}; {p[4]}.")
-    if len(p[3]) > 1: L += [f"  - [Servicio técnico Frigidaire en {c[1]}]({DOM}/{p[0]}/{c[0]}/): {c[2]}." for c in p[3]]
+    if len(p[3]) > 1: L += [f"  - [Servicio técnico Frigidaire en {c[1]}]({DOM}{CU(p, c)}): {c[2]}." for c in p[3]]
 L += ["", f"- [Todos los países]({DOM}/paises/)"]
 (OUT / "llms.txt").write_text(("\n".join(L) + "\n").replace("Frigidaire", NB))
 (OUT / "404.html").write_text('<!doctype html><html lang="es"><meta charset="utf-8"><title>Página no encontrada</title><meta name="robots" content="noindex"><body style="font-family:system-ui;padding:40px"><h1>Página no encontrada</h1><p><a href="/">Ir al inicio</a></p></body></html>', encoding="utf-8")
@@ -150,8 +157,8 @@ if GSC:
 (OUT / "version.txt").write_text(f"Servicio Tecnico {NB} Latinoamerica. Si ves este texto en {DOM}/version.txt, los archivos nuevos estan en la raiz.\n")
 # limpieza de archivos de nivel ciudad que no deben quedar publicados
 for p in PAISES:
-    if p[0] == CR: continue
     for c in p[3]:
+        if DIRP(p, c) == OUT: continue
         for n in ("robots.txt", "llms.txt", "404.html"):
             q = DIRP(p, c) / n
             if q.exists() and q.is_file(): q.unlink()

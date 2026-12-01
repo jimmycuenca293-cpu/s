@@ -480,7 +480,7 @@ def _enlaces_pro(m, path, chips_b, nm, url):
     if CFG.get("intl"):      # solo ciudades del mismo país; nunca enlaces a otros países
         from cst_sitio import INTL_PAISES, DOM_INTL
         _pre = CFG["prefijo"]
-        _en = lambda rp: _pre == rp or _pre.startswith(rp + "/")
+        _en = lambda rp: _pre == rp or _pre.startswith(rp + "/") or (_pre == "" and rp == "/colombia")   # el sitio raíz (Cali) pertenece a Colombia
         _hermanas = [(cn, cr) for pn, r, ci, cs, cc in INTL_PAISES for cn, cr in cs if _en(r.rstrip("/")) and cr.rstrip("/") != _pre]
         if _hermanas:
             otros = sec(f"Servicio técnico {N} en otras ciudades de {CFG['pais']}", "<p>" + "".join(f'<a class="pill" href="{DOM_INTL}{cr}">Servicio técnico {N} en {esc(cn)}</a>' for cn, cr in _hermanas) + "</p>", alt=True)
