@@ -365,6 +365,25 @@ M["general-electric"] = dict(
  faq=[("¿Reparan lavavajillas GE con triturador?", "Sí, incluyendo la limpieza del triturador."), ("¿Qué marcas de piezas usan para GE?", "Usamos repuestos originales cuando están disponibles en Panamá y compatibles de calidad cuando no, y te lo decimos antes de reparar."), ("¿El dispensador de hielo GE se puede arreglar?", "Sí, la mayoría de las veces es la electroválvula o el molde.")],
 )
 
+# General Electric: equipos adicionales (secadoras, lavavajillas con foto propia, aires split y microondas). Texto genérico por tipo de equipo; sin datos de modelo inventados.
+_g = M["general-electric"]
+_g["equipos"] = ["neveras", "lavadoras", "secadoras", "lavavajillas", "cocinas", "centro-lavado", "aires", "microondas"]
+_g["tech"].update({
+ "secadoras": "Las secadoras GE de carga frontal secan con aire caliente y un tambor giratorio, con sensor de humedad y termostatos de seguridad. El filtro de pelusa y el ducto de salida son lo que más condiciona el rendimiento.",
+ "aires": "Los aires acondicionados GE tipo split constan de una unidad interior con pantalla y una unidad exterior con compresor. Las fallas más habituales son drenaje tapado, filtros y serpentín sucios y la placa de la unidad exterior afectada por picos de voltaje.",
+ "microondas": "Los microondas GE con panel digital dependen del magnetrón, el diodo y el fusible de alta tensión, que se dañan cuando el equipo trabaja vacío o por una subida de voltaje."})
+_g["fallas"].update({
+ "secadoras": [("No seca bien o tarda mucho", "Filtro de pelusa saturado o ducto de salida tapado.", "Limpiamos el filtro y todo el recorrido del aire de salida."),
+               ("Gira pero no calienta", "Resistencia o termostato.", "Medimos resistencia y termostatos por separado."),
+               ("Se apaga sola a mitad del ciclo", "Termostato de seguridad por sobrecalentamiento.", "Revisamos el ducto y probamos el termostato de seguridad.")],
+ "aires": [("Enciende pero no enfría", "Filtro y serpentín sucios, falta de gas por fuga o sensor de temperatura.", "Medimos presión y temperatura de entrada y salida antes de hablar de gas."),
+           ("Gotea agua dentro de la casa", "Drenaje tapado o mala pendiente en la instalación.", "Destapamos el drenaje y revisamos la pendiente de la manguera."),
+           ("Se apaga con tormentas o apagones", "La placa de la unidad exterior se dañó por picos de voltaje.", "Medimos la placa y recomendamos protección de voltaje.")],
+ "microondas": [("Gira pero no calienta", "Magnetrón, diodo o fusible de alta tensión.", "Verificamos el fusible, diodo y capacitor antes de cambiar el magnetrón."),
+                ("Hace chispas dentro", "Placa guía de ondas quemada o interior dañado.", "Revisamos la placa guía y el interior."),
+                ("El panel no responde o se apaga", "Placa de control o teclado dañados.", "Probamos la alimentación, el teclado y la placa de control.")]})
+_g["etiqueta"].update({"secadoras": "En el borde interior de la puerta.", "aires": "En la unidad interior, bajo el panel frontal, y en la unidad exterior junto a las conexiones.", "microondas": "En la parte trasera o en el borde interior de la puerta."})
+
 M["haceb"] = dict(
  nombre="Haceb", color="#00833e", pais="Colombia",
  origen="Haceb es una marca colombiana de electrodomésticos, muy extendida en Panamá en refrigeradoras, lavadoras, estufas y hornos de gas. Muchos equipos llegan por importación y comparten repuestos con modelos vendidos en Colombia.",

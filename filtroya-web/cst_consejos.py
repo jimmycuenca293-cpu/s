@@ -161,3 +161,16 @@ a("kitchenaid|neveras|1", "Cambia el filtro de agua si pasaron seis meses y revi
 
 def consejo_de(m, e, k):
     return C[f"{m}|{e}|{k}"]
+
+# General Electric: consejos de los equipos adicionales (secadoras, aires, microondas)
+C.update({
+ "general-electric|secadoras|0": ("Limpia el filtro de pelusa y el ducto de salida, y no sobrecargues el tambor.", "vuelve"),
+ "general-electric|secadoras|1": ("Apágala, deja que se enfríe y revisa que el ducto de salida no esté aplastado antes de volver a usarla.", "tec"),
+ "general-electric|secadoras|2": ("Apágala y límpiale el filtro. Revisa que el ducto de salida no esté aplastado ni tapado antes de volver a usarla.", "tec"),
+ "general-electric|aires|0": ("Lava los filtros, confirma que el control esté en modo frío y mantén las ventanas cerradas.", "vuelve"),
+ "general-electric|aires|1": ("Apaga el aire y seca el piso. Revisa que el desagüe no esté tapado ni la manguera doblada.", "vuelve"),
+ "general-electric|aires|2": ("Desconecta el aire durante tormentas fuertes y espera unos minutos tras un apagón antes de encenderlo.", "tec"),
+ "general-electric|microondas|0": ("No lo uses vacío. Prueba con un vaso de agua un minuto: si el plato gira pero el agua no se calienta, hay una pieza dañada.", "tec"),
+ "general-electric|microondas|1": ("Apágalo, retira metales o envolturas y limpia el interior. Si hace chispas con el microondas vacío, no lo uses.", "ya"),
+ "general-electric|microondas|2": ("Desenchúfalo unos minutos y vuelve a conectarlo. Si el panel sigue sin responder, no insistas y pide la visita.", "tec"),
+})
