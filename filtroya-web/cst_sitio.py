@@ -371,7 +371,8 @@ if os.environ.get("CST_INTL") and MARCA_I == "samsung":      # sitio de Samsung 
         (_TV + r"Pantallas (LED|QLED|OLED|Mini LED)", r"Televisores \1"), (_TV + r"pantallas (LED|QLED|OLED|Mini LED)", r"televisores \1"),
         (_TV + r"Pantalla (LED|QLED|OLED|Mini LED)", r"Televisor \1"), (_TV + r"pantalla (LED|QLED|OLED|Mini LED)", r"televisor \1"),
         (r">Pantallas<", ">Televisores<"), (_TV + r"(Reparación|Instalación|Mantenimiento|Garantía) de pantallas(?![-/\w])", r"\1 de televisores"), (_TV + r"de pantallas(?![-/\w])", "de televisores"), (_TV + r"Pantallas (?=Samsung|y )", "Televisores "), (_TV + r"de pantallas Samsung", "de televisores Samsung"), (_TV + r"Pantallas Samsung", "Televisores Samsung"), (_TV + r"pantallas Samsung", "televisores Samsung"),
-        (r"televisores LED, televisores QLED y Mini LED y televisores OLED", "televisores (LED, QLED, Mini LED y OLED)"), (r"televisores LED, televisores QLED y Mini LED y televisores OLED", "televisores (LED, QLED, Mini LED y OLED)")]
+        (r"televisores LED, televisores QLED y Mini LED y televisores OLED", "televisores (LED, QLED, Mini LED y OLED)"), (r"televisores LED, televisores QLED y Mini LED y televisores OLED", "televisores (LED, QLED, Mini LED y OLED)"),
+        (r"([Tt])elevisores y televisores", r"\1elevisores"), (r"([Tt])elevisor y televisor", r"\1elevisor")]
     CFG["home_meta"] = dict(
         title="Servicio Técnico Samsung Santiago de Chile | A Domicilio",
         desc="Servicio técnico Samsung en Santiago de Chile: reparación a domicilio de refrigerador, lavadora, secadora, televisor y más en las 52 comunas. Cotiza por WhatsApp.",

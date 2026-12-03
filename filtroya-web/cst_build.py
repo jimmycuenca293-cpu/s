@@ -1875,11 +1875,19 @@ if __name__ == "__main__":
                 _fq = _hm["faq"]
                 _sec = '<section class="s alt" id="preguntas-santiago"><div class="w"><h2>' + esc(_hm["faq_titulo"]) + '</h2>' + faq_html(_fq) + '</section>'
                 _tt = _tt.replace("</main>", _sec + "</main>", 1) if "</main>" in _tt else _tt
-                _ld = '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", **faq_ld(_fq)}, ensure_ascii=False) + '</script>'
-                _tt = _tt.replace("</head>", _ld + "</head>", 1)
+                _nuevas = faq_ld(_fq)["mainEntity"]; _hecho = [False]       # las preguntas nuevas se suman al FAQPage que ya tiene la portada (un solo FAQPage por página)
+                def _unir(mm):
+                    try: j_ = json.loads(mm.group(1))
+                    except Exception: return mm.group(0)
+                    for x_ in (j_.get("@graph") or [j_]):
+                        if x_.get("@type") == "FAQPage" and not _hecho[0]:
+                            x_["mainEntity"] = list(x_.get("mainEntity", [])) + _nuevas; _hecho[0] = True
+                    return '<script type="application/ld+json">' + json.dumps(j_, ensure_ascii=False) + "</script>"
+                _tt = re.sub(r'<script type="application/ld\+json">(.*?)</script>', _unir, _tt, flags=re.S)
+                if not _hecho[0]: _tt = _tt.replace("</head>", '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", **faq_ld(_fq)}, ensure_ascii=False) + "</script></head>", 1)
             _ff.write_text(_tt, encoding="utf-8")
     if CFG.get("contenido_extra"):
-        import cst_contenido; print("bloques de contenido SEO:", cst_contenido.inyectar(dict(OUT=OUT, ROOTM=ROOTM, M=M, EQ=EQ, CFG=CFG, ZONAS=ZONAS, ZX=ZX, CLIMA=CLIMA, esc=esc, cap=cap, junta=junta, pathb=pathb, slug=slug, L=LOC, faq_html=faq_html)))
+        import cst_contenido; print("bloques de contenido SEO:", cst_contenido.inyectar(dict(POOLS=POOLS, KW=KW, copia=copia, alt_de=alt_de, alt_en=_alt_en, OUT=OUT, ROOTM=ROOTM, M=M, EQ=EQ, CFG=CFG, ZONAS=ZONAS, ZX=ZX, CLIMA=CLIMA, esc=esc, cap=cap, junta=junta, pathb=pathb, slug=slug, L=LOC, faq_html=faq_html)))
     if CFG.get("afilar_fotos"):
         import cst_afilar; print("fotos afiladas:", cst_afilar.afilar_dir(OUT / "img" / ROOTM))
     if CFG.get("seo_plus"): dimensiones_img()
