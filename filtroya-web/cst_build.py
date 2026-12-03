@@ -84,6 +84,7 @@ def pool(m):
             n = os.path.basename(p)
             if re.search(r"-(s|m|400)\.webp$", n) or "logo" in n or "oval" in n: continue
             if re.match(r"(nevera|lavadora|secadora|lavavajillas|estufa|microondas|tecnico|horno|aire|asesora|equipo|servicio)" if CFG.get("sin_recorte") else r"(nevera|lavadora|secadora|lavavajillas|estufa|microondas|tecnico|horno|aire)", n): fs.append(pathlib.Path(p))
+    fs = [f for f in fs if f.stem not in CFG.get("excluir_fotos", ()) and "autorizado" not in f.name]     # también las fotos agregadas arriba (Samsung)
     # sin duplicados por contenido
     vis, out = set(), []
     for f in fs:
@@ -1861,6 +1862,24 @@ if __name__ == "__main__":
             n_ = re.sub(r'(\b(?:srcset|imagesrcset)=")([^"]*)"', lambda m: m.group(1) + re.sub(r"(^|,\s*)/(?!/|%s/)" % _neg, lambda k: k.group(1) + _pr + "/", m.group(2)) + '"', n_)
             n_ = re.sub(r"url\(/(?!%s/)" % _neg, "url(" + _pr + "/", n_)
             if n_ != tt: ff.write_text(n_, encoding="utf-8")
+    if CFG.get("home_meta"):     # portada con las frases exactas con que se busca en Chile (título, descripción y preguntas frecuentes)
+        _hm = CFG["home_meta"]
+        for _ff in (OUT / "index.html", OUT / ROOTM / "index.html"):
+            if not _ff.exists(): continue
+            _tt = _ff.read_text(encoding="utf-8")
+            _tt = re.sub(r"<title>.*?</title>", "<title>" + esc(_hm["title"]) + "</title>", _tt, count=1, flags=re.S)
+            _tt = re.sub(r'(<meta name="description" content=")[^"]*"', lambda m: m.group(1) + esc(_hm["desc"]) + '"', _tt, count=1)
+            _tt = re.sub(r'(<meta property="og:title" content=")[^"]*"', lambda m: m.group(1) + esc(_hm["title"]) + '"', _tt, count=1)
+            _tt = re.sub(r'(<meta property="og:description" content=")[^"]*"', lambda m: m.group(1) + esc(_hm["desc"]) + '"', _tt, count=1)
+            if _hm.get("faq") and _ff == OUT / "index.html":
+                _fq = _hm["faq"]
+                _sec = '<section class="s alt" id="preguntas-santiago"><div class="w"><h2>' + esc(_hm["faq_titulo"]) + '</h2>' + faq_html(_fq) + '</section>'
+                _tt = _tt.replace("</main>", _sec + "</main>", 1) if "</main>" in _tt else _tt
+                _ld = '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", **faq_ld(_fq)}, ensure_ascii=False) + '</script>'
+                _tt = _tt.replace("</head>", _ld + "</head>", 1)
+            _ff.write_text(_tt, encoding="utf-8")
+    if CFG.get("afilar_fotos"):
+        import cst_afilar; print("fotos afiladas:", cst_afilar.afilar_dir(OUT / "img" / ROOTM))
     if CFG.get("seo_plus"): dimensiones_img()
     tecnico()
     for r, ds, fs in os.walk(OUT):
