@@ -1403,7 +1403,7 @@ def build_zonas_marca(m):
                 _sd = CFG["sectores"][CFG["sector_de"][z]][0] if CFG.get("sectores") and z in CFG.get("sector_de", {}) else ""
                 cuerpo += sec(f"Datos de {za} para tu visita", tabla(["Dato", "Detalle"], [("Zona", esc(zn)), ("Sectores que visitamos", esc(sect)), ("Tipo de vivienda", esc(viv)), ("Qué tener en cuenta al coordinar", esc(acc)), ("Zona de la ciudad", esc(_sd or CFG["ciudad"])), ("Clima y su efecto en los equipos", esc(CLIMA[z].capitalize().rstrip(","))), ("Cómo pedir la visita", "WhatsApp con marca, modelo y falla")]), alt=True)
                 zfaq += [(f"¿Qué hago si mi equipo {N} falla después de una tormenta o un apagón en {za}?", f"Desconéctalo, espera unos minutos y no lo reinicies varias veces seguidas: los picos de voltaje dañan las placas. {CLIMA[z].capitalize()} influyen en cómo envejecen los equipos de esta zona. Escríbenos y lo revisamos a domicilio."),
-                         (f"¿Cómo me preparo para la visita del técnico en {za}?", f"Ten a mano el modelo (está en la etiqueta del equipo), anota cuándo empezó la falla y despeja el espacio alrededor del equipo. Avisa si hay {acc} para coordinar la entrada."),
+                         (f"¿Cómo me preparo para la visita del técnico en {za}?", f"Ten a mano el modelo (está en la etiqueta del equipo), anota cuándo empezó la falla y despeja el espacio alrededor del equipo. Al coordinar la entrada, ten en cuenta {acc}."),
                          (f"¿Atienden equipos {N} comprados en otro país en {za}?", "Sí, siempre que podamos identificar el modelo en la etiqueta. Algunas piezas pueden requerir pedido y eso alarga la reparación; te lo informamos antes de empezar.")]
             cuerpo += sec(f"Preguntas frecuentes sobre el servicio técnico {N} en {za}", faq_html(zfaq))
         pagina(pathb(m, "servicio-tecnico-" + z), f"Servicio técnico {N} en {za} | Panamá", f"Servicio técnico {N} a domicilio en {za}, Panamá: qué fallas de equipos {N} se reportan allí, sectores que visitamos y cómo coordinar la visita.",
@@ -1878,6 +1878,8 @@ if __name__ == "__main__":
                 _ld = '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", **faq_ld(_fq)}, ensure_ascii=False) + '</script>'
                 _tt = _tt.replace("</head>", _ld + "</head>", 1)
             _ff.write_text(_tt, encoding="utf-8")
+    if CFG.get("contenido_extra"):
+        import cst_contenido; print("bloques de contenido SEO:", cst_contenido.inyectar(dict(OUT=OUT, ROOTM=ROOTM, M=M, EQ=EQ, CFG=CFG, ZONAS=ZONAS, ZX=ZX, CLIMA=CLIMA, esc=esc, cap=cap, junta=junta, pathb=pathb, slug=slug, L=LOC, faq_html=faq_html)))
     if CFG.get("afilar_fotos"):
         import cst_afilar; print("fotos afiladas:", cst_afilar.afilar_dir(OUT / "img" / ROOTM))
     if CFG.get("seo_plus"): dimensiones_img()

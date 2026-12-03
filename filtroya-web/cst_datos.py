@@ -24,7 +24,7 @@ M["samsung"] = dict(
  equipos=["neveras", "lavadoras", "secadoras", "aires", "cocinas", "lavavajillas", "microondas"],
  tech={
   "neveras": "Casi todos los modelos actuales usan compresor Digital Inverter y, en French Door y Family Hub, el sistema Twin Cooling Plus con dos evaporadores separados, uno para refrigerador y otro para congelador. Esa separación evita mezclar olores, pero duplica los ventiladores y los sensores de deshielo que pueden fallar.",
-  "lavadoras": "Los modelos EcoBubble, AddWash y QuickDrive trabajan con motor Digital Inverter de acople directo, sin correa. Eso las hace silenciosas, pero cuando el rodamiento del tambor se desgasta el ruido aparece rápido y el cambio exige abrir el cuba completo.",
+  "lavadoras": "Los modelos EcoBubble, AddWash y QuickDrive trabajan con motor Digital Inverter de acople directo, sin correa. Eso las hace silenciosas, pero cuando el rodamiento del tambor se desgasta el ruido aparece rápido y el cambio exige abrir la cuba completa.",
   "secadoras": "Las secadoras Samsung más recientes usan sensor de humedad por contacto en el tambor y, en las de bomba de calor, un circuito cerrado con condensador que se tapa con pelusa si no se limpia cada pocos ciclos.",
   "aires": "La serie WindFree reparte el aire por miles de microorificios en lugar de un chorro directo, y los Digital Inverter ajustan la velocidad del compresor. La falla más frecuente en Panamá no es el gas: es la placa de la unidad exterior afectada por picos de voltaje y por el salitre.",
   "cocinas": "Samsung vende cocinas de gas y eléctricas con Flex Duo (un horno que se divide en dos cavidades) y estufas de inducción. Las fallas se concentran en el sensor del horno, el relé de la placa y los quemadores de encendido electrónico.",
@@ -40,7 +40,7 @@ M["samsung"] = dict(
    ("El compresor arranca y se detiene a cada rato", "Placa inverter con problemas por voltaje irregular, o relé de arranque en modelos más viejos.", "Medimos voltaje real del tomacorriente y la señal que la placa envía al compresor."),
   ],
   "lavadoras": [
-   ("Hace un ruido metálico fuerte al centrifugar", "Rodamientos del tambor desgastados o amortiguadores sin fuerza.", "Giramos el tambor a mano para sentir juego, revisamos amortiguadores y confirmamos si el cuba permite cambio de rodamiento."),
+   ("Hace un ruido metálico fuerte al centrifugar", "Rodamientos del tambor desgastados o amortiguadores sin fuerza.", "Giramos el tambor a mano para sentir juego, revisamos amortiguadores y confirmamos si la cuba permite cambio de rodamiento."),
    ("Se queda con agua en el tambor", "Filtro de la bomba tapado con monedas o pelusa, o bomba de drenaje trabada.", "Abrimos el filtro de drenaje, medimos la bomba y revisamos la manguera de salida."),
    ("Muestra un código de nivel de agua o de fuga", "Sensor de nivel (presostato) o manguera de aire del sensor obstruida; en el código de fuga, agua acumulada en la base.", "Revisamos manguera de presión, presostato y fondo de la base."),
    ("La puerta no abre o no cierra", "Cerradura de puerta o su sensor dañados.", "Probamos el bloqueo eléctrico de la puerta y su conector."),
