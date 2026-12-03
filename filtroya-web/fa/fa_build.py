@@ -327,6 +327,37 @@ pagina_tipo("filtros-externos", EXTERNOS, "Filtros externos para nevera con disp
             "Filtros externos para nevera Samsung, LG y Whirlpool | Colombia", "Filtros externos para nevera con dispensador: Samsung DA29-10105J, LG ADQ73693903 y Whirlpool 4378411RB. Envío a todo Colombia.")
 
 
+def modelos_html(p):
+    N, r, m = p["marca_n"], p["ref"], p["marca"]
+    ds = json.dumps(p["modelos"], ensure_ascii=False)
+    if p["modelos"]:
+        filas = "".join(f'<tr><td><b>{esc(x)}</b></td><td>{esc(N)}</td><td><a href="/nevecon/{D.slug(x)}/">Filtro para la {esc(x)}</a></td></tr>' for x in p["modelos"])
+        cab = f'<p>Estos son los modelos de nevecón {esc(N)} que usan el filtro <b>{esc(r)}</b> según el catálogo del fabricante:</p><div class="tw"><table class="t m"><thead><tr><th>Modelo del nevecón</th><th>Marca</th><th>Más información</th></tr></thead><tbody>{filas}</tbody></table></div>'
+        pie = f"<p>¿Tu modelo no está en la lista? No significa que no le sirva: compáralo con el código impreso en tu filtro viejo ({esc(r)}" + (f", {esc(', '.join(p['alias'][:3]))}" if p["alias"] else "") + ") o comprueba abajo."
+    else:
+        cab = (f'<p>Para el filtro <b>{esc(r)}</b> no tenemos una lista cerrada de modelos de nevecón. ' + (esc(p["nota"]) + " " if p["nota"] else f"Sirve para {esc(MARCAS[m]['equipos'])}. ") + "</p>")
+        pie = f"<p>Lo más seguro es comparar el código del filtro viejo con <b>{esc(r)}</b>" + (f" (también: {esc(', '.join(p['alias'][:4]))})" if p["alias"] else "") + "."
+    chk = (f'<div class="chk" data-modelos=\'{esc(ds)}\' data-ref="{esc(r)}"><label for="cm"><b>¿Le sirve a tu nevecón?</b> Escribe el modelo (está en la etiqueta interior de la puerta o de la pared):</label>'
+           f'<div class="cr"><input id="cm" placeholder="Ej. {esc(p["modelos"][0]) if p["modelos"] else "RF28HMEDBSR"}" autocomplete="off" maxlength="30"><button type="button" class="btn s" id="cmb">Comprobar</button></div><p id="cmr" aria-live="polite"></p></div>')
+    return cab + pie + f' Si dudas, escríbenos por <a href="https://wa.me/{WA}?text=Hola%2C%20quiero%20confirmar%20si%20el%20filtro%20{r}%20le%20sirve%20a%20mi%20nevecon">WhatsApp</a> con una foto y te lo confirmamos antes de pagar.</p>' + chk
+
+
+def instalacion_html(p):
+    N, r = p["marca_n"], p["ref"]; ext = p["ubic"] == "externo"
+    if ext:
+        antes = ["Cierra el paso de agua que alimenta la nevera (llave de la manguera).", "Ten a mano una toalla o recipiente: puede salir un poco de agua al desconectar.", "Ubica el filtro viejo en la manguera de agua, detrás o junto a la nevera."]
+        pasos = ["Desconecta el filtro viejo de la manguera (según tu instalación, los conectores se sueltan a presión o con rosca).", "Fíjate en la flecha del filtro: indica el sentido del agua (entrada hacia salida).", f"Conecta el filtro {r} nuevo respetando la flecha y asegura bien los dos conectores.", "Abre despacio el paso de agua y revisa que no gotee por ninguna unión.", "Deja correr agua por el dispensador unos minutos para sacar el aire y los residuos del filtro nuevo."]
+        nota = "Según el tipo de conectores de tu instalación puedes necesitar un cortador de manguera o accesorios; si tu manguera es de otro diámetro, escríbenos antes de comprar."
+    else:
+        antes = ["No necesitas cerrar el agua en la mayoría de modelos; revisa el manual de tu nevera por si el tuyo lo pide.", f"Ubica el compartimento del filtro: según el modelo está en la esquina superior del refrigerador, detrás de una tapa, o abajo, detrás de la rejilla frontal.", "Ten a mano una toalla: puede caer un poco de agua al retirar el filtro viejo."]
+        pasos = ["Abre la tapa del compartimento del filtro (si la tiene).", "Gira el filtro viejo hasta liberarlo y retíralo con cuidado, sin inclinarlo mucho.", f"Retira los sellos o tapas protectoras del filtro {r} nuevo.", "Introduce el filtro nuevo y gíralo hasta que quede firme y alineado (en muchos modelos se siente un tope o un clic).", "Cierra la tapa y deja correr agua del dispensador unos minutos para purgar el aire y los residuos del carbón.", "Reinicia el indicador de filtro: mantén presionado el botón de reinicio o «filtro» unos 3 segundos (varía según el modelo; mira tu manual)."]
+        nota = f"El giro y la posición exacta cambian según el modelo de nevecón {N}. Si tienes el manual a mano, síguelo; si no, mándanos el modelo por WhatsApp y te orientamos."
+    li = lambda l: "".join(f"<li>{esc(x)}</li>" for x in l)
+    return (f'<div class="inst"><div><h3>Antes de empezar</h3><ul>{li(antes)}</ul></div><div><h3>Paso a paso</h3><ol class="steps">{li(pasos)}</ol></div>'
+            f'<div><h3>Después de instalar</h3><ul><li>Revisa que no haya goteos durante los primeros minutos y al día siguiente.</li><li>Descarta los primeros vasos de agua y los primeros cubos de hielo.</li><li>Anota la fecha: el siguiente cambio es a los 6 meses.</li></ul></div>'
+            f'<p class="aviso">{esc(nota)}</p></div>')
+
+
 # ================================================================ FICHA DE PRODUCTO ====================================================
 def ficha(p):
     m, N, r = p["marca"], p["marca_n"], p["ref"]; c = MARCAS[m]["color"]; ext = p["ubic"] == "externo"
@@ -335,8 +366,10 @@ def ficha(p):
     alias = ", ".join(p["alias"])
     filas = [("Marca", N), ("Referencia", r), ("Tipo", "Externo (en la manguera de agua)" if ext else "Interno (dentro de la nevera)"), ("Cambio recomendado", "Cada 6 meses o cuando el indicador lo pida"), ("Estado", "Nuevo, en su empaque")]
     if p["alias"]: filas.insert(2, ("Otras referencias", alias))
-    if p["modelos"]: filas.append(("Neveras compatibles", ", ".join(f'<a href="/nevecon/{D.slug(x)}/">{esc(x)}</a>' for x in p["modelos"])))
-    tabla = '<table class="t">' + "".join(f"<tr><th>{k}</th><td>{v if k == 'Neveras compatibles' else esc(v)}</td></tr>" for k, v in filas) + "</table>"
+    filas.append(("Se instala", "En la manguera de agua, por fuera de la nevera" if ext else "Dentro de la nevera, en el compartimento del filtro"))
+    filas.append(("Se entrega", "Filtro nuevo en su empaque"))
+    if p["modelos"]: filas.append(("Nevecones compatibles", f"{len(p['modelos'])} modelos (ver lista abajo)"))
+    tabla = '<table class="t">' + "".join(f"<tr><th>{k}</th><td>{esc(v)}</td></tr>" for k, v in filas) + "</table>"
     rel = [q for q in PROD.values() if q["marca"] == m and q["pid"] != p["pid"]][:6] or [q for q in PROD.values() if q["pid"] != p["pid"]][:6]
     tms = T.terminos(p)
     ter = '<ul class="chips">' + "".join(f'<li><a href="/{p["slug"]}-{t[0]}/">{esc(t[2])}</a></li>' for t in tms) + "".join(f'<li><a href="/referencia/{D.slug(a)}/">Filtro {esc(a)}</a></li>' for a in p["alias"] if D.slug(a)) + "</ul>"
@@ -351,11 +384,13 @@ def ficha(p):
             f'<ul class="ven"><li>{I["ok"]}<span>Paga en línea o <b>contra entrega</b>.</span></li><li>{I["camion"]}<span>Envío a todo Colombia con guía por correo.</span></li><li>{I["escudo"]}<span>Garantía legal y 5 días hábiles de retracto.</span></li><li>{I["chat"]}<span>¿Dudas? <a href="https://wa.me/{WA}?text=Hola%2C%20quiero%20confirmar%20el%20filtro%20{r}">WhatsApp {TELH}</a></span></li></ul></div>')
     cuerpo = (migas(cr) + f'<div class="w ficha" style="--c:{c}"><div class="gal"><div class="m">{img}</div><ul class="cf"><li>{I["pago"]}Pago seguro</li><li>{I["camion"]}Envío nacional</li><li>{I["escudo"]}Garantía</li></ul></div>'
               f'<div class="info"><span class="marca" style="--c:{c}">{esc(N)}</span><h1>{esc(p["nombre"])}</h1><div class="refs">Ref. <b>{esc(r)}</b>' + (f" · también: {esc(', '.join(p['alias'][:5]))}" if p["alias"] else "") + f'</div>{caja}</div></div>'
-              f'<nav class="tabs" aria-label="Secciones"><div class="w"><a href="#desc">Descripción</a><a href="#espec">Especificaciones</a><a href="#envios">Envíos y pagos</a><a href="#preg">Preguntas</a><a href="#mas">Más información</a><a href="#rel">Relacionados</a></div></nav>'
-              + sc(f"Filtro {N} {r}: para qué neveras sirve", f'<p>El {esc(p["nombre"])} es un filtro de agua {"externo, que se instala en la manguera de agua" if ext else "interno, que se instala dentro de la nevera"}, para {MARCAS[m]["equipos"]}. ' + (esc(p["nota"]) + " " if p["nota"] else "")
+              f'<nav class="tabs" aria-label="Secciones"><div class="w"><a href="#desc">Resumen</a><a href="#espec">Especificaciones</a><a href="#compat">Nevecones compatibles</a><a href="#instalacion">Instalación</a><a href="#envios">Envíos y pagos</a><a href="#preg">Preguntas</a><a href="#mas">Más información</a><a href="#rel">Relacionados</a></div></nav>'
+              + sc(f"Resumen del filtro {N} {r}", f'<p>El {esc(p["nombre"])} es un filtro de agua {"externo, que se instala en la manguera de agua" if ext else "interno, que se instala dentro de la nevera"}, para {MARCAS[m]["equipos"]}. ' + (esc(p["nota"]) + " " if p["nota"] else "")
                    + f'Se cambia cada 6 meses o cuando el indicador de tu nevera lo pida. Si tu filtro actual dice {esc(alias or r)}, este es el repuesto que buscas.</p>'
                    + (f'<p><b>Modelos de nevera que lo usan:</b> {esc(", ".join(p["modelos"]))}. Si tu modelo no aparece, compara la referencia de tu filtro viejo.</p>' if p["modelos"] else '<p>Si no estás seguro de que sea el de tu nevera, mándanos por WhatsApp una foto del filtro viejo o de la etiqueta del modelo y te lo confirmamos antes de que pagues.</p>'), "desc")
               + sc("Especificaciones", tabla, "espec")
+              + sc(f"Nevecones compatibles con el filtro {r}", modelos_html(p), "compat")
+              + sc(f"Cómo instalar el filtro {N} {r}", instalacion_html(p), "instalacion")
               + sc("Envíos y formas de pago", f'<ul><li><b>Envío:</b> a todo Colombia por transportadora, con número de guía a tu correo. En ciudades principales llega en 2 a 4 días hábiles después de aprobado el pago. ' + ("Este filtro tiene <b>envío gratis</b>." if not p["envio"] else f"El envío cuesta {cop(D.ENVIO_TARIFA)} por pedido y lo ves antes de pagar.") + '</li><li><b>Pago en línea:</b> Wompi, con tarjeta débito o crédito, PSE, Nequi o botón Bancolombia.</li><li><b>Contra entrega:</b> pagas en efectivo a la transportadora al recibir.</li><li><b>Garantía:</b> garantía legal (Ley 1480 de 2011) y 5 días hábiles de retracto con el filtro sin instalar y en su empaque.</li></ul>', "envios")
               + sc("Preguntas frecuentes", faq_html(fq), "preg") + sc("Todo sobre este filtro", ter, "mas")
               + confianza() + bloque(f"Otros filtros que te pueden servir", fila(rel)).replace('<section class="bl w">', '<section class="bl w" id="rel">', 1)

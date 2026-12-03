@@ -70,6 +70,16 @@ const b=e.target.closest("#pl [data-c]");if(b)fijar(b.dataset.c)});
 if(psq)psq.addEventListener("input",()=>lista(psq.value));
 document.addEventListener("keydown",e=>{if(e.key==="Escape"&&pk&&!pk.hidden)cerrar()});
 pintarCiudad();
+/* ---- ¿le sirve a mi nevecón? ---- */
+const ck=$(".chk");if(ck){const mods=JSON.parse(ck.dataset.modelos||"[]"),ref=ck.dataset.ref,r=$("#cmr"),inp=$("#cm");
+const nm=s=>s.toLowerCase().replace(/[^a-z0-9]/g,"");
+async function comprobar(){const v=nm(inp.value);if(v.length<4){r.className="no";r.textContent="Escribe el modelo completo (mínimo 4 caracteres).";return}
+if(mods.some(x=>nm(x).startsWith(v)||v.startsWith(nm(x)))){r.className="si";r.textContent="✓ Sí: ese modelo está en la lista del filtro "+ref+". Puedes comprarlo con confianza.";return}
+let idx=[];try{idx=await(await fetch("/fa-buscar.json")).json()}catch{}
+const o=idx.filter(x=>x.p&&nm(x.k).includes(v)).slice(0,2);
+if(o.length){r.className="no";r.innerHTML="Ese modelo aparece con otro filtro: "+o.map(x=>`<a href="${x.u}">${x.t}</a>`).join(" o ")+".";return}
+r.className="no";r.innerHTML=`No tenemos ese modelo en la lista. No significa que no le sirva: <a href="https://wa.me/${WA}?text=${encodeURIComponent("Hola, mi nevecon es "+inp.value.toUpperCase()+". ¿Le sirve el filtro "+ref+"?")}">escríbenos por WhatsApp</a> con el modelo o una foto del filtro y te confirmamos.`}
+$("#cmb").addEventListener("click",comprobar);inp.addEventListener("keydown",e=>{if(e.key==="Enter"){e.preventDefault();comprobar()}})}
 /* ---- ficha de producto: cantidad y compra rápida ---- */
 const bb=$(".bb");if(bb){const qn=$("#qn"),cant=()=>Math.max(1,Math.min(10,parseInt(qn.value)||1));
 $("#qm").addEventListener("click",()=>{qn.value=Math.max(1,cant()-1)});$("#qp").addEventListener("click",()=>{qn.value=Math.min(10,cant()+1)});
