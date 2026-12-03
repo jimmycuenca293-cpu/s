@@ -41,17 +41,40 @@ l.forEach(c=>gr.append(c))}
 fl.addEventListener("input",aplicar);const fb=$("#fb");if(fb)fb.addEventListener("click",()=>fl.classList.toggle("on"));$("#ord").addEventListener("change",ordenar);
 const lim=e=>{e.preventDefault();$$("[data-f]",fl).forEach(c=>c.checked=false);$$("[data-r]",fl).forEach(c=>c.value="");aplicar()};
 $("#fx").addEventListener("click",lim);const f2=$("#fx2");if(f2)f2.addEventListener("click",lim)}
-/* ---- ficha de producto: ciudad, cantidad, comprar ---- */
-const bb=$(".bb");if(bb){const ci=$("#ci"),etx=$("#etx"),tar=+bb.dataset.tarifa,env=bb.dataset.envio==="1";let dias=null;
-const m=n=>"$"+n.toLocaleString("es-CO");
-fetch("/fa-ciudades.json").then(r=>r.json()).then(d=>{dias=d}).catch(()=>{});
-ci.addEventListener("change",()=>{if(!ci.value){etx.textContent="Escoge tu ciudad para ver cuánto tarda y cuánto cuesta el envío.";return}
-const d=dias&&dias[ci.value];const t=d?`${d} a ${d+2} días hábiles`:"2 a 4 días hábiles";
-etx.innerHTML=`<b>${ci.value}:</b> llega en ${t}. ${env?"Envío: "+m(tar)+" por pedido.":"<b>Envío gratis.</b>"}`});
-const qn=$("#qn"),cant=()=>Math.max(1,Math.min(10,parseInt(qn.value)||1));
+/* ---- ciudad de envío: buscar, detectar con la ubicación del navegador y recordar ---- */
+const LS={get(k,d){try{const v=localStorage.getItem(k);return v?JSON.parse(v):d}catch{return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch{}}};
+let MU=null;const cargarMU=async()=>{if(MU)return MU;try{MU=await(await fetch("/fa-muni.json")).json()}catch{MU=[]}return MU};
+const FA=window.FA={ciudad:()=>LS.get("fy_city",""),dias:l=>{const m=(MU||[]).find(x=>x[0]===l);return m?m[2]:null}};
+const pk=$("#pk"),psq=$("#psq"),pl=$("#pl"),pmsg=$("#pmsg");
+function pintarCiudad(){const c=FA.ciudad();$$("[data-city]").forEach(e=>e.textContent=c||"Elige tu ciudad");eta()}
+async function eta(){const etx=$("#etx");if(!etx)return;const c=FA.ciudad(),bb=$(".bb");if(!c){etx.textContent="Escoge tu ciudad para ver cuánto tarda y cuánto cuesta el envío.";return}
+await cargarMU();const d=FA.dias(c),env=bb.dataset.envio==="1",tar=+bb.dataset.tarifa;
+etx.innerHTML=`<b>Enviar a ${c}:</b> llega en ${d?d+" a "+(d+2):"2 a 4"} días hábiles. ${env?"Envío: $"+tar.toLocaleString("es-CO")+" por pedido.":"<b>Envío gratis.</b>"}`}
+function fijar(l){LS.set("fy_city",l);pintarCiudad();window.dispatchEvent(new CustomEvent("fa-city",{detail:l}));cerrar()}
+function msg(t,e){pmsg.hidden=!t;pmsg.className="pmsg"+(e?" e":"");pmsg.textContent=t||""}
+const abrir=async()=>{pk.hidden=false;msg("");await cargarMU();lista(psq.value);psq.focus()};
+function cerrar(){pk.hidden=true}
+function lista(v,sug){const n=norm(v);let r=n.length<2?MU.filter(x=>x.length>4).slice(0,12):MU.filter(x=>norm(x[0]+" "+x[1]).includes(n)).slice(0,12);
+if(sug)r=[sug].concat(r.filter(x=>x!==sug));
+pl.innerHTML=r.map(x=>`<li><button type="button" data-c="${x[0].replace(/"/g,"&quot;")}"${x===sug?' class="sug"':""}>${x[0]}<small>${x[1]}${x===sug?" · sugerida":""}</small></button></li>`).join("")||'<li style="padding:10px">No encontramos ese municipio. Escríbenos por WhatsApp y lo revisamos.</li>'}
+const dist=(a,b,c,d)=>{const R=6371,r=Math.PI/180,x=(c-a)*r,y=(d-b)*r,h=Math.sin(x/2)**2+Math.cos(a*r)*Math.cos(c*r)*Math.sin(y/2)**2;return 2*R*Math.asin(Math.sqrt(h))};
+function detectar(){if(!navigator.geolocation){msg("Tu navegador no permite detectar la ubicación. Busca tu ciudad abajo.",1);return}
+msg("Buscando tu ubicación…");navigator.geolocation.getCurrentPosition(async p=>{await cargarMU();let best=null,bd=1e9;
+MU.forEach(x=>{if(x.length>4){const d=dist(p.coords.latitude,p.coords.longitude,x[4],x[5]);if(d<bd){bd=d;best=x}}});
+if(best&&bd<120){msg(`Estás cerca de ${best[0]} (a ${Math.round(bd)} km). Si tu municipio es otro, búscalo abajo.`);lista(psq.value,best);try{dataLayer.push({event:"ciudad_detectada"})}catch{}}
+else msg("No detectamos una ciudad principal cerca. Busca tu municipio en la lista.",1)},()=>msg("No pudimos usar tu ubicación (no diste permiso). Busca tu ciudad abajo.",1),{timeout:9000,maximumAge:600000})}
+document.addEventListener("click",e=>{if(e.target.closest("[data-pick]")){e.preventDefault();abrir()}
+else if(e.target.closest("#pkx")||e.target===pk)cerrar();
+else if(e.target.closest("#pgeo"))detectar();
+const b=e.target.closest("#pl [data-c]");if(b)fijar(b.dataset.c)});
+if(psq)psq.addEventListener("input",()=>lista(psq.value));
+document.addEventListener("keydown",e=>{if(e.key==="Escape"&&pk&&!pk.hidden)cerrar()});
+pintarCiudad();
+/* ---- ficha de producto: cantidad y compra rápida ---- */
+const bb=$(".bb");if(bb){const qn=$("#qn"),cant=()=>Math.max(1,Math.min(10,parseInt(qn.value)||1));
 $("#qm").addEventListener("click",()=>{qn.value=Math.max(1,cant()-1)});$("#qp").addEventListener("click",()=>{qn.value=Math.min(10,cant()+1)});
-const add=ir=>{const pid=$("#cmp").dataset.pid;try{dataLayer.push({event:"add_to_cart",boton:ir?"comprar_ahora":"agregar_carrito",item_id:pid})}catch{}
-FYCart.agregar(pid,false,cant());if(ir)location.href="/carrito.php";else FYCart.aviso("Agregado al carrito")};
-$("#cmp").addEventListener("click",()=>add(true));$("#agr").addEventListener("click",()=>add(false))}
+const add=(ir,pago)=>{const pid=$("#cmp").dataset.pid;try{dataLayer.push({event:"add_to_cart",boton:ir?"comprar_ahora":"agregar_carrito",item_id:pid,pago})}catch{}
+FYCart.agregar(pid,false,cant());if(pago)LS.set("fy_pago",pago);if(ir)location.href="/carrito.php";else FYCart.aviso("Agregado al carrito")};
+$("#cmp").addEventListener("click",()=>add(true,"linea"));$("#ccod").addEventListener("click",()=>add(true,"cod"));$("#agr").addEventListener("click",()=>add(false));$$("[data-barra]").forEach(x=>x.addEventListener("click",()=>add(true,x.dataset.barra)))}
 document.addEventListener("click",e=>{const a=e.target.closest('a[href*="wa.me/"]');if(a)dataLayer.push({event:"whatsapp",pagina:location.pathname})},true);
 })();

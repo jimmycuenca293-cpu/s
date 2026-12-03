@@ -1,7 +1,7 @@
 <?php
 require __DIR__ . '/partes.php';
 $cat = catalogo();
-$pub = ['cod' => cod_cfg(), 'ciudades' => $cat['ciudades'], 'dias' => (object) ($cat['dias'] ?? []), 'productos' => array_map(fn($p) => ['nombre' => $p['nombre'], 'ref' => $p['ref'], 'url' => $p['url'] ?? '', 'img' => $p['img'] ?? '', 'marca' => $p['marca'], 'precio' => $p['precio'], 'pack' => $p['pack'], 'slug' => $p['slug'], 'ubic' => $p['ubic'], 'envio' => !empty($p['envio'])], $cat['productos']), 'envio' => (int) (cfg()['envio_tarifa'] ?? 18000), 'inst_ext' => 0, 'pago_link' => false];
+$pub = ['cod' => cod_cfg(), 'ciudades' => $cat['ciudades'], 'ciudades_dep' => $cat['ciudades_dep'] ?? null, 'dias' => (object) ($cat['dias'] ?? []), 'productos' => array_map(fn($p) => ['nombre' => $p['nombre'], 'ref' => $p['ref'], 'url' => $p['url'] ?? '', 'img' => $p['img'] ?? '', 'marca' => $p['marca'], 'precio' => $p['precio'], 'pack' => $p['pack'], 'slug' => $p['slug'], 'ubic' => $p['ubic'], 'envio' => !empty($p['envio'])], $cat['productos']), 'envio' => (int) (cfg()['envio_tarifa'] ?? 18000), 'inst_ext' => 0, 'pago_link' => false];
 cabeza('Tu carrito | ' . cfg()['negocio']['nombre'], 'Carrito de compras.', '/carrito.php', '', false);
 ?>
 <link rel="preconnect" href="https://checkout.wompi.co"><link rel="dns-prefetch" href="https://checkout.wompi.co">
@@ -26,7 +26,7 @@ cabeza('Tu carrito | ' . cfg()['negocio']['nombre'], 'Carrito de compras.', '/ca
     <section class="caja paso">
       <h2><span class="np">3</span>¿A dónde lo enviamos?</h2>
       <div class="campos">
-        <label class="f2" data-f="ciudad"><span>Ciudad <b class="req">*</b></span><select id="c-ciudad" aria-required="true"></select><small class="msg" hidden></small></label>
+        <label class="f2" data-f="ciudad"><span>Ciudad <b class="req">*</b></span><select id="c-ciudad" aria-required="true"></select><button type="button" class="link" data-pick>📍 Usar mi ubicación o buscar mi ciudad</button><small class="msg" hidden></small></label>
         <label class="f2" data-f="barrio"><span>Barrio <b class="req">*</b></span><input id="c-barrio" maxlength="80" aria-required="true"><small class="msg" hidden></small></label>
         <label class="f2 ancho" data-f="dir"><span>Dirección <b class="req">*</b></span><input id="c-dir" autocomplete="street-address" placeholder="Calle 5 # 66-20, apto 301" maxlength="160" aria-required="true"><small class="msg" hidden></small></label>
         <label class="f2 ancho"><span>Indicaciones para la entrega <i>(opcional)</i></span><input id="c-ind" maxlength="200" placeholder="Torre 2, portería; llamar antes"></label>
@@ -60,7 +60,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const cop = n => "$ " + Math.round(n).toLocaleString("es-CO");
   const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
   const ls = { get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} } };
-  let entrega = null, pago = "linea";
+  let entrega = null, pago = (C.cod.activo && ls.get("fy_pago", "") === "cod") ? "cod" : "linea";
   function lineas() { return FYCart.leer().filter(l => P[l.pid]); }
   function subtotal() { return lineas().reduce((a, l) => a + (l.pack ? P[l.pid].pack : P[l.pid].precio) * l.cant, 0); }
   function envio() { return lineas().some(l => P[l.pid].envio) ? (C.envio || 0) : 0; }
@@ -94,13 +94,14 @@ document.addEventListener("DOMContentLoaded", () => {
       + `<div class="tl total"><span>${C.pago_link && inst ? "Total a pagar ahora" : "Total"}</span><span>${cop(t)}</span></div>`;
     $("#pagar").textContent = pago === "cod" ? `Hacer el pedido · pago contra entrega ${cop(t)}` : `Pagar ${cop(t)}`;
   }
-  $("#c-ciudad").innerHTML = `<option value="">Escoge tu ciudad</option>` + C.ciudades.map(c => `<option>${esc(c)}</option>`).join("");
+  $("#c-ciudad").innerHTML = `<option value="">Escoge tu ciudad</option>` + (C.ciudades_dep ? Object.entries(C.ciudades_dep).map(([d, l]) => `<optgroup label="${esc(d)}">${l.map(c => `<option>${esc(c)}</option>`).join("")}</optgroup>`).join("") + `<option>Otro municipio</option>` : C.ciudades.map(c => `<option>${esc(c)}</option>`).join(""));
   const prev = ls.get("fy_cliente", {}), cityPrev = ls.get("fy_city", "");
   [["c-nombre", "nombre"], ["c-tel", "tel"], ["c-email", "email"], ["c-barrio", "barrio"], ["c-dir", "dir"]].forEach(([id, k]) => { if (prev[k]) $("#" + id).value = prev[k]; });
   if (C.ciudades.includes(cityPrev)) $("#c-ciudad").value = cityPrev;
   $("#c-rec").checked = !!prev.recordar;
   $("#c-ciudad").addEventListener("change", e => { ls.set("fy_city", e.target.value); pintar(); });
-  document.addEventListener("change", e => { if (e.target.name === "ent") { entrega = e.target.value; pintar(); } if (e.target.name === "pago") { pago = e.target.value; pintar(); } });
+  window.addEventListener("fa-city", e => { const v = e.detail; if ([...$("#c-ciudad").options].some(o => o.value === v)) { $("#c-ciudad").value = v; ls.set("fy_city", v); pintar(); lista(); } });
+  document.addEventListener("change", e => { if (e.target.name === "ent") { entrega = e.target.value; pintar(); } if (e.target.name === "pago") { pago = e.target.value; ls.set("fy_pago", pago); pintar(); } });
   document.addEventListener("click", e => {
     const q = e.target.closest("[data-q]"), d = e.target.closest("[data-del]"), tp = e.target.closest("[data-topack]");
     if (!q && !d && !tp) return;
