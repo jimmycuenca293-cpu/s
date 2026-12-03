@@ -6,9 +6,10 @@ import pathlib
 AQUI = pathlib.Path(__file__).resolve().parent
 DOM = "https://filtrosdeaguanevera.com"
 TOKEN_GSC = ""            # etiqueta de Search Console (se pasa por la variable FA_GSC al construir)
-TEL = "305 479 6329"
-WA = "573054796329"
+TEL = "310 714 7299"
+WA = "573107147299"
 NOMBRE = "Filtros de Agua Nevera"
+CORREO_PEDIDOS = "serviciotecnicoyrepuestoscali@gmail.com"   # a este correo llega todo pedido (contra entrega y pagados)
 
 # ----- precios (COP) -----
 P_SAMSUNG_INT = 139900
