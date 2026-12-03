@@ -25,6 +25,9 @@ def afilar_dir(D):
         sp = f.with_name(f.stem + "-w640.webp")
         if sp.exists():
             k = 640 / max(out.size)
-            out.resize((max(1, round(out.width * k)), max(1, round(out.height * k))), Image.LANCZOS).filter(ImageFilter.UnsharpMask(radius=0.8, percent=40, threshold=2)).save(sp, "WEBP", quality=86, method=6)
+            sz = (max(1, round(out.width * k)), max(1, round(out.height * k)))
+            sm = out.convert("RGB").resize(sz, Image.LANCZOS).filter(ImageFilter.UnsharpMask(radius=0.8, percent=40, threshold=2))
+            if out.mode == "RGBA": sm = sm.convert("RGBA"); sm.putalpha(out.getchannel("A").resize(sz, Image.LANCZOS))
+            sm.save(sp, "WEBP", quality=86, method=6)
         n += 1
     return n

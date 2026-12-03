@@ -111,7 +111,7 @@ def alt_de(m, f, extra=""):
     n = f.name.lower(); N = M[m]["nombre"]; ciu = CFG["ciudad"]
     if CFG.get("intl") and CFG["pais"] not in ciu: ciu = f"{ciu}, {CFG['pais']}"      # palabras clave del país y de la ciudad
     eq = None
-    for rx, nombre in ((r"televisor|pantalla", "Televisor"), (r"centro-lavado|torre|washtower", "Centro de lavado"), (r"lavavajillas", "Lavavajillas"), (r"microondas", "Microondas"), (r"secadora", "Secadora"), (r"lavadora", "Lavadora"),
+    for rx, nombre in ((r"televisor|(?<!hub-)pantalla(?!s\.)", "Televisor"), (r"centro-lavado|torre|washtower", "Centro de lavado"), (r"lavavajillas", "Lavavajillas"), (r"microondas", "Microondas"), (r"secadora", "Secadora"), (r"lavadora", "Lavadora"),
                        (r"(?<!frigid)aire|windfree", "Aire acondicionado"), (r"horno", "Horno empotrado"), (r"estufa|cocina|hornillas", "Cocina"), (r"nevera|refriger|family|french|side-by-side|top-freezer", "Refrigeradora"), (r"batidora", "Batidora de pedestal")):
         if re.search(rx, n): eq = nombre; break
     rasgos = [t for rx, t in ((r"side-by-side", "side by side"), (r"french", "french door"), (r"top-freezer|congelador-superior", "con congelador arriba"), (r"frontal", "de carga frontal"), (r"carga-superior", "de carga superior"),
@@ -256,6 +256,28 @@ summary:after{content:"+";flex:none;width:28px;height:28px;border-radius:50%;bac
 footer{background:linear-gradient(160deg,var(--hd),#111)}footer h3{border-bottom:2px solid var(--a);display:inline-block;padding-bottom:4px;margin-bottom:10px}
 @media(min-width:900px){.fb{display:flex;left:auto;right:24px;bottom:24px;background:transparent;box-shadow:none;padding:0}.fb a:not(.wa){display:none}.fb a.wa{flex:none;padding:15px 26px;border-radius:999px;box-shadow:0 10px 28px rgba(0,0,0,.3)}}
 @media(prefers-reduced-motion:no-preference){.tile,.card.l,section.s .rr{animation:rise .5s both}@keyframes rise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}}
+"""
+if CFG.get("fotos_completas"):      # las fotos se ven COMPLETAS, sin recortar (nada de object-fit: cover)
+    CSS += """
+.hero img,.two img,.gal img,.fgrid img,.g img,.card img,section.s img{aspect-ratio:auto!important;object-fit:contain!important;height:auto!important;max-height:none!important;width:100%;max-width:100%;background:transparent}
+.hero img{width:auto;max-height:520px;margin:0 auto}
+.two>img,.two>div>img{height:auto!important}
+.ti-img,.ti-img img,.card img,.g img{background:#fff!important}
+.ti-img img{object-fit:contain!important}
+/* fondos con la foto DESENFOCADA (no se lee ningún letrero y no se recorta la foto real, que va completa al frente) */
+.hero,.band{background:var(--hd)!important;overflow:hidden;isolation:isolate}
+.hero:after,.band:after{content:"";position:absolute;inset:-30px;background:var(--bgi,none) center/cover;filter:blur(16px) saturate(1.15);opacity:.55;z-index:-2}
+.hero:before,.band:before{z-index:-1;opacity:.8}
+.hero{padding:64px 0 72px}.hero .w,.band .w{z-index:1}
+.hero .w:before{content:"";position:absolute;right:-8%;top:-30%;width:420px;height:420px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.18),transparent 70%);pointer-events:none}
+.ph{background:linear-gradient(180deg,var(--w),#fff)!important}
+section.s:nth-of-type(even):not(.alt){background:linear-gradient(180deg,#fff,var(--w) 120%)}
+section.s h2:after{display:none!important}section.s h2{position:relative;padding-left:16px}section.s h2:before{content:"";position:absolute;left:0;top:.18em;bottom:.18em;width:6px;border-radius:6px;background:var(--a)}
+section.s h3{color:var(--c);border-bottom:2px solid rgba(0,0,0,.06);padding-bottom:6px}
+.card.l,.tile{box-shadow:0 6px 22px rgba(15,35,80,.08);border:1px solid rgba(15,35,80,.07);transition:transform .2s,box-shadow .2s}.card.l:hover,.tile:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(15,35,80,.16)}
+.two img,.gal img,.fgrid img{border-radius:18px;box-shadow:0 10px 28px rgba(15,35,80,.14);background:#fff}
+.bq{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 0;padding:0;list-style:none}.bq a{display:inline-block;background:#fff;border:1px solid rgba(15,35,80,.14);border-radius:999px;padding:6px 14px;font-size:.9rem;text-decoration:none}.bq a:hover{background:var(--a);color:#fff}
+.conf{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px;margin:0;padding:0;list-style:none}.conf li{background:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 6px 20px rgba(15,35,80,.08);border-top:4px solid var(--a);font-size:.95rem}.conf b{display:block;font-size:1.25rem;color:var(--c)}
 """
 CSSV = hashlib.md5(CSS.encode()).hexdigest()[:10]
 JS_WIZ = """<script>(function(){var d=window.WIZ;if(!d)return;var e=document.getElementById('wq'),s=document.getElementById('ws'),r=document.getElementById('wr');
@@ -412,6 +434,7 @@ def pagina(path, title, desc, h1, cuerpo, marca=None, hero=None, crumbs=None, ld
         while len(" | ".join(partes)) > _TM and len(partes) > 1: partes.pop()
         title = " | ".join(partes)
         if len(title) > _TM: title = re.sub(r"(\s+(?:de|en|y|a|la|el|los|las|con|para|del|que|o|u|al))+$", "", title[:_TM].rsplit(" ", 1)[0].rstrip(" ,|-:"))
+    if CFG.get("fotos_completas") and len(title) > 66 and " | " in title: title = title.rsplit(" | ", 1)[0]   # Google corta ~66: sin el sufijo
     if marca and len(title) < 38 and len(title) + 20 <= _TM and "Servicio técnico" not in title: title += " | Servicio técnico"
     if CFG.get("intl") and marca and path == base(marca) and title.endswith("| A domicilio"):      # portada de la ciudad: título con los equipos (palabras clave)
         _nt = title[:-len("A domicilio")] + LOC(cap(junta([EQ[e][2] for e in M[marca]["equipos"][:3]])))
@@ -1823,7 +1846,7 @@ def dimensiones_img():
             u = s.group(1); pq = OUT / u[len(_PRE):].lstrip("/"); sp = pq.with_name(pq.stem + "-w640.webp")
             if not sp.exists():
                 try:
-                    im_ = Image.open(pq).convert("RGB"); im_.thumbnail((640, 640 * 4)); im_.save(sp, "WEBP", quality=82)
+                    im_ = Image.open(pq); im_ = im_.convert("RGBA" if im_.mode in ("RGBA", "LA", "P") else "RGB"); im_.thumbnail((640, 640 * 4)); im_.save(sp, "WEBP", quality=82)
                 except Exception: sp = None
             if sp and sp.exists(): extra = f' srcset="{u[:-5]}-w640.webp 640w, {u} {d[0]}w" sizes="(max-width: 700px) 92vw, 520px"'
         return tag[:-1].rstrip("/ ") + f' width="{d[0]}" height="{d[1]}"{extra}>'

@@ -58,8 +58,8 @@ def inyectar(g):
                    f'<p>Lo que más vemos en {esc(pl)} {esc(N)}: {esc(lo)}. En la visita {esc(_bajar(fs[0][2]))}. '
                    f'<a href="{pathb(m, "reparacion-" + EQ[e][0])}">Ver la reparación de {esc(pl)} {esc(N)}</a>.</p>')
             _f = _prod(e)
-            bl += _dos(_tx, _foto(_f, None, "", "object-fit:contain!important;background:#fff;aspect-ratio:4/3"), E.index(e)) if _f else _tx
-        if TV:
+            bl += _dos(_tx, _foto(_f, None, "", "width:100%;height:auto;border-radius:16px"), E.index(e)) if _f else _tx
+        if False:
             bl += (f'<h3>Servicio técnico de televisores {esc(N)} en {esc(ciu)}</h3><p>Reparamos televisores {esc(N)} LED, QLED y OLED: pantalla sin imagen, '
                    f'no enciende, líneas, fuente de poder, retroiluminación, Wi‑Fi y aplicaciones. Diagnóstico en tu casa y valor antes de reparar. '
                    f'<a href="{pathb(m, "reparacion-de-pantallas")}">Ver la reparación de televisores {esc(N)}</a>.</p>')
@@ -93,7 +93,33 @@ def inyectar(g):
             f"<h3>Invierno: lluvias, frío y cortes de luz</h3><p>Los temporales pueden provocar cortes de luz y picos de voltaje al volver el suministro, que dañan las placas electrónicas de refrigeradores, lavadoras y aires. "
             f"Un protector de voltaje adecuado y desconectar los equipos sensibles durante los cortes ayudan a evitar fallas.</p>"
             f"<h3>Mantenimiento que sí puedes hacer tú</h3><ul>" + "".join(f"<li>{esc(x)}</li>" for x in d["mantenimiento"][:5]) + "</ul>"))
+        h += busq_home()
         return h
+
+    def _bq(titulo, pares):
+        li = "".join(f'<li><a href="{u}">{esc(t)}</a></li>' for t, u in pares)
+        return sec(titulo, f'<ul class="bq">{li}</ul>')
+
+    def busq_home():
+        pr = []
+        for e in E:
+            pl, sing = EQ[e][2], EQ[e][1]; u = pathb(m, "reparacion-" + EQ[e][0])
+            pr += [(f"Reparación de {pl} {N} en {ciu}", u), (f"Técnico {N} para {sing} a domicilio", u), (f"Arreglo de {sing} {N}", u)]
+        u0 = pathb(m, "cobertura")
+        pr += [(f"Servicio técnico {N} Chile", u0), (f"Servicio técnico {N} Región Metropolitana", u0), (f"Técnico {N} cerca de mí", u0), (f"Técnico {N} urgente en {ciu}", u0), (f"Presupuesto de reparación {N}", u0)]
+        return _bq(f"Búsquedas frecuentes de servicio técnico {esc(N)} en {esc(ciu)}", pr)
+
+    def busq_comuna(z):
+        zn = ZONAS[z][0]; pr = [(f"Servicio técnico {N} {zn}", pathb(m, "servicio-tecnico-" + z)), (f"Técnico {N} a domicilio en {zn}", pathb(m, "servicio-tecnico-" + z))]
+        for e in E: pr.append((f"Reparación de {EQ[e][2]} {N} en {zn}", pathb(m, "reparacion-" + EQ[e][0] + "-" + z)))
+        pr += [(f"Servicio técnico {N} {zn} {ciu}", pathb(m, "servicio-tecnico-" + z)), (f"Técnico {N} cerca de mí en {zn}", pathb(m, "servicio-tecnico-" + z))]
+        return _bq(f"Lo que buscan en {esc(zn)}: servicio técnico {esc(N)}", pr)
+
+    def busq_equipo(e, z=None):
+        pl, sing = EQ[e][2], EQ[e][1]; u = pathb(m, "reparacion-" + EQ[e][0] + ("-" + z if z else "")); lugar = ZONAS[z][0] if z else ciu
+        pr = [(f"Servicio técnico de {pl} {N} en {lugar}", u), (f"Reparación de {sing} {N} a domicilio", u), (f"Arreglo de {sing} {N} en {lugar}", u),
+              (f"Técnico de {pl} {N} cerca de mí", u), (f"{cap(sing)} {N} no funciona", u), (f"Mantención de {pl} {N}", u), (f"Presupuesto para reparar {sing} {N}", u), (f"Diagnóstico de {sing} {N} en {lugar}", u)]
+        return _bq(f"Cómo lo buscan: {esc(sing)} {esc(N)} en {esc(lugar)}", pr)
 
     # ---------------------------------------------------------------- comuna
     def comuna(z):
@@ -111,8 +137,8 @@ def inyectar(g):
             _tx = (f'<h3>{esc(cap(pl))} {esc(N)} en {esc(zn)}</h3><p>{esc(txt)} En la visita {esc(_bajar(f[2]))}. '
                    f'<a href="{pathb(m, "reparacion-" + EQ[e][0] + "-" + z)}">Reparación de {esc(pl)} {esc(N)} en {esc(zn)}</a>.</p>')
             _f = _prod(e, len(z))
-            bl += _dos(_tx, _foto(_f, zn, "", "object-fit:contain!important;background:#fff;aspect-ratio:4/3;max-height:260px"), i) if _f else _tx
-        if TV:
+            bl += _dos(_tx, _foto(_f, zn, "", "width:100%;height:auto;border-radius:16px"), i) if _f else _tx
+        if False:
             bl += (f'<h3>Televisores {esc(N)} en {esc(zn)}</h3><p>También reparamos televisores {esc(N)} LED, QLED y OLED en {esc(zn)}: sin imagen, no enciende, líneas, Wi‑Fi y aplicaciones. '
                    f'<a href="{pathb(m, "reparacion-de-pantallas")}">Ver televisores {esc(N)}</a>.</p>')
         h = sec(f"Servicio técnico {esc(N)} en {esc(zn)}: guía por equipo", bl)
@@ -121,9 +147,10 @@ def inyectar(g):
               (f"¿Qué pasa si mi equipo {N} no se puede reparar en la visita?", "El técnico te explica la causa y qué pieza o servicio se necesita. Si hace falta un repuesto o llevar el equipo a taller, te lo informamos antes de empezar y solo se avanza si tú lo apruebas."),
               (f"¿Por qué fallan más los equipos {N} en {zn}?", f"En {zn} influyen {cl}. Eso se nota en placas electrónicas, compresores y motores; por eso conviene un protector de voltaje y mantener limpios filtros y condensadores.")]
         _k = sum(map(ord, z)); _gs = [_gente(_k + j) for j in range(3)]
-        _gal = '<div class="g c3">' + "".join(_foto(x, zn, "", "width:100%;border-radius:16px;aspect-ratio:4/3;object-fit:cover") for x in _gs if x) + "</div>"
+        _gal = '<div class="g c3">' + "".join(_foto(x, zn, "", "width:100%;height:auto;border-radius:16px") for x in _gs if x) + "</div>"
         h += sec(f"Cómo es una visita de servicio técnico {esc(N)} en {esc(zn)}", _gal + f"<p>El técnico llega a tu domicilio en {esc(zn)}, revisa el equipo, te explica la causa y te da el valor antes de reparar. Solo se repara si tú lo apruebas.</p>")
         h += sec(f"Preguntas que nos hacen en {esc(zn)}", faq_html(fq), alt=True)
+        h += busq_comuna(z)
         return h
 
     # ---------------------------------------------------------------- equipo
@@ -134,11 +161,11 @@ def inyectar(g):
         h += f"<h3>Series y modelos {esc(N)} que atendemos</h3><p>Atendemos líneas como {esc(junta(d['lineas'][:8]))}. " + (f"El modelo de tu {esc(sing)} está {esc(_bajar(d.get('etiqueta', {}).get(e, 'en la etiqueta del equipo')))}." if d.get("etiqueta", {}).get(e) else "Con el modelo exacto confirmamos la pieza antes de la visita.") + "</p>"
         _t = f"<h3>Qué revisamos en la visita</h3><ul>" + "".join(f"<li>{esc(f[2])}</li>" for f in fs) + "</ul>"
         _g = _gente(E.index(e), e); _p = _prod(e, 1)
-        h += _dos(_t, _foto(_g, None, "", "width:100%;border-radius:16px;aspect-ratio:4/3;object-fit:cover") if _g else "", 1) if _g else _t
-        if _p: h += _dos(f"<h3>{esc(cap(sing))} {esc(N)}: dónde está el modelo</h3><p>{esc(d.get('etiqueta', {}).get(e, 'En la etiqueta del equipo.'))} Con el modelo exacto confirmamos la pieza antes de la visita.</p>", _foto(_p, None, "", "object-fit:contain!important;background:#fff;aspect-ratio:4/3;max-height:300px"), 0)
+        h += _dos(_t, _foto(_g, None, "", "width:100%;height:auto;border-radius:16px") if _g else "", 1) if _g else _t
+        if _p: h += _dos(f"<h3>{esc(cap(sing))} {esc(N)}: dónde está el modelo</h3><p>{esc(d.get('etiqueta', {}).get(e, 'En la etiqueta del equipo.'))} Con el modelo exacto confirmamos la pieza antes de la visita.</p>", _foto(_p, None, "", "width:100%;height:auto;border-radius:16px"), 0)
         zs = [z for z in CFG.get("comunas_eq", []) if z in ZONAS][:16]
         h += (f"<h3>Reparación de {esc(pl)} {esc(N)} por comuna</h3><p>" + " · ".join(f'<a href="{pathb(m, "reparacion-" + EQ[e][0] + "-" + z)}">{esc(ZONAS[z][0])}</a>' for z in zs) + "</p>")
-        return sec(f"{esc(cap(pl))} {esc(N)} en {esc(ciu)}: señales, modelos y comunas", h)
+        return sec(f"{esc(cap(pl))} {esc(N)} en {esc(ciu)}: señales, modelos y comunas", h) + busq_equipo(e)
 
     # ---------------------------------------------------------------- equipo en una comuna: fotos y cómo trabajamos
     def eqcom(e, z):
@@ -146,11 +173,11 @@ def inyectar(g):
         fs = ejemplos(e, 3); k = sum(map(ord, z)) + E.index(e)
         g1 = _gente(k, e); g2 = _gente(k + 1); pr = _prod(e, k)
         h = _dos(f"<h3>Así es la visita para tu {esc(sing)} {esc(N)} en {esc(zn)}</h3><p>El técnico llega a tu domicilio en {esc(zn)}, revisa el {esc(sing)} {esc(N)}, te explica la causa y te da el valor por escrito antes de empezar. "
-                 f"Para coordinar la entrada ten en cuenta {esc(acc)}. Entre los sectores que visitamos están {esc(sect)}.</p>", _foto(g1, zn, "", "width:100%;border-radius:16px;aspect-ratio:4/3;object-fit:cover") if g1 else "", 0) if g1 else ""
+                 f"Para coordinar la entrada ten en cuenta {esc(acc)}. Entre los sectores que visitamos están {esc(sect)}.</p>", _foto(g1, zn, "", "width:100%;height:auto;border-radius:16px") if g1 else "", 0) if g1 else ""
         if pr: h += _dos(f"<h3>Modelos y fallas de {esc(pl)} {esc(N)} que atendemos en {esc(zn)}</h3><ul>" + "".join(f"<li>{esc(f[0])}: {esc(_bajar(f[1]))}</li>" for f in fs) + "</ul>",
-                         _foto(pr, zn, "", "object-fit:contain!important;background:#fff;aspect-ratio:4/3;max-height:280px"), 1)
-        if g2: h += f'<p>{_foto(g2, zn, "", "width:100%;border-radius:16px;max-height:320px;object-fit:cover")}</p>'
-        return sec(f"{esc(cap(pl))} {esc(N)} en {esc(zn)}: así trabajamos", h, alt=True)
+                         _foto(pr, zn, "", "width:100%;height:auto;border-radius:16px"), 1)
+        if g2: h += f'<p>{_foto(g2, zn, "", "width:100%;height:auto;border-radius:16px")}</p>'
+        return sec(f"{esc(cap(pl))} {esc(N)} en {esc(zn)}: así trabajamos", h, alt=True) + busq_equipo(e, z)
 
     # ---------------------------------------------------------------- inyección
     def meter(path, html, marcador="Preguntas"):
