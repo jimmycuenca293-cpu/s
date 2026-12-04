@@ -217,6 +217,7 @@ for m, p in MODELOS:
 # ---------------------------------------------------------------- ciudades: una página con contenido propio en cada una (+ página de precio en las ciudades grandes)
 RC = {"ciudades": {c[0]: ([c[0], c[1]], f"/{R_CIU(slug(c[0]))[:-5]}/") for c in CIU}, "hub": "/filtro-agua-lg-por-ciudad-colombia/"}
 ciudad_unica.ads = True
+exec(open(AQUI / "ads_lg_top.py", encoding="utf-8").read())
 for c in CIU:
     s = slug(c[0])
     vec = [(n, f"/{R_CIU(slug(n))[:-5]}/") for n, _ in [(x[0], None) for x in POR_DEPTO[c[1]]] if n != c[0]]
@@ -228,8 +229,10 @@ for c in CIU:
     qa_t = [f"Sí. Enviamos filtros de agua LG a {corto_c} ({c[1]}) con envío gratis; llegan en {d_}. Hay {len(PS)} referencias ({', '.join(p['ref'] for p in PS[:4])}…) desde {cop(PREC[0])}. {FPAGO}",
             f"Vendemos y enviamos el filtro de tu nevecón LG a {corto_c}: entrega en {d_}, envío gratis y precios de {RANGO}. Escoge tu referencia por el código del filtro viejo o por el modelo de tu nevecón; pagas en línea o contra entrega.",
             f"En {corto_c}{' (' + area + ')' if area else ''} entregamos filtros LG en {d_}, con envío sin costo. Referencias: " + ", ".join(p["corto"] for p in PS) + f". Paga con Wompi o en efectivo al recibir."]
+    _top_sec, _top_q = top_bloque(c, s, corto_c, d_) if s in TOP else ("", [])
+    u["preguntas"] = list(u["preguntas"]) + _top_q
     cuerpo = (hero_simple(u["eyebrow"], u["h1"], html.unescape(re.sub(r"<[^>]+>", "", u["intro"]))) + qa(f"¿Envían filtros de agua LG a {corto_c}?", esc(rng.choice(qa_t)))
-              + '<section class="aq-sec"><div class="wrap">' + u["cuerpo"] + "</div></section>" + faq_html(u["preguntas"], f"Preguntas de {corto_c}"))
+              + '<section class="aq-sec"><div class="wrap">' + u["cuerpo"] + "</div></section>" + _top_sec + faq_html(u["preguntas"], f"Preguntas de {corto_c}"))
     _pat = ["Filtro de agua LG en {c}: precio, envío gratis y contra entrega", "Comprar filtro de nevera LG en {c} | Envío gratis", "Filtro nevecón LG en {c} | Desde " + cop(PREC[0]) + " con envío gratis",
             "Filtro de agua para nevera LG en {c}: compra en línea", "Filtros LG en {c} | Contra entrega y envío gratis"]
     _t = _pat[int(hashlib.md5(s.encode()).hexdigest()[:6], 16) % 5].format(c=c[0])
