@@ -8,7 +8,7 @@ import fa_data as _b  # noqa: E402
 
 DOM = "https://tufiltronevecon.com"
 NOMBRE = "Tu Filtro Nevecón"
-TEL, WA, CORREO_PEDIDOS = _b.TEL, _b.WA, _b.CORREO_PEDIDOS
+TEL, WA, CORREO_PEDIDOS = "301 381 0242", "573013810242", _b.CORREO_PEDIDOS
 # ----- precios (COP): 10.000 menos que filtrosdeaguanevera.com; envío gratis en todo -----
 P_SAMSUNG_INT = 129900
 P_LG_LT1000P = 119900

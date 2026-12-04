@@ -16,8 +16,9 @@ def cop(n):
     return "$" + f"{n:,}".replace(",", ".")
 
 
-WA = "573107147299"
-TEL = "310 714 7299"
+import tn_data as _d
+WA = _d.WA
+TEL = _d.TEL
 
 
 def faq_producto(p, marca):
