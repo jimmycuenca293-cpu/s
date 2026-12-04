@@ -67,8 +67,8 @@ for pid, p in PROD.items():
     lienzo(src, OUT / p["img_s"], 460)
 
 # ================================================================ piezas compartidas ==========================================================
-LOGO = ('<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="15" fill="#2e9e3e"/><path d="M24 8c6.500 8.200 10 12.600 10 17.500a10 10 0 0 1-20 0C14 20.600 17.500 16.200 24 8z" fill="#fff"/>'
-        '<path d="M19.500 27.500a4.800 4.800 0 0 0 4.500 4.800" stroke="#2e9e3e" stroke-width="2.600" fill="none" stroke-linecap="round"/><circle cx="35" cy="12" r="4.500" fill="#b6d32d"/></svg>')
+LOGO = ('<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="15" fill="#1f4bff"/><path d="M24 8c6.500 8.200 10 12.600 10 17.500a10 10 0 0 1-20 0C14 20.600 17.500 16.200 24 8z" fill="#fff"/>'
+        '<path d="M19.500 27.500a4.800 4.800 0 0 0 4.500 4.800" stroke="#1f4bff" stroke-width="2.600" fill="none" stroke-linecap="round"/><circle cx="35" cy="12" r="4.500" fill="#ffd84a"/></svg>')
 I = {
     "cart": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.500"/><circle cx="18" cy="20" r="1.500"/><path d="M2 3h3l2.600 12.500a1 1 0 0 0 1 .8h8.900a1 1 0 0 0 1-.8L20 8H6"/></svg>',
     "pago": '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="5" width="20" height="14" rx="3"/><path d="M2 10h20M6 15h4"/></svg>',
@@ -83,20 +83,20 @@ I = {
 MENU = [("/filtros-samsung/", "Samsung"), ("/filtros-lg/", "LG"), ("/filtros-whirlpool/", "Whirlpool"), ("/filtros-externos/", "Externos"), ("/nevecon/", "Por modelo"), ("/ciudades/", "Cobertura"), ("/guias/", "Guías")]
 
 
+POSTER = {"samsung": ("#1428a0", "#fff"), "lg": ("#c4003c", "#fff"), "whirlpool": ("#ffb400", "#111")}
+
+
 def cabeza_html(actual=""):
-    nav = "".join(f'<a href="{u}"{" class=on" if u == actual else ""}>{t}</a>' for u, t in MENU)
-    mega = ('<div class="mega"><button type="button" aria-haspopup="true">☰ Categorías</button><div class="mp">'
-            '<div><b>Por marca</b>' + "".join(f'<a href="/filtros-{m}/">Filtros {v["nombre"]}</a>' for m, v in MARCAS.items()) + '</div>'
-            '<div><b>Por tipo</b><a href="/filtros-internos/">Filtros internos</a><a href="/filtros-externos/">Filtros externos</a><a href="/comparar-filtros/">Comparar filtros</a></div>'
-            '<div><b>Ayuda</b><a href="/nevecon/">Buscar por modelo</a><a href="/referencias/">Glosario de códigos</a><a href="/guias/">Guías</a><a href="/preguntas-frecuentes/">Preguntas frecuentes</a></div></div></div>')
-    return (f'<div class="rb"><div class="w"><span>🚚 Envío gratis a toda Colombia · Pagas en línea o al recibir</span><span>WhatsApp <a href="https://wa.me/{WA}">{TELH}</a></span></div></div>'
-            f'<header class="nb"><div class="w hr"><button class="burger" type="button" aria-label="Abrir menú" id="bg">☰</button>'
-            f'<a class="lg" href="/" aria-label="Tu Filtro Nevecón, inicio">{LOGO}<b>tu filtro <em>nevecón</em></b></a>'
-            f'<form class="bus" role="search" id="bf"><label class="sr" for="q">Buscar filtro</label><input id="q" type="search" placeholder="Busca tu filtro, código o modelo de nevera" autocomplete="off"><button type="submit" aria-label="Buscar">🔍</button><div class="res" id="res" hidden></div></form>'
-            f'<button class="envia" type="button" data-pick aria-label="Elegir ciudad de envío"><span><small>Enviar a</small><b data-city>Elige tu ciudad</b></span></button>'
-            f'<a class="tel" href="tel:+{WA}"><small>Atención</small><b>{TELH}</b></a>'
+    gr = "".join(f'<details class="g"{" open" if actual.startswith("/filtros-" + m) else ""}><summary><i style="--c:{POSTER[m][0]}"></i>{v["nombre"]}</summary><a href="/filtros-{m}/">Todos los filtros {v["nombre"]}</a>'
+                 + "".join(f'<a href="/filtros-{m}/{u}/">{t}</a>' for u, t in SUBS if u in SUBS_OK[m]) + "</details>" for m, v in MARCAS.items())
+    otros = "".join(f'<a href="{u}"{" class=on" if u == actual else ""}>{t}</a>' for u, t in [("/filtros-internos/", "Filtros internos"), ("/filtros-externos/", "Filtros externos"), ("/nevecon/", "Por modelo de nevera"), ("/comparar-filtros/", "Comparar filtros"), ("/ciudades/", "Cobertura"), ("/guias/", "Guías"), ("/preguntas-frecuentes/", "Preguntas")])
+    return (f'<div class="app"><div class="top"><button class="burger" type="button" aria-label="Abrir menú" id="bg">☰</button><a class="lg" href="/" aria-label="Tu Filtro Nevecón, inicio">{LOGO}<b>tu filtro <em>nevecón</em></b></a>'
             f'<a class="cart" href="/carrito.php" aria-label="Ver carrito">{I["cart"]}<span>Carrito</span><i data-cart-n hidden>0</i></a></div>'
-            f'<nav class="cn" id="nv" aria-label="Principal"><div class="w">{mega}{nav}</div></nav></header>'
+            f'<aside class="rail" id="nv" aria-label="Menú principal"><a class="lg" href="/" aria-label="Tu Filtro Nevecón, inicio">{LOGO}<b>tu filtro <em>nevecón</em></b></a>'
+            f'<form class="bus" role="search" id="bf"><label class="sr" for="q">Buscar filtro</label><input id="q" type="search" placeholder="Buscar filtro" autocomplete="off"><button type="submit" aria-label="Buscar">🔍</button><div class="res" id="res" hidden></div></form>'
+            f'<button class="envia" type="button" data-pick aria-label="Elegir ciudad de envío"><span><small>Enviar a</small><b data-city>Elige tu ciudad</b></span></button>'
+            f'<nav class="nav" aria-label="Principal"><a href="/"{" class=on" if actual == "/" else ""}>Inicio</a>{gr}<div class="sep"></div>{otros}</nav>'
+            f'<div class="rfoot"><a class="tel" href="tel:+{WA}"><small>Atención · envío gratis</small>{TELH}</a><a class="cart" href="/carrito.php" aria-label="Ver carrito">{I["cart"]}Carrito<i data-cart-n hidden>0</i></a></div></aside><div class="stage">'
             '<div class="pk" id="pk" hidden role="dialog" aria-modal="true" aria-label="Elige tu ciudad"><div class="pb"><button class="x" id="pkx" type="button" aria-label="Cerrar">✕</button><h2>¿A dónde enviamos tu filtro?</h2>'
             '<button class="btn" id="pgeo" type="button">📍 Usar mi ubicación</button><p class="pn">Tu ubicación solo se usa en tu navegador para sugerirte la ciudad más cercana: no se envía ni se guarda en ningún servidor.</p><div id="pmsg" hidden></div>'
             '<label class="sr" for="psq">Buscar ciudad o municipio</label><input id="psq" type="search" placeholder="O escribe tu ciudad o municipio" autocomplete="off"><ul id="pl"></ul></div></div>')
@@ -112,10 +112,10 @@ def pie_html_():
             f'<div><div class="fh4">Legal</div><a href="/terminos.php">Términos y condiciones</a><a href="/garantia-y-retracto.php">Garantía y retracto</a><a href="/privacidad.php">Privacidad</a><a href="/quienes-somos/">Quiénes somos</a></div></div>'
             f'<div class="copy">© {datetime.date.today().year} tufiltronevecon.com · Pagos con Wompi · Hecho en Colombia</div></footer>'
             f'<a class="wa" href="https://wa.me/{WA}?text=Hola%2C%20necesito%20ayuda%20para%20escoger%20el%20filtro%20de%20mi%20nevec%C3%B3n" rel="noopener" aria-label="Escribir por WhatsApp">💬 WhatsApp</a>'
-            f'<nav class="tab" aria-label="Atajos"><a href="/">{I["casa"]}Inicio</a><button type="button" data-buscar>{I["lupa"]}Buscar</button><button type="button" data-pick>{I["pin"]}Ciudad</button><a href="/carrito.php">{I["cart"]}Carrito<i data-cart-n hidden>0</i></a></nav>')
+            f'<nav class="tab" aria-label="Atajos"><a href="/">{I["casa"]}Inicio</a><button type="button" data-buscar>{I["lupa"]}Buscar</button><button type="button" data-pick>{I["pin"]}Ciudad</button><a href="/carrito.php">{I["cart"]}Carrito<i data-cart-n hidden>0</i></a></nav></div></div>')
 
 
-FUENTES = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700&family=Roboto:wght@400;500;700&display=swap">'
+FUENTES = '<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@700;800&family=DM+Sans:wght@400;500;700&display=swap">'
 CSSV = hashlib.md5((AQUI / "tn.css").read_bytes()).hexdigest()[:8]
 
 
@@ -150,7 +150,7 @@ def pagina(ruta, title, desc, cuerpo, actual="", jsonld=(), og=None, prio="0.6",
          f'<title>{esc(title)}</title><meta name="description" content="{esc(desc)}">{gsc}'
          + ('<meta name="robots" content="noindex,nofollow">' if noidx else f'<link rel="canonical" href="{DOM}{ruta}"><link rel="alternate" hreflang="es-CO" href="{DOM}{ruta}"><link rel="alternate" hreflang="x-default" href="{DOM}{ruta}"><meta name="robots" content="index,follow,max-image-preview:large">')
          + f'<meta property="og:type" content="website"><meta property="og:locale" content="es_CO"><meta property="og:site_name" content="{NOM}"><meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{DOM}{ruta}"><meta property="og:image" content="{DOM}{og}"><meta property="og:image:alt" content="{esc(title)}"><meta name="twitter:card" content="summary_large_image">'
-         f'<meta name="theme-color" content="#2e9e3e"><link rel="icon" href="/img/favicon.svg" type="image/svg+xml">{FUENTES}{precarga}<link rel="stylesheet" href="/tn.css?v={CSSV}">{ld(*jsonld)}<script src="/carrito.js" defer></script><script src="/tn.js" defer></script></head>'
+         f'<meta name="theme-color" content="#ffd84a"><link rel="icon" href="/img/favicon.svg" type="image/svg+xml">{FUENTES}{precarga}<link rel="stylesheet" href="/tn.css?v={CSSV}">{ld(*jsonld)}<script src="/carrito.js" defer></script><script src="/tn.js" defer></script></head>'
          f'<body{" class=has-barra" if barra else ""}>{cabeza_html(actual)}<main>{cuerpo}</main>{barra}{pie_html_()}</body></html>')
     w(ruta.strip("/") + "/index.html" if ruta != "/" else "index.html", t)
     if not noidx: PAGS.append((ruta, prio))
@@ -221,6 +221,15 @@ def dias_de(c):
 def por_marca(m): return [p for p in PROD.values() if p["marca"] == m]
 
 
+SUBS = [("cambiar-filtro", "Cómo cambiar el filtro"), ("codigos", "Códigos y equivalencias"), ("precios", "Precios de filtros"), ("modelos", "Modelos de nevecón"), ("internos", "Filtros internos"), ("externos", "Filtros externos"), ("envios", "Envíos de filtros"), ("preguntas", "Preguntas sobre filtros")]
+SUBS_OK = {m: {"cambiar-filtro", "codigos", "precios", "internos", "externos", "envios", "preguntas"} | ({"modelos"} if any(p["modelos"] for p in por_marca(m)) else set()) for m in MARCAS}
+UBICA = {"samsung": "En muchos nevecones Samsung el filtro HAF-CIN va en la parte superior interior del compartimento fresco o junto al ducto de aire; otros modelos lo llevan en la base. ",
+         "lg": "En muchos nevecones LG el filtro de la serie LT va en el techo del compartimento fresco o en la esquina superior derecha, y se libera girándolo. ",
+         "whirlpool": "En muchos nevecones Whirlpool el filtro EveryDrop va en la esquina superior derecha del compartimento fresco o en la rejilla de la base, y se libera girándolo. "}
+
+
+
+
 INTERNOS = [p for p in PROD.values() if p["ubic"] != "externo"]
 EXTERNOS = [p for p in PROD.values() if p["ubic"] == "externo"]
 TODOS = list(PROD.values())
@@ -254,31 +263,16 @@ FQ = [
     ("¿Son filtros nuevos y tienen garantía?", "Son nuevos y llegan en su empaque. Aplica la garantía legal (Ley 1480 de 2011) y 5 días hábiles de retracto con el filtro sin instalar. Somos un comercio independiente: las marcas Samsung, LG y Whirlpool se nombran solo para indicar compatibilidad."),
 ]
 finder_js = "<script>window.FA_F=" + json.dumps({m: [{"n": f'{p["ref"]} · {"externo" if p["ubic"] == "externo" else "interno"}' + (f' ({", ".join(p["modelos"][:2])})' if p["modelos"] else ""), "u": f'/{p["slug"]}/'} for p in por_marca(m)] for m in MARCAS}, ensure_ascii=False) + "</script>"
-COLORES_SL = {"samsung": ("#17307f", "#2f5fe0"), "lg": ("#a50034", "#e0334c"), "whirlpool": ("#8a5a00", "#d99a1d")}
-
-
-def _slide(m, h, txt, p0, k):
-    c1, c2 = COLORES_SL[m]; t = "h2"; ld_ = 'fetchpriority="high"' if m == "samsung" else 'loading="lazy"'
-    return (f'<a class="sl" href="/filtros-{m}/" style="--c1:{c1};--c2:{c2}"><div class="x"><em>{k}</em><{t}>{h}</{t}><p>{txt}</p><span class="btn">Ver filtros {MARCAS[m]["nombre"]}</span></div>'
-            f'<span class="im"><img src="/{p0["img_s"]}" alt="Filtro {esc(p0["marca_n"])} {esc(p0["ref"])}" width="210" height="210" {ld_}></span></a>')
-
-
-def _desde(m): return cop(min(p["precio"] for p in por_marca(m)))
-
-
-hero = ('<div class="w"><div class="car" id="car"><div class="tr">'
-        + _slide("samsung", "Filtros Samsung para tu nevecón", f"Internos y externos desde {_desde('samsung')}. Envío gratis a todo Colombia.", PROD["sam-cin-o"], "Samsung")
-        + _slide("lg", "Filtros LG: LT1000P y más", f"Desde {_desde('lg')}, con garantía legal y entrega a tu municipio.", PROD["lg-1000-o"], "LG")
-        + _slide("whirlpool", "Whirlpool EveryDrop 1 al 5", f"Desde {_desde('whirlpool')}. Pagas en línea o al recibir.", PROD["wp-1-o"], "Whirlpool")
-        + '</div><button class="pv" type="button" aria-label="Anterior">‹</button><button class="nx" type="button" aria-label="Siguiente">›</button><div class="dots"></div></div></div>')
-bts = '<ul class="cats">' + "".join(
-    f'<li><a href="/filtros-{m}/"><span class="c"><img src="/{por_marca(m)[0]["img_s"]}" alt="" width="70" height="70" loading="lazy"></span>{v["nombre"]}</a></li>' for m, v in MARCAS.items()) \
-    + '<li><a href="/filtros-internos/"><span class="c t">💧</span>Internos</a></li><li><a href="/filtros-externos/"><span class="c t">🔧</span>Externos</a></li><li><a href="/nevecon/"><span class="c t">🔍</span>Por modelo</a></li><li><a href="/comparar-filtros/"><span class="c t">⚖️</span>Comparar</a></li><li><a href="/ciudades/"><span class="c t">📍</span>Cobertura</a></li><li><a href="/guias/"><span class="c t">📖</span>Guías</a></li></ul>'
-finder = ('<div class="w"><div class="find"><div><h2>Encuentra tu filtro en 10 segundos</h2><p>Elige la marca de tu nevera y la referencia o modelo.</p></div><form id="ff"><select id="fm" aria-label="Marca de tu nevera"><option value="">1. Marca de tu nevera</option>' + "".join(f'<option value="{m}">{v["nombre"]}</option>' for m, v in MARCAS.items()) + '</select>'
-          '<select id="fr" aria-label="Referencia" disabled><option value="">2. Referencia o modelo</option></select><button class="btn" type="submit">Ver mi filtro</button></form></div></div>')
-filas = "".join(sec(f"Filtros {v['nombre']}", fila(por_marca(m)), f"{len(por_marca(m))} referencias con envío gratis.", (f"/filtros-{m}/", f"Ver todos los {v['nombre']}")) for m, v in MARCAS.items())
-promos = (f'<section class="sec w"><div class="promos"><a class="pro" href="/filtros-externos/" style="--c1:#1d2b3a;--c2:#3a5068"><h3>Filtros externos desde {cop(D.P_EXTERNO)}</h3><p>Si tu nevera no tiene compartimento de filtro, el externo se conecta a la manguera.</p><span>Ver externos</span></a>'
-          f'<a class="pro" href="/nevecon/" style="--c1:#237a30;--c2:#5cb85c"><h3>¿Cuál es tu modelo?</h3><p>{N_MODELOS} modelos de nevecón con su filtro compatible.</p><span>Buscar por modelo</span></a></div></section>')
+hero = ('<section class="w hero"><div><span class="ey">Colombia · envío gratis</span><h1>Filtros de agua para tu <mark>nevecón</mark> Samsung, LG o Whirlpool</h1>'
+        f'<p class="lead">{len(TODOS)} referencias nuevas, internas y externas, desde {cop(P_MIN)}. Busca por marca, por el código de tu filtro usado o por el modelo de tu nevera, y recíbelo con envío gratis en cualquiera de los {NMUN} municipios que cubrimos. Pagas en línea con Wompi o al recibir.</p>'
+        f'<p class="lead">Cada marca tiene su sección con códigos, precios, modelos y guía de cambio: <a href="/filtros-samsung/">Samsung</a>, <a href="/filtros-lg/">LG</a> y <a href="/filtros-whirlpool/">Whirlpool</a>.</p>'
+        f'<ul class="ticks"><li>Envío $0</li><li>Pago en línea o al recibir</li><li>Garantía legal</li><li>WhatsApp {TELH}</li></ul></div>'
+        '<div class="finder"><h2>Encuentra tu filtro en 10 segundos</h2><p>Dos datos y te llevamos a tu filtro.</p><form id="ff"><select id="fm" aria-label="Marca de tu nevera"><option value="">1. Marca de tu nevera</option>' + "".join(f'<option value="{m}">{v["nombre"]}</option>' for m, v in MARCAS.items()) + '</select>'
+        '<select id="fr" aria-label="Referencia" disabled><option value="">2. Referencia o modelo</option></select><button class="btn" type="submit">Ver mi filtro</button></form>'
+        f'<p class="alt">¿Ya tienes el código? Míralo en el <a href="/referencias/">glosario de códigos</a> o en la <a href="/nevecon/">lista de modelos</a>.</p></div></section>')
+BAND = '<div class="band"><div class="w"><span>Envío gratis a todo Colombia</span><span>Filtros nuevos en su empaque</span><span>Paga en línea o al recibir</span><span>Te asesoramos por WhatsApp</span></div></div>'
+bts = '<div class="posters">' + "".join(
+    f'<a class="poster" href="/filtros-{m}/" style="--c:{POSTER[m][0]};--tc:{POSTER[m][1]}"><span class="n">{len(por_marca(m))} referencias</span><h3>{v["nombre"]}</h3><p>{esc(v["tile"])}</p><img src="/{por_marca(m)[0]["img_s"]}" alt="" width="150" height="150" loading="lazy"><span class="go">Entrar →</span></a>' for m, v in MARCAS.items()) + "</div>"
 pop = []
 for p in TODOS:
     for mo in p["modelos"][:2]:
@@ -287,13 +281,13 @@ modelos_home = '<ul class="chips">' + "".join(f'<li><a href="/nevecon/{slug(mo)}
 pasos = '<ol class="how"><li><b>Encuentra tu filtro</b><span>Por marca, código del filtro usado o modelo de la nevera.</span></li><li><b>Pon tu ciudad</b><span>Mira el tiempo de entrega; el envío es gratis.</span></li><li><b>Elige cómo pagar</b><span>En línea con Wompi o en efectivo al recibir.</span></li><li><b>Instálalo y listo</b><span>Mira la guía de instalación en la página de cada filtro.</span></li></ol>'
 cob = ('<div class="two"><div class="cob"><h3>Ciudades principales</h3><ul class="chips">' + "".join(f'<li><a href="/filtros-para-nevera-en-{slug(c)}/">{esc(c)}</a></li>' for c in CIUDADES[:30]) + '</ul></div>'
        '<div class="cob"><h3>Por departamento</h3><ul class="chips">' + "".join(f'<li><a href="/cobertura/{slug(d)}/">{esc(d)}</a></li>' for d in DEPS) + f'</ul><p style="margin:14px 0 0"><a class="btn s" href="/ciudades/">Ver los {NMUN} municipios</a></p></div></div>')
-guias_h = '<div class="gcards">' + "".join(f'<a class="gc" href="/guias/{g[0]}/"><b>{esc(g[2])}</b><span>{esc(g[3])}</span><em>Leer guía →</em></a>' for g in T.GUIAS[:6]) + "</div>"
+guias_h = '<ol class="mag">' + "".join(f'<li><a href="/guias/{g[0]}/"><div><b>{esc(g[2])}</b><span>{esc(g[3])}</span></div><em>Leer →</em></a></li>' for g in T.GUIAS[:6]) + "</ol>"
 intro_h = (f'<section class="sec w intro"><h1>Filtros de agua para nevera y nevecón Samsung, LG y Whirlpool en Colombia</h1>'
            f'<p>En Tu Filtro Nevecón encuentras {len(TODOS)} referencias nuevas de filtros de agua para nevecones y neveras con dispensador, desde {cop(P_MIN)}. Escoge tu marca, busca por el código del filtro usado o por el modelo de tu nevera, y recíbelo con envío gratis en cualquiera de los {NMUN} municipios que cubrimos. Pagas en línea con Wompi o en efectivo al recibir.</p>'
            f'<p>Cada marca tiene su propia sección con códigos y equivalencias, precios, modelos compatibles, guía de cambio e información de envíos: <a href="/filtros-samsung/">filtros Samsung</a>, <a href="/filtros-lg/">filtros LG</a> y <a href="/filtros-whirlpool/">filtros Whirlpool</a>.</p></section>')
-body = (hero + STRIP + intro_h + sec("Compra por categoría", bts) + finder
-        + sec("Los más pedidos", grid(TODOS[:8]), "Referencias nuevas, en su empaque, con envío gratis.", ("/comparar-filtros/", "Compararlos"), "catalogo") + filas + promos
-        + sec("¿Conoces el modelo de tu nevecón?", modelos_home + '<p style="margin-top:14px"><a class="btn o s" href="/nevecon/">Ver todos los modelos</a></p>', "Toca el tuyo y te mostramos el filtro que le corresponde según el catálogo.")
+body = (hero + BAND + sec("Elige tu marca", bts, "Cada marca tiene su propia sección: códigos, precios, modelos, guía de cambio y envíos.")
+        + sec("Catálogo completo", grid(TODOS), f"{len(TODOS)} referencias nuevas, en su empaque, con envío gratis.", ("/comparar-filtros/", "Comparar todos"), "catalogo")
+        + sec("¿Conoces el modelo de tu nevecón?", modelos_home + '<p style="margin-top:16px"><a class="btn o s" href="/nevecon/">Ver todos los modelos</a></p>', "Toca el tuyo y te mostramos el filtro que le corresponde según el catálogo.")
         + sec("Así de simple", pasos) + confianza()
         + sec("Enviamos a todo el país", cob, "Cada municipio tiene su página con tiempo estimado de entrega.")
         + sec("Guías para cuidar el agua de tu nevera", guias_h, "", ("/guias/", "Todas las guías"))
@@ -306,13 +300,6 @@ pagina("/", f"{NOM}: filtros para nevera Samsung, LG, Whirlpool", f"Filtros de a
 
 
 # ================================================================ MARCAS Y CATEGORÍAS =======================================================
-SUBS = [("cambiar-filtro", "Cómo cambiar el filtro"), ("codigos", "Códigos y equivalencias"), ("precios", "Precios de filtros"), ("modelos", "Modelos de nevecón"), ("internos", "Filtros internos"), ("externos", "Filtros externos"), ("envios", "Envíos de filtros"), ("preguntas", "Preguntas sobre filtros")]
-SUBS_OK = {m: {"cambiar-filtro", "codigos", "precios", "internos", "externos", "envios", "preguntas"} | ({"modelos"} if any(p["modelos"] for p in por_marca(m)) else set()) for m in MARCAS}
-UBICA = {"samsung": "En muchos nevecones Samsung el filtro HAF-CIN va en la parte superior interior del compartimento fresco o junto al ducto de aire; otros modelos lo llevan en la base. ",
-         "lg": "En muchos nevecones LG el filtro de la serie LT va en el techo del compartimento fresco o en la esquina superior derecha, y se libera girándolo. ",
-         "whirlpool": "En muchos nevecones Whirlpool el filtro EveryDrop va en la esquina superior derecha del compartimento fresco o en la rejilla de la base, y se libera girándolo. "}
-
-
 def pagina_marca(m):
     v = MARCAS[m]; ps = por_marca(m); N = v["nombre"]
     refs = ", ".join(p["ref"] for p in ps)
@@ -493,14 +480,14 @@ def ficha(p):
                + f'Se reemplaza cada 6 meses o cuando el indicador lo pida. Si tu filtro usado dice {esc(alias or r)}, este es su repuesto.</p>'
                + (f'<p><b>Modelos que lo usan:</b> {esc(", ".join(p["modelos"]))}.</p>' if p["modelos"] else '<p>Si no estás seguro de que sea el de tu nevera, envíanos por WhatsApp una foto del filtro usado o de la etiqueta del modelo.</p>'))
     cuerpo = (migas(cr) + f'<div class="w ficha" style="--c:{c}"><div class="gal"><div class="m">{img}</div><ul class="cf"><li>{I["pago"]}Pago seguro</li><li>{I["camion"]}Envío gratis</li><li>{I["escudo"]}Garantía</li></ul></div>'
-              f'<div class="info"><span class="marca" style="--c:{c}">{esc(N)} · {"Externo" if ext else "Interno"}</span><h1>{esc(p["nombre"])}</h1><div class="refs">Ref. <b>{esc(r)}</b>' + (f" · también: {esc(', '.join(p['alias'][:5]))}" if p["alias"] else "") + f'</div>{caja}</div></div>'
-              f'<nav class="tabs" aria-label="Secciones"><div class="w"><a href="#desc">Resumen</a><a href="#espec">Ficha técnica</a><a href="#compat">Modelos</a><a href="#instalacion">Instalación</a><a href="#envios">Envío y pago</a><a href="#preg">Preguntas</a><a href="#rel">Relacionados</a></div></nav>'
+              f'<div class="info"><span class="marca" style="--c:{c}">{esc(N)} · {"Externo" if ext else "Interno"}</span><h1>{esc(p["nombre"])}</h1><div class="refs">Ref. <b>{esc(r)}</b>' + (f" · también: {esc(', '.join(p['alias'][:5]))}" if p["alias"] else "") + f'</div><div class="qk"><div><small>Tipo</small><b>{"Externo" if ext else "Interno"}</b></div><div><small>Cambio</small><b>Cada 6 meses</b></div><div><small>Envío</small><b>Gratis</b></div></div></div></div><div class="w buyrow">{caja}</div>'
+              '<div class="w tw2"><nav class="toc" aria-label="Secciones"><b>En esta página</b><a href="#desc">Resumen</a><a href="#espec">Ficha técnica</a><a href="#compat">Modelos</a><a href="#instalacion">Instalación</a><a href="#envios">Envío y pago</a><a href="#preg">Preguntas</a><a href="#rel">Relacionados</a></nav><div class="bd">'
               + sc(f"Qué es el filtro {N} {r}", resumen, "desc") + sc("Ficha técnica", dl, "espec", alt=True)
               + sc(f"Nevecones compatibles con el {r}", modelos_html(p), "compat") + sc(f"Cómo instalar el {N} {r}", instalacion_html(p), "instalacion", alt=True)
               + sc("Envío y formas de pago", '<ul><li><b>Envío gratis</b> a todo Colombia por transportadora, con guía en tu correo. En ciudades principales llega en 2 a 4 días hábiles después de aprobado el pago.</li><li><b>Pago en línea:</b> Wompi (tarjeta, PSE, Nequi, Bancolombia).</li><li><b>Pago al recibir:</b> efectivo a la transportadora.</li><li><b>Garantía:</b> legal (Ley 1480 de 2011) y 5 días hábiles de retracto con el filtro sin instalar y en su empaque.</li></ul>', "envios")
               + sc("Preguntas frecuentes", faq_html(fq), "preg", alt=True) + sc(f"Más sobre el filtro {r}", ter, "mas")
               + confianza() + sec("Otros filtros que te pueden servir", fila(rel), id_="rel")
-              + sc(f"Enviamos el {r} a tu ciudad", '<ul class="chips">' + "".join(f'<li><a href="/filtro-{m}-para-nevera-en-{slug(cc)}/">{esc(cc)}</a></li>' for cc in CIUDADES[:30]) + "</ul>"))
+              + sc(f"Enviamos el {r} a tu ciudad", '<ul class="chips">' + "".join(f'<li><a href="/filtro-{m}-para-nevera-en-{slug(cc)}/">{esc(cc)}</a></li>' for cc in CIUDADES[:30]) + "</ul>") + "</div></div>")
     prod = {"@context": "https://schema.org", "@type": "Product", "name": p["nombre"], "sku": r, "mpn": r, "brand": {"@type": "Brand", "name": N}, "image": [f"{DOM}/{p['img']}"], "description": f"Filtro de agua {N} {r} para nevera ({'externo' if ext else 'interno'}), nuevo, con envío gratis a Colombia.",
             "category": "Filtros de agua para nevera", "itemCondition": "https://schema.org/NewCondition",
             "offers": {"@type": "Offer", "url": f"{DOM}/{p['slug']}/", "priceCurrency": "COP", "price": str(p["precio"]), "priceValidUntil": f"{datetime.date.today().year + 1}-12-31", "availability": "https://schema.org/InStock", "itemCondition": "https://schema.org/NewCondition",
@@ -787,9 +774,9 @@ cat = {"fecha": HOY, "ciudades": [m["label"] for m in MUN] + ["Otro municipio"],
 (OUT / "data").mkdir(exist_ok=True)
 (OUT / "data" / ".htaccess").write_text("Require all denied\n")
 (OUT / "api" / ".htaccess").write_text('<FilesMatch "^(config|config\\.sample|lib|catalogo|sitio)\\.php$">\nRequire all denied\n</FilesMatch>\n')
-MAPA = {"#1428A0": "#2e9e3e", "#1428a0": "#2e9e3e", "#2F5FE0": "#237a30", "#0f1f80": "#237a30", "#0A1628": "#1d2b3a", "#DCE3F2": "#e4e4e4", "#4A5A72": "#8a8a8a", "#F2F5FC": "#f4f4f4", "#E7ECFB": "#e8f6ea",
-        "#8fb0ff": "#b6d32d", "#0b1f6b": "#1d2b3a", "#1a5cff": "#2e9e3e", "#38d6ff": "#b6d32d", "#ff4d2e": "#2e9e3e", "#ff5a22": "#2e9e3e", "#ff8a1f": "#2e9e3e", "#0b1a45": "#1d2b3a", "#566287": "#8a8a8a",
-        "#d9e2fa": "#e4e4e4", "#e3ecff": "#e8f6ea", "#f1f5ff": "#f4f4f4", "#e6ecff": "#e8f6ea"}
+MAPA = {"#1428A0": "#1f4bff", "#1428a0": "#1f4bff", "#2F5FE0": "#1236c9", "#0f1f80": "#1236c9", "#0A1628": "#111111", "#DCE3F2": "#e8e0cc", "#4A5A72": "#6e6a60", "#F2F5FC": "#fbf6ea", "#E7ECFB": "#e3e9ff",
+        "#8fb0ff": "#ffd84a", "#0b1f6b": "#111111", "#1a5cff": "#1f4bff", "#38d6ff": "#ffd84a", "#ff4d2e": "#1f4bff", "#ff5a22": "#1f4bff", "#ff8a1f": "#1f4bff", "#0b1a45": "#111111", "#566287": "#6e6a60",
+        "#d9e2fa": "#e8e0cc", "#e3ecff": "#e3e9ff", "#f1f5ff": "#fbf6ea", "#e6ecff": "#e3e9ff"}
 for fcss in ("estilo.css", "pasarela.css"):
     t = (OUT / fcss).read_text(encoding="utf-8")
     for k, v in MAPA.items(): t = t.replace(k, v)

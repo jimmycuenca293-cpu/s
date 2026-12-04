@@ -4,7 +4,7 @@ const norm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[
 const WA="__WA__";
 window.dataLayer=window.dataLayer||[];
 /* ---- barra inferior: buscar ---- */
-document.addEventListener("click",e=>{if(e.target.closest("[data-buscar]")){e.preventDefault();window.scrollTo({top:0,behavior:"smooth"});const nv=document.querySelector("#nv");if(nv)nv.classList.remove("on");setTimeout(()=>{const q=document.querySelector("#q");if(q)q.focus()},350)}});
+document.addEventListener("click",e=>{if(e.target.closest("[data-buscar]")){e.preventDefault();window.scrollTo({top:0,behavior:"smooth"});const nv=document.querySelector("#nv");if(nv)nv.classList.add("on");setTimeout(()=>{const q=document.querySelector("#q");if(q)q.focus()},350)}});
 /* ---- menú móvil ---- */
 const bg=$("#bg"),nv=$("#nv");if(bg&&nv)bg.addEventListener("click",()=>nv.classList.toggle("on"));
 /* ---- buscador ---- */
