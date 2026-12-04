@@ -122,10 +122,33 @@ FAQ_HOME = [("¿Qué filtro necesita mi nevecón LG?", "El de tu modelo: " + MOD
             ("¿Cómo pago?", FPAGO), ("¿Los filtros son nuevos?", "Sí, nuevos y en su empaque, con la referencia impresa."), ("¿Hay retracto?", "Sí, 5 días hábiles desde la entrega, con el filtro sin usar."),
             ("¿Son distribuidores autorizados?", "Sí, somos distribuidores autorizados de filtros para neveras LG; no somos LG Electronics ni su canal oficial de venta.")]
 ld_home = [{"@type": "ItemList", "name": "Filtros de agua LG para nevecón", "itemListElement": [{"@type": "ListItem", "position": i + 1, "item": ld_producto(p)} for i, p in enumerate(PS)]}]
+
+# ---- tienda visual: tipos de nevecón LG con foto, asesora de atención y logo/enlace de LG
+from PIL import Image as _PI
+def _web(src, dst, ancho):
+    _im = _PI.open(src).convert("RGB")
+    _im = _im.resize((ancho, round(_im.height * ancho / _im.width)), _PI.LANCZOS)
+    _im.save(OUT / "img" / dst, "WEBP", quality=88, method=6)
+    return _im.size
+_T = AQUI / "imagenes-lg-ia" / "tienda"
+_tf = _web(_T / "top-freezer.jpg", "nevecon-lg-top-freezer.webp", 640) if (_T / "top-freezer.jpg").exists() else None
+_fd = _web(_T / "french-door.jpg", "nevecon-lg-french-door.webp", 520)
+_as = _web(_T / "asesora.webp", "asesora-atencion-filtros-lg.webp", 900)
+_wa_msg = "https://wa.me/" + WA + "?text=" + "Hola%2C%20necesito%20ayuda%20para%20saber%20qu%C3%A9%20filtro%20LG%20necesita%20mi%20nevec%C3%B3n."
+tipos_sec = ('<section class="aq-sec"><style>.tp-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.tp-c{background:#fff;border:1px solid #ecd9df;border-radius:18px;padding:18px;text-align:center;display:flex;flex-direction:column;align-items:center;text-decoration:none;color:inherit;transition:.2s}.tp-c:hover{transform:translateY(-3px);box-shadow:0 14px 30px rgba(165,0,52,.12)}.tp-c img{height:260px;width:auto;max-width:100%;object-fit:contain}.tp-c b{font-size:1.1rem;margin:10px 0 4px}.tp-c span{color:#6b5b61;font-size:.93rem}.ase{display:grid;grid-template-columns:1fr 1fr;gap:34px;align-items:center}.ase img{width:100%;height:auto;border-radius:20px;box-shadow:0 20px 44px rgba(60,10,25,.18)}.marca-lg{display:flex;align-items:center;gap:18px;flex-wrap:wrap;background:#fff;border:1px solid #ecd9df;border-radius:18px;padding:18px 22px}.marca-lg img{height:44px;width:auto}@media(max-width:820px){.tp-grid{grid-template-columns:1fr}.ase{grid-template-columns:1fr}.tp-c img{height:220px}}</style><div class="wrap">'
+            '<h2>Filtros para todos los tipos de nevecón LG</h2><p class="sub">Top freezer, French door o side by side: encuentra la referencia que le corresponde a tu equipo.</p><div class="tp-grid">'
+            + (f'<a class="tp-c" href="cual-es-mi-filtro.html"><img src="img/nevecon-lg-top-freezer.webp" alt="Refrigerador LG top freezer (congelador superior) de acero inoxidable con dispensador de agua" width="{_tf[0]}" height="{_tf[1]}" loading="lazy"><b>Top freezer</b><span>Congelador arriba, dispensador de agua. Busca tu modelo y tu filtro.</span></a>' if _tf else "")
+            + f'<a class="tp-c" href="filtro-de-agua-nevera-lg-french-door.html"><img src="img/nevecon-lg-french-door.webp" alt="Nevecón LG French door con congelador inferior" width="{_fd[0]}" height="{_fd[1]}" loading="lazy"><b>French door</b><span>Puertas dobles y congelador abajo: normalmente usa el LT1000P.</span></a>'
+            f'<a class="tp-c" href="filtro-de-agua-nevera-lg-side-by-side.html"><img src="img/p-lg-700-o-480.webp" alt="Filtro de agua LG LT700P para nevecones side by side" width="480" height="480" loading="lazy"><b>Side by side</b><span>Dos puertas verticales: LT700P, LT800P o LT500P según el modelo.</span></a></div></div></section>')
+asesora_sec = (f'<section class="aq-sec"><div class="wrap"><div class="ase"><img src="img/asesora-atencion-filtros-lg.webp" alt="Asesora de atención al cliente contestando una llamada" width="{_as[0]}" height="{_as[1]}" loading="lazy"><div>'
+               '<h2>Te ayudamos a encontrar el filtro correcto</h2><p>Cuéntanos el modelo de tu nevecón o mándanos una foto del filtro viejo y una asesora te confirma la referencia antes de que pagues.</p>'
+               f'<p><a class="btn" href="{_wa_msg}" target="_blank" rel="noopener">Escribir por WhatsApp</a></p><p class="note">Imagen ilustrativa.</p></div></div></div></section>')
+marca_sec = ('<section class="aq-sec"><div class="wrap"><div class="marca-lg"><img src="img/logo-lg.png" alt="Logo de LG" width="110" height="48" loading="lazy"><div><b>Filtros para nevecones LG</b><br>'
+             '<span>Información de productos y manuales en el sitio oficial: <a href="https://www.lg.com/co/" target="_blank" rel="noopener">lg.com/co</a>.</span></div></div></div></section>')
 pagina("index.html", "Filtro de Agua LG Original | LT1000P, LT700P | Envío Gratis",
        f"Filtro de agua LG original: LT1000P {cop(PS[0]['precio'])}, LT700P, LT800P, LT500P y LT600P {cop(PS[1]['precio'])}, externo {cop(PS[-1]['precio'])}. Distribuidor autorizado. Envío gratis y contra entrega.",
        "filtro agua lg, filtro nevecon lg, filtro nevera lg, lt1000p, lt700p, lt800p, lt500p, lt600p, adq73693903, filtro agua refrigerador lg, precio filtro lg, filtro lg contra entrega, cambiar filtro nevecon lg",
-       [("Inicio", None)], hero + estante + qa_home + modelos_sec + confianza + rapidas_sec + fichas_sec + comp_sec + cob_sec + faq_html(FAQ_HOME), FAQ_HOME, ld_home, prio="1.0", og=PS[0]["img"])
+       [("Inicio", None)], hero + estante + tipos_sec + qa_home + modelos_sec + asesora_sec + confianza + marca_sec + rapidas_sec + fichas_sec + comp_sec + cob_sec + faq_html(FAQ_HOME), FAQ_HOME, ld_home, prio="1.0", og=PS[0]["img"])
 
 # ---------------------------------------------------------------- fichas de producto
 for p in PS:
