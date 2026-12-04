@@ -81,13 +81,13 @@ top3 = [PS[1], PS[0], PS[2]]
 stage = ('<div class="aq-stage"><i></i><i></i><i></i><i></i>' + "".join(f'<a class="s{i + 1}" href="{p["url"]}" aria-label="{esc(p["corto"])}"><img src="{p["img"]}" alt="Filtro de agua LG {esc(p["corto"])}, código {esc(p["ref"])}" width="300" height="300" {"loading=eager" if i == 1 else "loading=lazy"}></a>' for i, p in enumerate(top3))
          + f'<span class="aq-price-tag">★ Más vendido: LT1000P · {cop(PS[0]["precio"])}</span></div>')
 chips = "".join(f'<a href="{R_MOD(m)}">{m}</a>' for m, p in MODELOS[:2]) + '<a href="filtro-agua-lg-por-ciudad-colombia.html">Toda Colombia · ver ciudades →</a>'
-hero = ('<section class="aq-hero compacto" id="inicio"><div class="wrap"><div><span class="kicker">Distribuidor independiente · Toda Colombia</span><h1>Filtro de Agua LG Original para tu Nevecón</h1>'
+hero = ('<section class="aq-hero compacto" id="inicio"><div class="wrap"><div><span class="kicker">Distribuidor autorizado · Toda Colombia</span><h1>Filtro de Agua LG Original para tu Nevecón</h1>'
         '<p class="lead">Escoge tu referencia, agrégala al carrito y paga en línea o contra entrega. Te enviamos a tu ciudad y confirmamos que sea el filtro de tu nevecón LG antes de despachar.</p>'
         '<div class="aq-big"><form role="search" onsubmit="return false">' + ICONOS["lupa"].replace("<svg", '<svg aria-hidden="true"') + '<input type="search" data-aq-q placeholder="Escribe tu ciudad o el modelo de tu nevecón (LFX28968ST…)" autocomplete="off" aria-label="Buscar"><div class="aq-res" hidden></div></form></div>'
         f'<div class="aq-pop-chips"><span>Prueba:</span>{chips}</div><div class="aq-trust"><span>Producto nuevo y sellado</span><span>Pago seguro Wompi</span><span>Contra entrega</span><span>5 días de retracto</span></div></div>{stage}</div></section>')
 qa_home = qa("¿Qué filtro de agua necesita mi nevecón LG?",
              f"Depende del modelo de tu nevecón: {esc(MOD_TXT)}. También vendemos el LT600P (5231JA2006) y el filtro externo ADQ73693903 para los equipos que lo usan. Los filtros LG cuestan entre {RANGO} con <b>envío gratis a toda Colombia</b>; "
-             "pagas en línea con Wompi o contra entrega y recibes la confirmación por correo. Somos distribuidores independientes.")
+             "pagas en línea con Wompi o contra entrega y recibes la confirmación por correo. Somos distribuidores autorizados.")
 estante = seccion("Elige tu filtro LG · envío gratis a toda Colombia", '<div class="tf-grid">' + "".join(tarjeta(p, i) for i, p in enumerate(PS)) + "</div>").replace('<section class="aq-sec">', '<section class="aq-sec estante-top" id="filtros">', 1)
 tabla_mod = ('<div class="tbl-wrap"><table class="spec-table"><tr><th>Modelo de nevecón LG</th><th>Filtro que usa</th><th>Precio</th></tr>'
              + "".join(f'<tr><td><a href="{R_MOD(m)}">{esc(m)}</a></td><td><a href="{p["url"]}">{esc(p["nombre"])}</a></td><td><b>{cop(p["precio"])}</b></td></tr>' for m, p in MODELOS) + "</table></div>"
@@ -97,7 +97,7 @@ tiles = [("caja", "Nuevo y sellado", "Filtros nuevos, en su empaque, con la refe
          ("efectivo", "Contra entrega", "Paga en efectivo a la transportadora cuando recibas tu pedido, sin recargo."), ("retorno", "5 días de retracto", "Si pediste un filtro que no corresponde, lo cambiamos sin costo (sin usar).")]
 confianza = seccion("Compra tranquilo", '<div class="aq-tiles">' + "".join(f'<div class="aq-tile">{ICONOS[i]}<b>{esc(t)}</b><p>{esc(d)}</p></div>' for i, t, d in tiles) + '</div><div class="aq-pay"><span>Visa</span><span>Mastercard</span><span>PSE</span><span>Nequi</span><span>Bancolombia</span><span>Contra entrega</span></div>',
                     alt=True, sub="Una tienda en línea como las grandes: carrito, pago seguro y confirmación por correo.")
-rapidas = [("¿Dónde comprar un filtro de nevecón LG en Colombia?", f"Aquí: somos distribuidores independientes de filtros para neveras LG, con envío gratis a {len(CIU)} ciudades y municipios, pago seguro con Wompi o contra entrega y 5 días de retracto."),
+rapidas = [("¿Dónde comprar un filtro de nevecón LG en Colombia?", f"Aquí: somos distribuidores autorizados de filtros para neveras LG, con envío gratis a {len(CIU)} ciudades y municipios, pago seguro con Wompi o contra entrega y 5 días de retracto."),
            ("¿Cuánto cuesta el filtro de agua de una nevera LG?", f"Entre {RANGO}: " + ", ".join(f"{p['corto']} {cop(p['precio'])}" for p in PS) + ". Todos con envío gratis."),
            ("¿Cada cuánto se cambia el filtro de la nevera LG?", "Cada 6 meses de uso normal, o antes si el agua cambia de sabor, el hielo sale turbio o el dispensador entrega menos agua."),
            ("¿Cómo sé cuál filtro LG necesito?", f"Mira el código impreso en tu filtro viejo o el modelo de tu nevecón (etiqueta dentro del refrigerador, suele empezar por LF, LM, LR, LS o GR) y escríbelo en el buscador. Ejemplos: {MODELOS[0][0]} usa {MODELOS[0][1]['corto']}."),
@@ -119,10 +119,10 @@ cob = ('<div class="aq-top-ciu">' + "".join(f'<a href="{R_CIU(s)}">{esc(CIUDAD[s
 cob_sec = seccion(f"Llegamos a {len(CIU)} ciudades y municipios de Colombia", cob, sub="Escribe tu ciudad en el buscador de arriba o entra por tu departamento.")
 FAQ_HOME = [("¿Qué filtro necesita mi nevecón LG?", "El de tu modelo: " + MOD_TXT + ". Confirma con el código de tu filtro viejo."), ("¿Cuánto cuestan los filtros LG?", f"Entre {RANGO}, con envío gratis."),
             ("¿Cómo pago?", FPAGO), ("¿Los filtros son nuevos?", "Sí, nuevos y en su empaque, con la referencia impresa."), ("¿Hay retracto?", "Sí, 5 días hábiles desde la entrega, con el filtro sin usar."),
-            ("¿Son distribuidores independientes?", "Sí, somos distribuidores independientes de filtros para neveras LG; no somos LG Electronics ni su canal oficial de venta.")]
+            ("¿Son distribuidores autorizados?", "Sí, somos distribuidores autorizados de filtros para neveras LG; no somos LG Electronics ni su canal oficial de venta.")]
 ld_home = [{"@type": "ItemList", "name": "Filtros de agua LG para nevecón", "itemListElement": [{"@type": "ListItem", "position": i + 1, "item": ld_producto(p)} for i, p in enumerate(PS)]}]
-pagina("index.html", "Filtro de Agua LG para Nevecón | LT1000P, LT700P | Envío Gratis",
-       f"Filtro de agua LG para nevecón y nevera: " + ", ".join(f"{p['corto']} {cop(p['precio'])}" for p in PS[:5]) + f" y externo {cop(PS[-1]['precio'])}. Distribuidores independientes. Envío gratis y pago contra entrega en toda Colombia.",
+pagina("index.html", "Filtro de Agua LG Original | LT1000P, LT700P | Envío Gratis",
+       f"Filtro de agua LG original: LT1000P {cop(PS[0]['precio'])}, LT700P, LT800P, LT500P y LT600P {cop(PS[1]['precio'])}, externo {cop(PS[-1]['precio'])}. Distribuidor autorizado. Envío gratis y contra entrega.",
        "filtro agua lg, filtro nevecon lg, filtro nevera lg, lt1000p, lt700p, lt800p, lt500p, lt600p, adq73693903, filtro agua refrigerador lg, precio filtro lg, filtro lg contra entrega, cambiar filtro nevecon lg",
        [("Inicio", None)], hero + estante + qa_home + modelos_sec + confianza + rapidas_sec + fichas_sec + comp_sec + cob_sec + faq_html(FAQ_HOME), FAQ_HOME, ld_home, prio="1.0", og=PS[0]["img"])
 
@@ -151,7 +151,7 @@ for p in PS:
               f'<div class="hero-cta"><button type="button" class="btn btn-solid" data-add="{p["id"]}">🛒 Agregar al carrito</button></div></div>{galeria_html(p)}</div></section>'
               + qa_p + seccion("Ficha técnica", ficha + compat + eq_h + inst) + _ex + faq_html(preg)
               + seccion("Otros filtros LG", '<div class="tf-grid">' + "".join(tarjeta(x) for x in otros) + "</div>", alt=True) + GAL_JS)
-    pagina(p["url"], f"Filtro de Agua LG {p['corto']}" + ("" if p["corto"] == p["ref"] else f" ({p['ref']})") + f" | {cop(p['precio'])} | Envío Gratis", f"Compra el filtro de agua {p['nombre']} (código {p['ref']}) por {cop(p['precio'])}: equivale a {', '.join(p['refs'][1:4]) or p['ref']}. Envío gratis y pago contra entrega en toda Colombia.",
+    pagina(p["url"], f"Filtro de Agua LG {p['corto']}" + ("" if p["ref"] in p["corto"] else f" ({p['ref']})") + f" Original | {cop(p['precio'])} | Envío Gratis", f"Compra el filtro de agua {p['nombre']} (código {p['ref']}) por {cop(p['precio'])}: equivale a {', '.join(p['refs'][1:4]) or p['ref']}. Envío gratis y pago contra entrega en toda Colombia.",
            f"filtro lg {p['corto'].lower()}, {p['ref'].lower()}, " + ", ".join(r.lower() for r in p["refs"][1:5]) + ", filtro nevecon lg, precio filtro lg", [("Inicio", "index.html"), ("Filtros LG", "index.html#filtros"), (p["nombre"], None)], cuerpo, preg, [ld_producto(p)], prio="0.9", og=p["img"])
 
 # ---------------------------------------------------------------- códigos equivalentes y modelos de nevecón
@@ -317,7 +317,7 @@ exec(open(AQUI / "ads_lg_ia.py", encoding="utf-8").read())
                                 + f"Sitemap: {DOMINIO}/sitemap.xml\n", encoding="utf-8")
 (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n' + "".join(
     f"  <url><loc>{DOMINIO}/{'' if n == 'index.html' else n}</loc><lastmod>{HOY}</lastmod><changefreq>weekly</changefreq><priority>{pr}</priority>{('<image:image><image:loc>' + IMG_MAP[n] + '</image:loc></image:image>') if n in IMG_MAP else ''}</url>\n" for n, pr, _, _ in PAGINAS) + "</urlset>\n", encoding="utf-8")
-ll = [f"# Filtro de Agua LG Colombia", "", f"> Tienda en línea de filtros de agua para nevecones LG en Colombia. Distribuidores independientes. Envío gratis a {len(CIU)} ciudades, pago con Wompi (tarjeta, PSE, Nequi, Bancolombia) o contra entrega, 5 días de retracto.", "",
+ll = [f"# Filtro de Agua LG Colombia", "", f"> Tienda en línea de filtros de agua para nevecones LG en Colombia. Distribuidores autorizados. Envío gratis a {len(CIU)} ciudades, pago con Wompi (tarjeta, PSE, Nequi, Bancolombia) o contra entrega, 5 días de retracto.", "",
       "## Filtros y precios (COP, envío gratis)"] + [f"- [{p['nombre']}]({DOMINIO}/{p['url']}): {cop(p['precio'])}. Equivale a {', '.join(p['refs'][1:5]) or p['ref']}." + (f" Nevecones: {', '.join(p['modelos'])}." if p["modelos"] else "") for p in PS]
 ll += ["", "## Datos completos", f"- [Catálogo estructurado JSON]({DOMINIO}/datos-filtros-lg.json)", f"- [llms-full.txt (todo en texto)]({DOMINIO}/llms-full.txt)", f"- [Respuestas rápidas para IA]({DOMINIO}/respuestas-para-ia-filtros-lg.html)", "", "## Respuestas rápidas"] + [f"- **{q}** {a}" for q, a in rapidas] + ["", "## Páginas principales", f"- [Cuál es mi filtro]({DOMINIO}/cual-es-mi-filtro.html)", f"- [Precios]({DOMINIO}/precio-filtro-agua-nevecon-lg.html)", f"- [Cómo cambiar el filtro]({DOMINIO}/cambio-e-instalacion.html)",
                                                                                    f"- [Preguntas frecuentes]({DOMINIO}/preguntas-frecuentes-filtro-agua-lg.html)", f"- [Todas las ciudades]({DOMINIO}/filtro-agua-lg-por-ciudad-colombia.html)", f"- [Mapa del sitio]({DOMINIO}/mapa-del-sitio.html)", "", "## Guías"] + [f"- [{t}]({DOMINIO}/{U(sl)}): {d}" for sl, t, d, _, _, _ in ARTS]

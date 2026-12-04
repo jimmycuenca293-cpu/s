@@ -61,7 +61,7 @@ DESCS = ["Filtros de agua {m} en {ct}, {d}: llegan en {dias} con envío gratis. 
          "Compra el filtro de tu nevecón {m} en {ct}: {n} referencias nuevas, entrega en {dias} y pago seguro con Wompi. Envío gratis.",
          "Filtro para refrigerador {m} en {ct} ({d}): {refs}. Envío gratis, entrega en {dias} y retracto de 5 días.",
          "¿Qué filtro necesita tu {m} en {ct}? Mira códigos y modelos, paga en línea y recíbelo en {dias} con envío gratis.",
-         "Venta de filtros de agua {m} con envío a {ct}: precios desde {pmin}, {dias} de entrega y confirmación por correo. Distribuidores independientes."]
+         "Venta de filtros de agua {m} con envío a {ct}: precios desde {pmin}, {dias} de entrega y confirmación por correo. Distribuidores autorizados."]
 BUSQUEDAS = ["filtro de agua nevecón {m} {c}", "comprar filtro {m} en {c}", "filtro nevera {m} {c} precio", "cambiar filtro refrigerador {m} en {c}", "filtro agua {m} {d}", "repuesto filtro nevecón {m} {c}",
              "{lt} {c}", "filtro {m} original {c}", "dónde comprar filtro {m} en {c}", "luz del filtro {m} {c}", "filtro {m} French door {c}", "filtro {m} con dispensador {c}", "envío filtro {m} a {c}",
              "filtro {m} {c} {d}", "filtro externo {m} {c}", "{mod} filtro {c}", "filtro de agua para refrigerador {m} {reg}", "cuánto cuesta el filtro {m} en {c}"]

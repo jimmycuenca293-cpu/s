@@ -173,6 +173,7 @@ c2 = css[css.index("/* ---------- pie ---------- */"):css.index("/* lightbox y p
 c3 = "\n".join(l for l in css[css.index("/* ===== Paleta del logo"):].splitlines() if ".aq-" in l)
 (OUT / "aqua-shell.css").write_text(".aq-h,.aq-f,.aq-wa{" + m_v.group(1) + "}\n" + c1 + c2 + c3, encoding="utf-8")
 
+HOJA_CFG_BASE = "function hoja_cfg(): array\n{\n    $h = cfg()['hoja'] ?? [];\n    return ['url' => (string) (($h['url'] ?? '') ?: 'https://script.google.com/macros/s/AKfycbyqxuyGfcW2HF42iSyQ_qSVE9Bgd0mLiWbS1hCm9Xnpi67X4Bq5dXN6OiE8I4hgctRx/exec'), 'clave' => (string) (($h['clave'] ?? '') ?: '1rrUFGq78kLQiFFGMIcpqs7l7eE2')];\n}"
 # ---------------------------------------------------------------- servidor: carrito, pedidos, correo, hoja (el mismo de las demás tiendas)
 api = OUT / "api"
 api.mkdir()
@@ -181,6 +182,7 @@ for f in ("lib.php", "pedido.php", "estado.php", "wompi.php", "sitio.php", "reco
 lib = (api / "lib.php").read_text(encoding="utf-8")
 if TOKEN:
     lib = lib.replace("w-s2eiVewLzOHFjK7HAR9UUeqFoNMS14k_Gfrqt_ND4", TOKEN)
+lib = re.sub(r"function hoja_cfg\(\): array\s*\{.*?\n\}", lambda _m: HOJA_CFG_BASE, lib, count=1, flags=re.S)  # mismo canal de hoja (Google) que la tienda 1
 (api / "lib.php").write_text(lib, encoding="utf-8")
 (OUT / "data").mkdir()
 (OUT / "data" / ".htaccess").write_text("Require all denied\n")
@@ -216,6 +218,7 @@ if os.environ.get("CORREO_AVISOS"):
     cfg = cfg.replace("'correo_avisos'    => 'serviciotecnicoyrepuestoscali@gmail.com'", f"'correo_avisos'    => '{os.environ['CORREO_AVISOS']}'", 1)
 if os.environ.get("SMTP_CLAVE"):
     cfg = cfg.replace("'clave'   => '',", f"'clave'   => '{os.environ['SMTP_CLAVE']}',", 1)
+cfg = cfg.replace("pedidos@filtrosaguanevecones.com", "serviciotecnicoyrepuestoscali@gmail.com").replace("'host'    => 'smtp.hostinger.com'", "'host'    => 'smtp.gmail.com'")
 (api / "config.sample.php").write_text(cfg, encoding="utf-8")
 if os.environ.get("HOJA_CLAVE"):
     (api / "config.php").write_text(cfg, encoding="utf-8")
@@ -276,7 +279,7 @@ def encabezado():
     areas = "".join(f'<a href="{R_AREA(k)}">{esc(v[0])}</a>' for k, v in AREAS.items())
     return ('<div class="aq-h"><div class="aq-bar"><span>Envío gratis</span><span>Pago seguro con Wompi · Contra entrega</span><a href="tel:+' + WA + '">' + TEL + '</a></div>'
             '<div class="aq-ticker" role="marquee" aria-label="Ciudades de Colombia con entrega"><div class="aq-tk-view"><div class="aq-tk-track" data-tk>' + tk_ciudades + '</div></div></div>'
-            '<div class="aq-row aq-wrap"><a class="aq-brand" href="index.html"><img src="img/logo-lg.png" alt="LG" width="86" height="38"><span><b>Filtro de agua LG</b><small>Distribuidor independiente · Colombia</small></span></a>'
+            '<div class="aq-row aq-wrap"><a class="aq-brand" href="index.html"><img src="img/logo-lg.png" alt="LG" width="86" height="38"><span><b>Filtro de agua LG</b><small>Distribuidor autorizado · Colombia</small></span></a>'
             '<form class="aq-search" role="search" onsubmit="return false">' + ICONOS["lupa"].replace("<svg", '<svg aria-hidden="true"') + '<input type="search" data-aq-q placeholder="Tu ciudad, modelo de nevecón o código del filtro…" autocomplete="off" aria-label="Buscar ciudad, modelo o código"><div class="aq-res" hidden></div></form>'
             '<a class="aq-cart" href="carrito.php" aria-label="Ver carrito">🛒<span data-cart-n hidden></span></a><a class="aq-cta" href="index.html#filtros">Ver filtros</a></div>'
             '<nav class="aq-nav" aria-label="Principal"><div class="aq-wrap"><a href="index.html">Inicio</a><a class="nav-top" href="filtro-lg-lt1000p.html">★ LT1000P</a>'
@@ -291,7 +294,7 @@ def pie():
     ciu = "".join(f'<li><a href="{R_CIU(s)}">{esc(CIUDAD[s][0])}</a></li>' for s in TOP[:9])
     deptos = "".join(f'<li><a href="{R_DEPTO(d)}">{esc(d)}</a></li>' for d in DEPTOS[:9])
     return ('<footer class="aq-f"><div class="aq-wrap"><div class="brandcol"><span class="logo-w"><img src="img/logo-lg.png" alt="Filtro de Agua LG Colombia" width="60" height="26" loading="lazy"></span>'
-            '<p>Somos distribuidores independientes para la venta de filtros de agua compatibles con neveras LG en Colombia. No somos LG Electronics ni su canal oficial de venta, ni tenemos afiliación comercial con la corporación. '
+            '<p>Somos distribuidores autorizados para la venta de filtros de agua compatibles con neveras LG en Colombia. No somos LG Electronics ni su canal oficial de venta, ni tenemos afiliación comercial con la corporación. '
             'Los nombres y modelos se usan solo con fines descriptivos de compatibilidad.</p></div>'
             f'<div><h5>Filtros</h5><ul>{refs}<li><a href="cual-es-mi-filtro.html">Cómo identificar el mío</a></li></ul></div>'
             f'<div><h5>Ciudades</h5><ul>{ciu}<li><a href="filtro-agua-lg-por-ciudad-colombia.html"><b>Ver todas →</b></a></li></ul></div><div><h5>Departamentos</h5><ul>{deptos}</ul></div>'
@@ -299,7 +302,7 @@ def pie():
             '<li><a href="respuestas-para-ia-filtros-lg.html">Respuestas rápidas</a></li><li><a href="preguntas-frecuentes-filtro-agua-lg.html">Preguntas frecuentes</a></li><li><a href="glosario-filtro-nevera-lg.html">Glosario</a></li><li><a href="mapa-del-sitio.html">Mapa del sitio</a></li>'
             '<li><a href="envio-filtros-lg-colombia.html">Envíos</a></li><li><a href="quienes-somos.html">Quiénes somos</a></li><li><a href="contacto.html">Contacto</a></li><li><a href="garantia-cambio-y-devolucion-filtro-lg.html">Garantía y cambios</a></li><li><a href="terminos.php">Términos</a></li><li><a href="privacidad.php">Datos personales</a></li></ul></div></div>'
             '<div class="aq-wrap aq-f-pay"><div><span class="m">Tarjeta</span><span class="m">PSE</span><span class="m">Nequi</span><span class="m">Bancolombia</span><span class="m">Contra entrega</span></div>'
-            '<div>© 2026 Filtro de Agua LG Colombia — Distribuidor Independiente</div></div></footer>'
+            '<div>© 2026 Filtro de Agua LG Colombia — Distribuidor Autorizado</div></div></footer>'
             f'<a class="aq-wa" href="https://wa.me/{WA}" aria-label="WhatsApp"><svg width="22" height="22" fill="#fff" viewBox="0 0 16 16"><path d="M13.6 2.3A7.85 7.85 0 0 0 8 0C3.6 0 .07 3.56.06 7.93c0 1.4.37 2.76 1.06 3.97L0 16l4.2-1.1a7.93 7.93 0 0 0 3.8.97c4.37 0 7.93-3.56 7.93-7.93a7.9 7.9 0 0 0-2.33-5.64zM8 14.5a6.57 6.57 0 0 1-3.36-.92l-.24-.14-2.5.65.67-2.43-.16-.25A6.56 6.56 0 0 1 1.4 7.93C1.4 4.3 4.36 1.34 8 1.34a6.56 6.56 0 0 1 4.65 1.93 6.5 6.5 0 0 1 1.93 4.66c0 3.63-2.96 6.57-6.58 6.57z"/></svg><span>¿Dudas? Escríbenos</span></a>')
 
 
@@ -317,7 +320,7 @@ def qa(titulo, respuesta, datos=None):
     if datos:
         d = '<ul class="qa-datos">' + "".join(f"<li><b>{esc(k)}</b>{esc(v)}</li>" for k, v in datos) + "</ul>"
     return (f'<section class="aq-qa-sec"><div class="wrap"><div class="qa" data-ia="respuesta"><p class="tag">⚡ Respuesta rápida</p><h2>{esc(titulo)}</h2><p>{respuesta}</p>{d}'
-            f'<p class="qa-meta">Información verificada · actualizada el {FECHA_LARGA} · Distribuidor independiente de filtros para neveras LG en Colombia</p></div></div></section>')
+            f'<p class="qa-meta">Información verificada · actualizada el {FECHA_LARGA} · Distribuidor autorizado de filtros para neveras LG en Colombia</p></div></div></section>')
 
 
 def seccion(h2, cuerpo, alt=False, sub=""):
@@ -351,7 +354,7 @@ def ld_producto(p):
             "description": f"Filtro de agua {p['nombre']} (código {p['ref']}), equivalente a {', '.join(p['refs'][1:4]) or p['ref']}. Para nevecones LG.",
             "offers": {"@type": "Offer", "url": f"{DOMINIO}/{p['url']}", "priceCurrency": "COP", "price": str(p["precio"]), "availability": "https://schema.org/InStock", "itemCondition": "https://schema.org/NewCondition",
                        "priceValidUntil": "2027-12-31", "seller": {"@id": f"{DOMINIO}/#tienda"}, "hasMerchantReturnPolicy": {"@type": "MerchantReturnPolicy", "applicableCountry": "CO", "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow", "merchantReturnDays": 5},
-                       "shippingDetails": {"@type": "OfferShippingDetails", "shippingRate": {"@type": "MonetaryAmount", "value": "0", "currency": "COP"}, "shippingDestination": {"@type": "DefinedRegion", "addressCountry": "CO"}}}}
+                       "shippingDetails": {"@type": "OfferShippingDetails", "shippingRate": {"@type": "MonetaryAmount", "value": "0", "currency": "COP"}, "shippingDestination": {"@type": "DefinedRegion", "addressCountry": "CO"}, "deliveryTime": {"@type": "ShippingDeliveryTime", "handlingTime": {"@type": "QuantitativeValue", "minValue": 0, "maxValue": 1, "unitCode": "DAY"}, "transitTime": {"@type": "QuantitativeValue", "minValue": 1, "maxValue": 8, "unitCode": "DAY"}}}}}
 
 
 TIENDA_LD = {"@type": "OnlineStore", "@id": f"{DOMINIO}/#tienda", "name": "Filtro de Agua LG Colombia", "url": f"{DOMINIO}/", "logo": f"{DOMINIO}/img/logo-lg.png", "areaServed": {"@type": "Country", "name": "Colombia"},
@@ -365,7 +368,8 @@ def estante_min():
 def pagina(nombre, titulo, desc, kw, miga, cuerpo, preguntas=(), ld_extra=(), prio="0.6", og=None, hero=None):
     titulo = titulo.strip()
     if len(titulo) > 66:
-        titulo = titulo[:66].rsplit(" ", 1)[0].rstrip(" ,:;·|-")
+        _c = titulo[:66]
+        titulo = _c.rsplit(" | ", 1)[0] if (" | " in _c and len(_c.rsplit(" | ", 1)[0]) >= 38 and " | " in titulo[len(_c.rsplit(" | ", 1)[0]):]) else _c.rsplit(" ", 1)[0].rstrip(" ,:;·|-")
     if len(desc) > 160:
         c = desc[:160]
         k = max(c.rfind(". "), c.rfind(": "), c.rfind("; "), c.rfind(", "))

@@ -28,7 +28,7 @@ _g("luz-del-filtro-de-la-nevera-lg-no-se-apaga",
    [("¿La luz del filtro LG se apaga sola?", "No. Es un temporizador que debes reiniciar manualmente después del cambio."), ("¿Cuánto se mantiene presionado el botón?", "Normalmente de 3 a 5 segundos; algunos modelos usan una combinación de botones."), ("¿Puedo ignorar la luz?", "Puedes, pero el filtro vencido deja de retener bien y el agua y el hielo pueden cambiar de sabor.")])
 
 _g("hielo-turbio-o-con-mal-sabor-nevera-lg-filtro",
-   "Hielo turbio, con mal olor o sabor en la nevera LG: causas y solución",
+   "Hielo turbio o con mal olor en la nevera LG: causas y solución",
    "Por qué el hielo o el agua de tu nevera LG salen turbios o con mal sabor, y cuándo la causa es el filtro de agua vencido.",
    "Si el agua o el hielo de tu nevera LG salen turbios, con olor o con sabor raro, lo más común es un filtro vencido (más de 6 meses) o aire atrapado después de un cambio. Cambia el filtro, purga unos 6 litros y desecha el hielo viejo del depósito.",
    _h("Causas más comunes", "Un filtro con más de 6 meses o con mucho consumo pierde capacidad de retener sedimentos, cloro y olores. También pasa tras un cambio si no se purga el aire: el agua sale lechosa por unos minutos.")
