@@ -20,7 +20,7 @@ import tn_texto as T
 AQUI = D.AQUI
 FA = AQUI.parent / "fa"
 OUT = pathlib.Path(sys.argv[1])
-GSC = os.environ.get("TN_GSC", "")
+GSC = os.environ.get("TN_GSC", "zompXbR4626X0_zcHGNK2mHv5LNvGGk_9pdBILHaxS8")
 DOM = D.DOM
 PROD = D.cargar_productos()
 CIUDADES, DIAS_TOP = D.cargar_ciudades()
