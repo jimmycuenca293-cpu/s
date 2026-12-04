@@ -16,7 +16,7 @@ def cop(n):
 def faq_producto(p, marca, dias="2 a 4"):
     r, n, m = p["ref"], p["nombre"], p["marca_n"]
     ext = p["ubic"] == "externo"
-    l = [(f"¿Cuánto cuesta el {n}?", f"El {n} cuesta {cop(p['precio'])} en filtrosdeaguanevera.com. " + ("El envío es gratis." if not p["envio"] else "El envío se suma al pagar (tarifa fija por pedido) y lo ves antes de confirmar.") + " Pagas en línea con Wompi o contra entrega."),
+    l = [(f"¿Cuánto cuesta el {n}?", f"El {n} cuesta {cop(p['precio'])} en filtrosdeaguanevera.com. " + "El envío es gratis." + " Pagas en línea con Wompi o contra entrega."),
          (f"¿Cada cuánto se cambia el filtro {r}?", "Los fabricantes recomiendan cambiarlo cada 6 meses o cuando el indicador de tu nevera lo pida, lo que ocurra primero. Si usas mucha agua o el agua de tu ciudad trae sedimentos, conviene cambiarlo antes."),
          (f"¿Cómo sé si el {r} es el filtro de mi nevera?", "Compara la referencia impresa en tu filtro viejo (o la del manual y la etiqueta interna de la nevera) con la de este producto. Si tienes dudas, escríbenos por WhatsApp con una foto del filtro o de la etiqueta y lo confirmamos antes de que pagues.")]
     if p["alias"]:
@@ -38,7 +38,7 @@ def terminos(p):
     al = ", ".join(p["alias"][:6]) or r
     mod = ", ".join(p["modelos"][:8])
     precio, envio = cop(p["precio"]), (p["envio"])
-    env_txt = "con envío gratis" if not envio else "más envío (tarifa fija por pedido, visible antes de pagar)"
+    env_txt = "con envío gratis"
     out = []
     out.append(("precio", f"Precio del filtro {m} {r} en Colombia", f"Precio del filtro {m} {r}",
                 f"Precio del filtro {m} {r} en Colombia: {precio} {env_txt}. Compra en línea con Wompi o pago contra entrega.",
@@ -128,7 +128,7 @@ GUIAS += [
       ("Dónde está el filtro", "<p>En muchos nevecones LG está en la parte superior interior del refrigerador; en otros, en la base, detrás de la rejilla. Revisa tu manual si no lo ves.</p>"),
       ("Pasos", "<ol><li>Ubica el filtro y, si hay tapa, ábrela.</li><li>Gira el filtro viejo para liberarlo y retíralo.</li><li>Instala el nuevo y gíralo hasta que quede asegurado.</li><li>Cierra la tapa y deja correr agua del dispensador unos minutos.</li></ol>"),
       ("Reiniciar la luz del filtro", "<p>Mantén presionado el botón de filtro o de reinicio unos 3 segundos hasta que el indicador cambie (varía según el modelo).</p>"),
-      ("Cada cuánto", "<p>Cada 6 meses. Encuentra tu referencia en <a href='/filtros-lg/'>filtros LG</a>. El <a href='/filtro-lg-lt1000p/'>LT1000P tiene envío gratis</a>.</p>")]),
+      ("Cada cuánto", "<p>Cada 6 meses. Encuentra tu referencia en <a href='/filtros-lg/'>filtros LG</a>. Todos los filtros van con envío gratis.</p>")]),
     ("como-cambiar-el-filtro-de-agua-de-una-nevera-whirlpool", "Cómo cambiar el filtro de agua de una nevera Whirlpool (EveryDrop)", "Cómo cambiar el filtro de una nevera Whirlpool",
      "Guía para cambiar el filtro EveryDrop de tu nevera Whirlpool, Maytag, KitchenAid o Amana: cómo saber cuál es, instalación y reinicio.",
      [("Antes de empezar", "<p>Whirlpool usa los filtros <b>EveryDrop 1 al 5</b> (EDR1RXD1, EDR2RXD1, EDR3RXD1, EDR4RXD1, EDR5RXD1). No son intercambiables: mira la referencia de tu filtro viejo o la lista de <a href='/filtros-whirlpool/'>filtros Whirlpool</a>.</p>"),
@@ -138,7 +138,7 @@ GUIAS += [
       ("Cada cuánto", "<p>Cada 6 meses o cuando el indicador lo pida.</p>")]),
     ("cuanto-cuesta-un-filtro-de-agua-para-nevera", "¿Cuánto cuesta un filtro de agua para nevera en Colombia?", "Cuánto cuesta un filtro de agua para nevera",
      "Precios de los filtros de agua para nevera Samsung, LG y Whirlpool en Colombia: internos y externos, y qué mirar antes de comprar.",
-     [("Precios en esta tienda", f"<ul><li>Samsung interno (HAF-CIN, HAF-QIN, Aqua-Pure Plus): <b>{cop(139900)}</b>.</li><li>LG LT1000P: <b>{cop(129900)}</b> con <b>envío gratis</b>.</li><li>Otros filtros LG internos: <b>{cop(160900)}</b>.</li><li>Whirlpool EveryDrop 1 al 5: <b>{cop(164900)}</b>.</li><li>Filtros externos Samsung, LG y Whirlpool: <b>{cop(94900)}</b>.</li></ul><p>El envío, cuando aplica, se calcula antes de pagar.</p>"),
+     [("Precios en esta tienda", f"<ul><li>Samsung interno (HAF-CIN, HAF-QIN, Aqua-Pure Plus): <b>{cop(139900)}</b>.</li><li>LG LT1000P: <b>{cop(129900)}</b>.</li><li>Otros filtros LG internos: <b>{cop(160900)}</b>.</li><li>Whirlpool EveryDrop 1 al 5: <b>{cop(164900)}</b>.</li><li>Filtros externos Samsung, LG y Whirlpool: <b>{cop(94900)}</b>.</li></ul><p>El envío es gratis a todo Colombia.</p>"),
       ("Qué influye en el precio", "<p>La marca y la referencia, si es filtro interno o externo, y el envío. Compra siempre la referencia exacta de tu nevera para que el filtro encaje y funcione bien.</p>"),
       ("Cómo ahorrar", "<p>Cambiar el filtro a tiempo (cada 6 meses) evita problemas de caudal y de calidad del agua. Mira los <a href='/filtros-internos/'>filtros internos</a> y los <a href='/filtros-externos/'>externos</a>.</p>")]),
     ("como-reiniciar-la-luz-del-filtro-de-la-nevera", "Cómo reiniciar la luz o el indicador del filtro de la nevera", "Cómo reiniciar la luz del filtro de la nevera",

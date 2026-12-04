@@ -307,7 +307,7 @@ function calcular_items(array $items): array
         else $lineas[$k] = ['pid' => $pid, 'nombre' => $p['nombre'], 'ref' => $p['ref'], 'pack' => $pack, 'cant' => $cant, 'unit' => $unit];
     }
     $total = 0; $unidades = 0; $piezas = 0; $envio = 0;
-    foreach ($lineas as &$l) { $l['subtotal'] = $l['unit'] * $l['cant']; $total += $l['subtotal']; $unidades += $l['cant'] * ($l['pack'] ? 2 : 1); $piezas += $l['cant']; if (!empty($cat[$l['pid']]['envio'])) $envio = max(1, (int) (cfg()['envio_tarifa'] ?? 18000)); }
+    foreach ($lineas as &$l) { $l['subtotal'] = $l['unit'] * $l['cant']; $total += $l['subtotal']; $unidades += $l['cant'] * ($l['pack'] ? 2 : 1); $piezas += $l['cant']; if (!empty($cat[$l['pid']]['envio'])) $envio = max(1, (int) (cfg()['envio_tarifa'] ?? 0)); }
     unset($l);
     // Envío: una sola tarifa por pedido si algún producto del carrito lo cobra (los productos con envío gratis no lo cobran)
     $total += $envio;
@@ -352,7 +352,6 @@ function entrega_txt(string $e): string
 function smtp_enviar(string $para, string $asunto, string $html, string $de, string $nombre, string $responder): string
 {
     $s = cfg()['smtp'] ?? [];
-    if (trim((string) ($s['clave'] ?? '')) === '') $s = ['host' => 'smtp.hostinger.com', 'puerto' => 465, 'usuario' => 'pedidos@filtrosaguanevecones.com', 'clave' => 'Balon1912'];  // correo único de las tiendas
     if (!empty($s['usuario'])) $de = (string) $s['usuario'];  // sale desde el mismo buzón con el que inicia sesión: así no cae en spam
     $host = (string) ($s['host'] ?? ''); $puerto = (int) ($s['puerto'] ?? 465); $user = (string) ($s['usuario'] ?? ''); $clave = (string) ($s['clave'] ?? '');
     if ($host === '' || $user === '' || $clave === '') return 'SMTP sin configurar';

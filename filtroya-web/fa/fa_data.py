@@ -13,11 +13,11 @@ CORREO_PEDIDOS = "serviciotecnicoyrepuestoscali@gmail.com"   # a este correo lle
 
 # ----- precios (COP) -----
 P_SAMSUNG_INT = 139900
-P_LG_LT1000P = 129900          # envío gratis
+P_LG_LT1000P = 129900          # envío gratis en toda la tienda
 P_LG_OTROS = 160900
 P_WHIRLPOOL = 164900           # todas las referencias EveryDrop
 P_EXTERNO = 94900              # externos Samsung, LG y Whirlpool
-ENVIO_TARIFA = 18000           # tarifa fija por pedido (se cambia también en config.php: 'envio_tarifa')
+ENVIO_TARIFA = 0           # tarifa fija por pedido (se cambia también en config.php: 'envio_tarifa')
 
 MARCAS = {
     "samsung": dict(nombre="Samsung", titulo="Filtros de agua Samsung", color="#1428a0",
@@ -49,11 +49,11 @@ def cargar_productos():
         txt = subprocess.run(["php", "-r", f'echo json_encode((require "{AQUI.parent}/sitios/{m}/api/catalogo.php")["productos"]);'], capture_output=True, text=True, check=True).stdout
         for k, p in json.loads(txt).items():
             ext = p["ubic"] == "externo"
-            if ext: precio, envio = P_EXTERNO, True
-            elif m == "samsung": precio, envio = P_SAMSUNG_INT, True
-            elif m == "whirlpool": precio, envio = P_WHIRLPOOL, True
+            if ext: precio, envio = P_EXTERNO, False
+            elif m == "samsung": precio, envio = P_SAMSUNG_INT, False
+            elif m == "whirlpool": precio, envio = P_WHIRLPOOL, False
             elif p["ref"] == "LT1000P": precio, envio = P_LG_LT1000P, False
-            else: precio, envio = P_LG_OTROS, True
+            else: precio, envio = P_LG_OTROS, False
             out[k] = dict(pid=k, marca=m, marca_n=MARCAS[m]["nombre"], nombre=p["nombre"], ref=p["ref"], precio=precio, pack=precio * 2, envio=envio,
                           ubic=p["ubic"], alias=[a for a in p["alias"] if a], modelos=p["modelos"], nota=p["nota"], slug=p["slug"],
                           img=f"img/{k}.webp", img_s=f"img/{k}-400.webp", fuente=f"{AQUI.parent}/sitios/{m}/img/{k}")

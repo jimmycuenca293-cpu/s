@@ -94,7 +94,7 @@ def cabeza_html(actual=""):
             f'<button class="envia" type="button" data-pick aria-label="Elegir ciudad de envío"><i>📍</i><span><small>Enviar a</small><b data-city>Elige tu ciudad</b></span></button>'
             f'<a class="tel" href="tel:+{WA}"><small>Línea de pedidos</small><b>{TELH}</b></a>'
             f'<a class="cart" href="/carrito.php" aria-label="Ver carrito">{I["cart"]}<i data-cart-n hidden>0</i><span>Carrito</span></a></div>'
-            f'<nav class="nv" id="nv"><div class="w">{mega}{nav}<a class="gr" href="/filtro-lg-lt1000p/">Envío gratis · LG LT1000P</a></div></nav></header>'
+            f'<nav class="nv" id="nv"><div class="w">{mega}{nav}<a class="gr" href="/ciudades/">Envío gratis a toda Colombia</a></div></nav></header>'
             '<div class="pk" id="pk" hidden role="dialog" aria-modal="true" aria-label="Elige tu ciudad"><div class="pb"><button class="x" id="pkx" type="button" aria-label="Cerrar">✕</button><h2>¿A dónde enviamos tu filtro?</h2>'
             '<button class="btn" id="pgeo" type="button">📍 Usar mi ubicación</button><p class="pn">Tu ubicación se usa solo en tu navegador para sugerir la ciudad más cercana; no se envía ni se guarda en ningún servidor.</p><div id="pmsg" hidden></div>'
             '<label class="sr" for="psq">Buscar ciudad o municipio</label><input id="psq" type="search" placeholder="O busca tu ciudad o municipio" autocomplete="off"><ul id="pl"></ul></div></div>')
@@ -163,8 +163,8 @@ def encab(cr, kick, h1, lead=""):
 
 def tarjeta(p):
     c = MARCAS[p["marca"]]["color"]
-    env = '<span class="tag ok">Envío gratis</span>' if not p["envio"] else f'<span class="tag env">+ envío</span>'
-    cin = '<span class="cin">ENVÍO GRATIS</span>' if not p["envio"] else ""
+    env = '<span class="tag ok">Envío gratis</span>'
+    cin = ''
     ext = p["ubic"] == "externo"
     return (f'<article class="pc" data-m="{p["marca"]}" data-u="{p["ubic"]}" data-e="{0 if p["envio"] else 1}" data-p="{p["precio"]}" data-n="{esc(p["nombre"])}">{cin}'
             f'<a class="pi" href="/{p["slug"]}/"><img src="/{p["img_s"]}" alt="Filtro de agua {esc(p["marca_n"])} {esc(p["ref"])} para nevera ({"externo" if ext else "interno"})" width="{TAM[p["pid"]][0] * 460 // TAM[p["pid"]][1]}" height="460" loading="lazy"></a>'
@@ -260,7 +260,7 @@ def como_cuidar(c):
 # ================================================================ INICIO ===============================================================
 fq_home = [
     ("¿Cómo sé qué filtro necesita mi nevera?", "Mira la referencia impresa en tu filtro viejo (por ejemplo DA29-00020B en Samsung, LT1000P en LG o EDR1RXD1 en Whirlpool) o el modelo de tu nevera. Si no estás seguro, envíanos una foto por WhatsApp y te confirmamos antes de pagar."),
-    ("¿Cuánto cuesta un filtro de agua para nevera?", f"Los filtros internos Samsung cuestan {cop(D.P_SAMSUNG_INT)}, el LG LT1000P {cop(D.P_LG_LT1000P)} con envío gratis, los demás filtros LG {cop(D.P_LG_OTROS)}, los Whirlpool EveryDrop {cop(D.P_WHIRLPOOL)} y los filtros externos {cop(D.P_EXTERNO)}. El envío, cuando aplica, se ve antes de pagar."),
+    ("¿Cuánto cuesta un filtro de agua para nevera?", f"Los filtros internos Samsung cuestan {cop(D.P_SAMSUNG_INT)}, el LG LT1000P {cop(D.P_LG_LT1000P)}, los demás filtros LG {cop(D.P_LG_OTROS)}, los Whirlpool EveryDrop {cop(D.P_WHIRLPOOL)} y los filtros externos {cop(D.P_EXTERNO)}. El envío es gratis a todo Colombia."),
     ("¿Hacen envíos a todo Colombia?", "Sí. Enviamos por transportadora a ciudades y municipios de todo el país; en las ciudades principales suele llegar en 2 a 4 días hábiles después de aprobado el pago, y te enviamos la guía por correo."),
     ("¿Puedo pagar contra entrega?", "Sí. Puedes pagar en línea con Wompi (tarjeta, PSE, Nequi o Bancolombia) o contra entrega, en efectivo a la transportadora al recibir."),
     ("¿Cada cuánto debo cambiar el filtro?", "Cada 6 meses o cuando la luz de tu nevera lo indique. Si el agua sabe o huele raro o sale con poca presión, probablemente ya es hora."),
@@ -269,7 +269,7 @@ fq_home = [
     ("¿Qué garantía tienen?", "Tienes la garantía legal de la Ley 1480 de 2011 y 5 días hábiles de retracto si el filtro llega sin instalar y en su empaque."),
 ]
 SL = [("#ff4b21", "#ff8a3d", "Tienda de filtros · Colombia", "h1", "Filtros de agua para nevera Samsung, LG y Whirlpool", "Internos y externos, nuevos y en su empaque. Encuentra el tuyo por referencia o modelo.", "#catalogo", "Ver todos los filtros", "sam-cin-o"),
-      ("#0a9b5f", "#12c57a", "Envío gratis", "h2", f"LG LT1000P a {cop(D.P_LG_LT1000P)} con envío gratis", "El filtro LG más pedido, sin costo de envío a todo Colombia.", "/filtro-lg-lt1000p/", "Comprar ahora", "lg-1000-o"),
+      ("#0a9b5f", "#12c57a", "Envío gratis", "h2", f"LG LT1000P a {cop(D.P_LG_LT1000P)}", "El filtro LG más pedido, con envío gratis a todo Colombia.", "/filtro-lg-lt1000p/", "Comprar ahora", "lg-1000-o"),
       ("#2c3550", "#4a3f9f", "Paga como prefieras", "h2", "Elige tu método al finalizar", "Tarjeta, PSE, Nequi o Bancolombia, y más opciones en el último paso de tu compra.", "/filtros-whirlpool/", "Ver filtros Whirlpool", "wp-1-o")]
 slides = "".join(f'<a class="sl" href="{u}" style="--c1:{c1};--c2:{c2}"><div class="x"><em>{esc(k)}</em><{tg}>{esc(h)}</{tg}><p>{esc(pp)}</p><span class="btn">{esc(b)}</span></div><div class="im"><img src="/{PROD[pid]["img_s"]}" alt="Filtro de agua {esc(PROD[pid]["marca_n"])} {esc(PROD[pid]["ref"])}" width="250" height="250"></div></a>' for c1, c2, k, tg, h, pp, u, b, pid in SL)
 carr = f'<div class="w"><div class="car" id="car"><div class="tr">{slides}</div><button class="pv" type="button" aria-label="Anterior">‹</button><button class="nx" type="button" aria-label="Siguiente">›</button><div class="dots"></div></div></div>'
@@ -280,7 +280,7 @@ find = ('<div class="w"><div class="find"><div><h2>¿Cuál filtro necesita tu ne
         '<select id="fr" aria-label="Referencia" disabled><option value="">2. Referencia</option></select><button class="btn y" type="submit">Ver mi filtro</button></form></div></div>')
 finder_js = "<script>window.FA_F=" + json.dumps({m: [{"n": f'{p["ref"]} · {"externo" if p["ubic"] == "externo" else "interno"}' + (f' ({", ".join(p["modelos"][:2])})' if p["modelos"] else ""), "u": f'/{p["slug"]}/'} for p in por_marca(m)] for m in MARCAS}, ensure_ascii=False) + "</script>"
 marcas_bl = "".join(bloque(f"Filtros {v['nombre']}", fila(por_marca(m)), (f"/filtros-{m}/", f"Ver todos los filtros {v['nombre']}")) for m, v in MARCAS.items())
-duo = ('<div class="w bl duo"><a class="pro" href="/filtro-lg-lt1000p/" style="--c1:#0a9b5f;--c2:#07744a"><h3>Envío gratis en el LG LT1000P</h3><p>Compra el filtro LG más pedido y no pagas envío a ninguna ciudad.</p><span>Comprar ahora</span></a>'
+duo = ('<div class="w bl duo"><a class="pro" href="/filtro-lg-lt1000p/" style="--c1:#0a9b5f;--c2:#07744a"><h3>Envío gratis a todo Colombia</h3><p>En el LG LT1000P y en todos los filtros: no pagas flete a ninguna ciudad.</p><span>Comprar ahora</span></a>'
        '<a class="pro" href="/guias/como-saber-que-filtro-lleva-mi-nevera/" style="--c1:#2c3550;--c2:#4a3f9f"><h3>¿No sabes cuál es tu filtro?</h3><p>Te explicamos cómo encontrar la referencia en 1 minuto o la confirmamos por WhatsApp.</p><span>Ver la guía</span></a></div>')
 pasos = bloque("Comprar es muy fácil", '<ol class="pasos"><li><b>Encuentra tu filtro</b><span>Por referencia, modelo o marca.</span></li><li><b>Agrégalo al carrito</b><span>Revisa el total y el envío.</span></li><li><b>Paga como prefieras</b><span>Eliges el método de pago en el último paso.</span></li><li><b>Recíbelo en casa</b><span>Con guía por correo a toda Colombia.</span></li></ol>')
 ciud = bloque("Enviamos a tu ciudad", '<div class="pan"><ul class="chips">' + "".join(f'<li><a href="/filtros-de-agua-nevera-{D.slug(c)}/">{esc(c)}</a></li>' for c in CIUDADES[:36]) + f'</ul><p style="margin:14px 0 0"><a class="btn s" href="/ciudades/">Ver las {len(CIUDADES)} ciudades y municipios</a></p></div>', ("/ciudades/", "Todas las ciudades"))
@@ -362,7 +362,7 @@ def instalacion_html(p):
 def ficha(p):
     m, N, r = p["marca"], p["marca_n"], p["ref"]; c = MARCAS[m]["color"]; ext = p["ubic"] == "externo"
     fq = T.faq_producto(p, m)
-    env = '<span class="tag ok">Envío gratis</span>' if not p["envio"] else f'<span class="tag env">+ envío ({cop(D.ENVIO_TARIFA)} por pedido)</span>'
+    env = '<span class="tag ok">Envío gratis</span>'
     alias = ", ".join(p["alias"])
     filas = [("Marca", N), ("Referencia", r), ("Tipo", "Externo (en la manguera de agua)" if ext else "Interno (dentro de la nevera)"), ("Cambio recomendado", "Cada 6 meses o cuando el indicador lo pida"), ("Estado", "Nuevo, en su empaque")]
     if p["alias"]: filas.insert(2, ("Otras referencias", alias))
@@ -391,7 +391,7 @@ def ficha(p):
               + sc("Especificaciones", tabla, "espec")
               + sc(f"Nevecones compatibles con el filtro {r}", modelos_html(p), "compat")
               + sc(f"Cómo instalar el filtro {N} {r}", instalacion_html(p), "instalacion")
-              + sc("Envíos y formas de pago", f'<ul><li><b>Envío:</b> a todo Colombia por transportadora, con número de guía a tu correo. En ciudades principales llega en 2 a 4 días hábiles después de aprobado el pago. ' + ("Este filtro tiene <b>envío gratis</b>." if not p["envio"] else f"El envío cuesta {cop(D.ENVIO_TARIFA)} por pedido y lo ves antes de pagar.") + '</li><li><b>Pago en línea:</b> Wompi, con tarjeta débito o crédito, PSE, Nequi o botón Bancolombia.</li><li><b>Contra entrega:</b> pagas en efectivo a la transportadora al recibir.</li><li><b>Garantía:</b> garantía legal (Ley 1480 de 2011) y 5 días hábiles de retracto con el filtro sin instalar y en su empaque.</li></ul>', "envios")
+              + sc("Envíos y formas de pago", f'<ul><li><b>Envío:</b> a todo Colombia por transportadora, con número de guía a tu correo. En ciudades principales llega en 2 a 4 días hábiles después de aprobado el pago. ' + "El envío es <b>gratis</b>." + '</li><li><b>Pago en línea:</b> Wompi, con tarjeta débito o crédito, PSE, Nequi o botón Bancolombia.</li><li><b>Contra entrega:</b> pagas en efectivo a la transportadora al recibir.</li><li><b>Garantía:</b> garantía legal (Ley 1480 de 2011) y 5 días hábiles de retracto con el filtro sin instalar y en su empaque.</li></ul>', "envios")
               + sc("Preguntas frecuentes", faq_html(fq), "preg") + sc("Todo sobre este filtro", ter, "mas")
               + confianza() + bloque(f"Otros filtros que te pueden servir", fila(rel)).replace('<section class="bl w">', '<section class="bl w" id="rel">', 1)
               + sc(f"Enviamos el {r} a tu ciudad", '<ul class="chips">' + "".join(f'<li><a href="/filtro-{m}-{D.slug(cc)}/">{esc(cc)}</a></li>' for cc in CIUDADES[:30]) + "</ul>"))
@@ -540,7 +540,7 @@ info("/como-comprar/", "Cómo comprar tu filtro de agua para nevera en línea | 
       ("Formas de pago", "<ul><li><b>Wompi:</b> tarjeta débito o crédito, PSE, Nequi y botón Bancolombia. Pagas en la pasarela segura de Wompi.</li><li><b>Contra entrega:</b> pagas en efectivo a la transportadora cuando recibes.</li></ul>")])
 info("/envios-y-entregas/", "Envíos de filtros de agua para nevera a toda Colombia", "Cómo enviamos los filtros de agua para nevera: transportadora, tiempos por ciudad, costo del envío, guía por correo y pago contra entrega.",
      "Envíos y entregas a toda Colombia", f"Despachamos a {len(MUN)} municipios por transportadora.",
-     [("Tiempos y costos", f"<ul><li>En ciudades principales el pedido suele llegar en <b>2 a 4 días hábiles</b> después de aprobado el pago; en otros municipios puede tardar algo más.</li><li>Envío por pedido: <b>{cop(D.ENVIO_TARIFA)}</b>. El LG LT1000P tiene <b>envío gratis</b>. Ves el valor exacto antes de pagar.</li><li>Te enviamos la <b>guía por correo</b> para seguir tu pedido.</li></ul>"),
+     [("Tiempos y costos", f"<ul><li>En ciudades principales el pedido suele llegar en <b>2 a 4 días hábiles</b> después de aprobado el pago; en otros municipios puede tardar algo más.</li><li>Envío: <b>gratis</b> a todo Colombia, en todos los productos.</li><li>Te enviamos la <b>guía por correo</b> para seguir tu pedido.</li></ul>"),
       ("Pago contra entrega", "<p>Elige contra entrega al hacer tu pedido y pagas en efectivo a la transportadora al recibir. Te confirmamos el pedido por teléfono o WhatsApp.</p>"),
       ("Revisa tu departamento", '<ul class="chips">' + "".join(f'<li><a href="/envios/{dep_slug[d]}/">{esc(d)}</a></li>' for d in DEPS) + "</ul>")])
 info("/contacto/", "Contacto: filtros de agua para nevera | Teléfono y WhatsApp", f"Llama o escribe por WhatsApp al {TELH} para confirmar la referencia de tu filtro de agua para nevera, el envío o tu pedido.",
@@ -595,7 +595,7 @@ for a, b in (("https://filtrodeaguasamsung.com", DOM), ("Filtro de Agua Samsung 
              ("'google_verificacion' => '82OYND3le6w8UJopCSGa_ge39KLuH_feDaw1AUrFIZU'", f"'google_verificacion' => '{GSC}'"), ("'gtm' => 'GTM-5WSNHV66'", "'gtm' => ''"), ("'whatsapp' => '3054796329'", f"'whatsapp' => '{WA[2:]}'"),
              ("'telefono'  => '305 479 6329'", f"'telefono'  => '{TELH}'"),
              ("'correo_avisos'    => 'serviciotecnicoyrepuestoscali@gmail.com'", f"'correo_avisos'    => '{D.CORREO_PEDIDOS}'"),
-             ("    // Clave para la tarea programada", f"    // Envío: tarifa fija por pedido (COP) para los productos que cobran envío (el LG LT1000P va con envío gratis). Cámbiala aquí.\n    'envio_tarifa' => {D.ENVIO_TARIFA},\n\n    // Clave para la tarea programada")):
+             ("    // Clave para la tarea programada", f"    // Envío: hoy es gratis en toda la tienda (0). Si algún día quieres cobrarlo, pon aquí la tarifa por pedido en pesos.\n    'envio_tarifa' => {D.ENVIO_TARIFA},\n\n    // Clave para la tarea programada")):
     assert a in cfgs, a
     cfgs = cfgs.replace(a, b)
 (OUT / "api" / "config.sample.php").write_text(cfgs, encoding="utf-8")

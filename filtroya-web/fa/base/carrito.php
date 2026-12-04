@@ -1,7 +1,7 @@
 <?php
 require __DIR__ . '/partes.php';
 $cat = catalogo();
-$pub = ['cod' => cod_cfg(), 'ciudades' => $cat['ciudades'], 'ciudades_dep' => $cat['ciudades_dep'] ?? null, 'dias' => (object) ($cat['dias'] ?? []), 'productos' => array_map(fn($p) => ['nombre' => $p['nombre'], 'ref' => $p['ref'], 'url' => $p['url'] ?? '', 'img' => $p['img'] ?? '', 'marca' => $p['marca'], 'precio' => $p['precio'], 'pack' => $p['pack'], 'slug' => $p['slug'], 'ubic' => $p['ubic'], 'envio' => !empty($p['envio'])], $cat['productos']), 'envio' => (int) (cfg()['envio_tarifa'] ?? 18000), 'inst_ext' => 0, 'pago_link' => false];
+$pub = ['cod' => cod_cfg(), 'ciudades' => $cat['ciudades'], 'ciudades_dep' => $cat['ciudades_dep'] ?? null, 'dias' => (object) ($cat['dias'] ?? []), 'productos' => array_map(fn($p) => ['nombre' => $p['nombre'], 'ref' => $p['ref'], 'url' => $p['url'] ?? '', 'img' => $p['img'] ?? '', 'marca' => $p['marca'], 'precio' => $p['precio'], 'pack' => $p['pack'], 'slug' => $p['slug'], 'ubic' => $p['ubic'], 'envio' => !empty($p['envio'])], $cat['productos']), 'envio' => (int) (cfg()['envio_tarifa'] ?? 0), 'inst_ext' => 0, 'pago_link' => false];
 cabeza('Tu carrito | ' . cfg()['negocio']['nombre'], 'Carrito de compras.', '/carrito.php', '', false);
 ?>
 <link rel="preconnect" href="https://checkout.wompi.co"><link rel="dns-prefetch" href="https://checkout.wompi.co">
