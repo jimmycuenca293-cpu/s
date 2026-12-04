@@ -491,7 +491,7 @@ def ficha(p):
     dl = ficha_dl(p)
     rel = [q for q in PROD.values() if q["marca"] == m and q["pid"] != p["pid"]][:6] or [q for q in PROD.values() if q["pid"] != p["pid"]][:6]
     tms = T.terminos(p)
-    ter = '<ul class="chips">' + "".join(f'<li><a href="/{p["slug"]}-{t[0]}/">{esc(t[2])}</a></li>' for t in tms) + "".join(f'<li><a href="/referencia/{slug(a)}/">Filtro {esc(a)}</a></li>' for a in p["alias"] if slug(a)) + "</ul>"
+    ter = '<ul class="chips">' + "".join(f'<li><a href="/filtros-{m}/{u}/">{esc(t_)} {esc(N)}</a></li>' for u, t_ in [("precios", "Precios de filtros"), ("codigos", "Códigos y equivalencias"), ("cambiar-filtro", "Cómo cambiar el filtro"), ("preguntas", "Preguntas sobre filtros")]) + "".join(f'<li><a href="/{p["slug"]}-{t[0]}/">{esc(t[2])}</a></li>' for t in tms) + "".join(f'<li><a href="/referencia/{slug(a)}/">Filtro {esc(a)}</a></li>' for a in p["alias"] if slug(a)) + "</ul>"
     cr = [("Inicio", "/"), (f"Filtros {N}", f"/filtros-{m}/"), (r, f"/{p['slug']}/")]
     img = f'<img src="/{p["img"]}" alt="Filtro de agua {esc(N)} {esc(r)} para nevera ({"externo" if ext else "interno"})" width="{TAM[p["pid"]][0]}" height="{TAM[p["pid"]][1]}" fetchpriority="high">'
     barra = f'<div class="barra"><b>{cop(p["precio"])}</b><button class="btn" type="button" data-barra="linea">Comprar ahora</button></div>'
@@ -648,7 +648,8 @@ for mu in MUN:
     cu = (encab(cr, f"Envío a {c}, {dep}", f"Filtros de agua para nevera en {c}", f"{esc(intro)} Entrega estimada: <b>{dd} días hábiles</b>.")
           + sc(f"Datos de envío a {c}", ficha_envio) + lista(TODOS) + "".join(bl[i] for i in o)
           + cerca + sc(f"Preguntas de quienes compran en {c}", faq_html(fq)))
-    pagina(mun_url[c], (f"Filtros para nevera en {c} | Envío gratis · Tu Filtro Nevecón" if principal else f"Filtros de agua para nevera en {c} ({dep}) | Envío gratis"), f"Compra filtros de agua para nevera en {c}, {dep}: Samsung, LG y Whirlpool. Envío gratis, entrega estimada {dd} días hábiles, pago en línea o al recibir.", cu, jsonld=(crumbs_ld(cr), faq_ld(fq)), prio="0.7" if principal else "0.5")
+    pagina(mun_url[c], (f"Filtros para nevera en {c} | Envío gratis · Tu Filtro Nevecón" if principal else f"Filtros de agua para nevera en {c} ({dep}) | Envío gratis"), f"Compra filtros de agua para nevera en {c}, {dep}: Samsung, LG y Whirlpool. Envío gratis, entrega estimada {dd} días hábiles, pago en línea o al recibir.", cu, jsonld=(crumbs_ld(cr), faq_ld(fq), {"@context": "https://schema.org", "@type": "WebPage", "@id": DOM + mun_url[c], "url": DOM + mun_url[c], "name": f"Filtros para nevera en {c}", "inLanguage": "es-CO", "isPartOf": {"@id": DOM + "/#tienda"},
+                                                      "about": {"@type": "Service", "name": f"Venta y envío de filtros de agua para nevera en {c}", "serviceType": "Envío de filtros de agua", "provider": {"@id": DOM + "/#tienda"}, "areaServed": {"@type": "City", "name": c, "containedInPlace": {"@type": "AdministrativeArea", "name": dep}}}}), prio="0.7" if principal else "0.5")
     for m, v in (MARCAS.items() if principal else ()):
         N = v["nombre"]; ps = por_marca(m)
         cr2 = cr[:3] + [(c, mun_url[c]), (f"Filtros {N}", f"/filtro-{m}-para-nevera-en-{s}/")]
@@ -749,7 +750,11 @@ _d.polygon([(256, 85), (365, 270), (147, 270)], fill=(255, 253, 248, 255)); _d.e
 _lg.save(OUT / "img" / "logo-512.png")
 
 
-def _sm(lst): return '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{DOM}{u}</loc><lastmod>{HOY}</lastmod><priority>{pr}</priority></url>\n" for u, pr in lst) + "</urlset>\n"
+_IMG = {f"/{p['slug']}/": (f"{DOM}/{p['img']}", p["nombre"]) for p in PROD.values()}
+
+
+def _sm(lst): return ('<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">\n'
+                      + "".join(f"<url><loc>{DOM}{u}</loc><lastmod>{HOY}</lastmod><priority>{pr}</priority>" + (f"<image:image><image:loc>{_IMG[u][0]}</image:loc><image:title>{esc(_IMG[u][1])}</image:title></image:image>" if u in _IMG else "") + "</url>\n" for u, pr in lst) + "</urlset>\n")
 
 
 _cu = set(mun_url.values()) | {f"/filtro-{mm}-para-nevera-en-{m_['slug']}/" for m_ in MUN if m_["main"] for mm in MARCAS}
@@ -762,7 +767,7 @@ _x = lambda t: html.escape(str(t), quote=False)
 w("google-merchant.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<rss version="2.0" xmlns:g="http://base.google.com/ns/1.0"><channel><title>Tu Filtro Nevecón</title><link>' + DOM + '/</link><description>Filtros de agua para nevecones Samsung, LG y Whirlpool</description>\n' + "".join(
     f"<item><g:id>{_x(p['pid'])}</g:id><g:title>{_x(p['nombre'] + ' para nevera')}</g:title><g:description>{_x('Filtro de agua ' + p['marca_n'] + ' ' + p['ref'] + ' para nevera (' + ('externo' if p['ubic'] == 'externo' else 'interno') + '). Producto nuevo en su empaque. Envío gratis a todo Colombia; pago en línea o contra entrega.')}</g:description><g:link>{DOM}/{p['slug']}/</g:link><g:image_link>{DOM}/{p['img']}</g:image_link><g:availability>in_stock</g:availability><g:price>{p['precio']}.00 COP</g:price><g:condition>new</g:condition><g:brand>{_x(p['marca_n'])}</g:brand><g:mpn>{_x(p['ref'])}</g:mpn><g:identifier_exists>no</g:identifier_exists><g:google_product_category>Home &amp; Garden &gt; Kitchen &amp; Dining &gt; Kitchen Appliance Accessories</g:google_product_category><g:shipping><g:country>CO</g:country><g:service>Estándar</g:service><g:price>0.00 COP</g:price></g:shipping></item>\n" for p in PROD.values()) + "</channel></rss>\n")
 w("robots.txt", f"User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin.php\nDisallow: /carrito.php\nDisallow: /gracias.php\nSitemap: {DOM}/sitemap.xml\n")
-w("llms.txt", f"# Tu Filtro Nevecón\n> Tienda en línea colombiana de filtros de agua para nevecones y neveras Samsung, LG y Whirlpool. Envío gratis a todo el país; pago con Wompi o contra entrega. Teléfono y WhatsApp {TELH}.\n\n## Productos\n" + "".join(f"- [{p['nombre']}]({DOM}/{p['slug']}/): {cop(p['precio'])}\n" for p in PROD.values()) + "\n## Marcas\n" + "".join(f"- [Filtros {v['nombre']}]({DOM}/filtros-{m}/)\n" for m, v in MARCAS.items()) + f"\n## Ayuda\n- [Modelos de nevecón]({DOM}/nevecon/)\n- [Comparar filtros]({DOM}/comparar-filtros/)\n- [Cobertura]({DOM}/ciudades/)\n- [Guías]({DOM}/guias/)\n")
+w("llms.txt", f"# Tu Filtro Nevecón\n> Tienda en línea colombiana de filtros de agua para nevecones y neveras Samsung, LG y Whirlpool. Envío gratis a todo el país; pago con Wompi o contra entrega. Teléfono y WhatsApp {TELH}.\n\n## Productos\n" + "".join(f"- [{p['nombre']}]({DOM}/{p['slug']}/): {cop(p['precio'])}\n" for p in PROD.values()) + "\n## Marcas\n" + "".join(f"- [Filtros {v['nombre']}]({DOM}/filtros-{m}/)\n" + "".join(f"  - [{t} {v['nombre']}]({DOM}/filtros-{m}/{u}/)\n" for u, t in SUBS if u in SUBS_OK[m]) for m, v in MARCAS.items()) + f"\n## Ayuda\n- [Modelos de nevecón]({DOM}/nevecon/)\n- [Comparar filtros]({DOM}/comparar-filtros/)\n- [Cobertura]({DOM}/ciudades/)\n- [Guías]({DOM}/guias/)\n")
 HOST = DOM.replace("https://", "")
 w(".htaccess", f"RewriteEngine On\nRewriteCond %{{HTTPS}} !=on\nRewriteCond %{{HTTP:X-Forwarded-Proto}} !https\nRewriteCond %{{HTTP_HOST}} !^$\nRewriteRule ^ https://{HOST}%{{REQUEST_URI}} [L,R=301]\nRewriteCond %{{HTTP_HOST}} ^www\\. [NC]\nRewriteRule ^ https://{HOST}%{{REQUEST_URI}} [L,R=301]\nErrorDocument 404 /404.html\nOptions -Indexes\n<IfModule mod_headers.c>\nHeader always set X-Content-Type-Options \"nosniff\"\nHeader always set Referrer-Policy \"strict-origin-when-cross-origin\"\nHeader always set X-Frame-Options \"SAMEORIGIN\"\n</IfModule>\nDirectoryIndex index.html index.php\n<IfModule mod_deflate.c>\nAddOutputFilterByType DEFLATE text/html text/css application/javascript application/json image/svg+xml\n</IfModule>\n<IfModule mod_expires.c>\nExpiresActive On\nExpiresByType image/webp \"access plus 1 year\"\nExpiresByType text/css \"access plus 1 month\"\nExpiresByType application/javascript \"access plus 1 month\"\n</IfModule>\n")
 
@@ -774,6 +779,9 @@ for f in BASE.rglob("*"):
 lib = (OUT / "api" / "lib.php").read_text(encoding="utf-8")
 lib = re.sub(r"'https://script\.google\.com/macros/s/[^']+'", "''", lib)
 lib = re.sub(r"\(\(\$h\['clave'\] \?\? ''\) \?: '[^']*'\)", "($h['clave'] ?? '')", lib)
+lib = lib.replace("return 'serviciotecnicoyrepuestoscali@gmail.com';", "return '" + D.CORREO_PEDIDOS + "';")
+lib = lib.replace("    $ok1 = enviar_correo(correo_destino(), $asunto, $html, $m1);\n    anotar_aviso($p['ref'], $tipo, 'correo', $ok1, (string) $m1);",
+                  "    $ok1 = enviar_correo(correo_destino(), $asunto, $html, $m1);\n    anotar_aviso($p['ref'], $tipo, 'correo', $ok1, (string) $m1);\n    $cc = trim((string) (cfg()['correo_copia'] ?? ''));\n    if ($cc !== '' && strtolower($cc) !== strtolower(correo_destino()) && filter_var($cc, FILTER_VALIDATE_EMAIL)) { $okc = enviar_correo($cc, $asunto, $html, $mc); anotar_aviso($p['ref'], $tipo, 'correo copia', $okc, (string) $mc); $ok1 = $ok1 || $okc; }")
 lib = lib.replace("'82OYND3le6w8UJopCSGa_ge39KLuH_feDaw1AUrFIZU'", "''")
 (OUT / "api" / "lib.php").write_text(lib, encoding="utf-8")
 cfgs = (OUT / "api" / "config.sample.php").read_text(encoding="utf-8")
@@ -782,7 +790,7 @@ for a, b in (("https://filtrodeaguasamsung.com", DOM), ("Filtro de Agua Samsung 
              ("Usuario = el correo completo del buzón (pedidos@filtrosaguanevecones.com) y clave = la del buzón. Host de Hostinger: smtp.hostinger.com, puerto 465.", "Usa tu Gmail: en 'clave' pega una «contraseña de aplicación» de Google (Cuenta Google → Seguridad → Verificación en 2 pasos → Contraseñas de aplicaciones), NO tu contraseña normal. Si prefieres un buzón de Hostinger: host smtp.hostinger.com, puerto 465, usuario y clave del buzón."),
              ("'usuario' => 'pedidos@filtrosaguanevecones.com'", f"'usuario' => '{D.CORREO_PEDIDOS}'"), ("pedidos@filtrosaguanevecones.com", f"pedidos@{HOST}"),
              ("'google_verificacion' => '82OYND3le6w8UJopCSGa_ge39KLuH_feDaw1AUrFIZU'", f"'google_verificacion' => '{GSC}'"), ("'gtm' => 'GTM-5WSNHV66'", "'gtm' => ''"), ("738e4767-832d-4e86-89ca-a94d3979fec0", "TU-CLAVE-DE-WEB3FORMS"), ("'whatsapp' => '3054796329'", f"'whatsapp' => '{WA[2:]}'"),
-             ("'telefono'  => '305 479 6329'", f"'telefono'  => '{TELH}'"), ("'correo_avisos'    => 'serviciotecnicoyrepuestoscali@gmail.com'", f"'correo_avisos'    => '{D.CORREO_PEDIDOS}'"),
+             ("'telefono'  => '305 479 6329'", f"'telefono'  => '{TELH}'"), ("'correo_avisos'    => 'serviciotecnicoyrepuestoscali@gmail.com'", f"'correo_avisos'    => '{D.CORREO_PEDIDOS}',\n    // Segundo correo que también recibe cada pedido (vacío = ninguno)\n    'correo_copia'     => '{D.CORREO_COPIA}'"),
              ("    // Clave para la tarea programada", "    // Envío: gratis en toda la tienda (0). Si algún día quieres cobrarlo, pon aquí la tarifa por pedido en pesos.\n    'envio_tarifa' => 0,\n\n    // Clave para la tarea programada")):
     assert a in cfgs, a
     cfgs = cfgs.replace(a, b)
