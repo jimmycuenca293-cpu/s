@@ -85,6 +85,6 @@ const bb=$(".bb");if(bb){const qn=$("#qn"),cant=()=>Math.max(1,Math.min(10,parse
 $("#qm").addEventListener("click",()=>{qn.value=Math.max(1,cant()-1)});$("#qp").addEventListener("click",()=>{qn.value=Math.min(10,cant()+1)});
 const add=(ir,pago)=>{const pid=$("#cmp").dataset.pid;try{dataLayer.push({event:"add_to_cart",boton:ir?"comprar_ahora":"agregar_carrito",item_id:pid,pago})}catch{}
 FYCart.agregar(pid,false,cant());if(pago)LS.set("fy_pago",pago);if(ir)location.href="/carrito.php";else FYCart.aviso("Agregado al carrito")};
-$("#cmp").addEventListener("click",()=>add(true,"linea"));$("#ccod").addEventListener("click",()=>add(true,"cod"));$("#agr").addEventListener("click",()=>add(false));$$("[data-barra]").forEach(x=>x.addEventListener("click",()=>add(true,x.dataset.barra)))}
+$("#cmp").addEventListener("click",()=>add(true,"linea"));$("#agr").addEventListener("click",()=>add(false));$$("[data-barra]").forEach(x=>x.addEventListener("click",()=>add(true,x.dataset.barra)))}
 document.addEventListener("click",e=>{const a=e.target.closest('a[href*="wa.me/"]');if(a)dataLayer.push({event:"whatsapp",pagina:location.pathname})},true);
 })();

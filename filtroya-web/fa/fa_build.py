@@ -86,7 +86,7 @@ def cabeza_html(actual=""):
             '<div><b>Por marca</b>' + "".join(f'<a href="/filtros-{m}/">Filtros {v["nombre"]}</a>' for m, v in MARCAS.items()) + '</div>'
             '<div><b>Por tipo</b><a href="/filtros-internos/">Filtros internos</a><a href="/filtros-externos/">Filtros externos</a><a href="/guias/como-saber-que-filtro-lleva-mi-nevera/">¿Cuál filtro lleva mi nevera?</a></div>'
             '<div><b>Envíos</b><a href="/ciudades/">Todas las ciudades</a>' + "".join(f'<a href="/filtros-de-agua-nevera-{D.slug(c)}/">Filtros en {c}</a>' for c in CIUDADES[:5]) + '</div></div></div>')
-    return (f'<div class="tb"><div class="w"><span>📞 Línea de pedidos: <a href="tel:+{WA}">{TELH}</a></span><span>🚚 Envío a todo Colombia · 💵 Pago contra entrega</span><span><a href="/guias/">Guías</a> · <a href="/ciudades/">Ciudades</a></span></div></div>'
+    return (f'<div class="tb"><div class="w"><span>📞 Línea de pedidos: <a href="tel:+{WA}">{TELH}</a></span><span>🚚 Envío a todo Colombia · 🔒 Pago seguro</span><span><a href="/guias/">Guías</a> · <a href="/ciudades/">Ciudades</a></span></div></div>'
             f'<header class="hd"><div class="w hr"><button class="burger" type="button" aria-label="Abrir menú" id="bg">☰</button>'
             f'<a class="logo" href="/" aria-label="Filtros de agua para nevera, inicio">{LOGO}<span class="t"><i>Filtros de agua</i><b>para <em>nevera</em></b></span></a>'
             f'<form class="bus" role="search" id="bf"><label class="sr" for="q">Buscar filtro</label><select aria-label="Categoría" id="qc"><option value="">Todo</option><option value="samsung">Samsung</option><option value="lg">LG</option><option value="whirlpool">Whirlpool</option></select>'
@@ -103,7 +103,7 @@ def cabeza_html(actual=""):
 def pie_html_():
     mar = "".join(f'<a href="/filtros-{m}/">Filtros {v["nombre"]}</a>' for m, v in MARCAS.items())
     return (f'<footer class="ft"><div class="top"><div class="w"><b>¿Necesitas ayuda para escoger tu filtro? Llámanos o escríbenos</b><a href="tel:+{WA}">{TELH}</a></div></div>'
-            f'<div class="w cols"><div><div class="fh4">Filtros de agua para nevera</div><p style="margin:0">Tienda en línea de filtros de agua para neveras y nevecones Samsung, LG y Whirlpool, con envío a todo Colombia, pago con Wompi y pago contra entrega.</p>'
+            f'<div class="w cols"><div><div class="fh4">Filtros de agua para nevera</div><p style="margin:0">Tienda en línea de filtros de agua para neveras y nevecones Samsung, LG y Whirlpool, con envío a todo Colombia, pago seguro con Wompi.</p>'
             f'<small>Comercio independiente. Samsung, LG y Whirlpool son marcas registradas de sus dueños y se mencionan solo para indicar compatibilidad. No somos su canal oficial.</small></div>'
             f'<div><div class="fh4">Tienda</div>{mar}<a href="/filtros-internos/">Filtros internos</a><a href="/filtros-externos/">Filtros externos</a></div>'
             f'<div><div class="fh4">Ayuda</div><a href="/como-comprar/">Cómo comprar</a><a href="/envios-y-entregas/">Envíos y entregas</a><a href="/contacto/">Contacto</a><a href="/guias/">Guías</a><a href="/ciudades/">Envíos por ciudad</a><a href="/carrito.php">Mi carrito</a><a href="https://wa.me/{WA}">WhatsApp {TELH}</a></div>'
@@ -223,7 +223,7 @@ INTERNOS = [p for p in PROD.values() if p["ubic"] != "externo"]
 EXTERNOS = [p for p in PROD.values() if p["ubic"] == "externo"]
 TODOS = list(PROD.values())
 BEN = (f'<div class="w"><div class="ben"><div>{I["pago"]}<span><b>Paga como quieras</b><small>Wompi: tarjeta, PSE, Nequi, Bancolombia</small></span></div>'
-       f'<div>{I["ok"]}<span><b>Pago contra entrega</b><small>Pagas en efectivo al recibir</small></span></div>'
+       f'<div>{I["ok"]}<span><b>Elige cómo pagar</b><small>El método lo escoges al finalizar tu compra</small></span></div>'
        f'<div>{I["camion"]}<span><b>Envío a todo Colombia</b><small>Con guía por correo</small></span></div>'
        f'<div>{I["escudo"]}<span><b>Compra protegida</b><small>Garantía legal y 5 días de retracto</small></span></div></div></div>')
 
@@ -231,7 +231,7 @@ BEN = (f'<div class="w"><div class="ben"><div>{I["pago"]}<span><b>Paga como quie
 def confianza():
     it=[("escudo","Confirmamos tu referencia antes de despachar","Si dudas, mándanos foto del filtro viejo o la etiqueta de la nevera y te decimos cuál es. Así no compras el equivocado."),
         ("pago","Pago seguro con Wompi","Pagas en la pasarela de Wompi con tarjeta, PSE, Nequi o Bancolombia. Esta tienda no guarda los datos de tu tarjeta."),
-        ("ok","Contra entrega disponible","¿Prefieres ver tu pedido antes de pagar? Elige pago contra entrega y pagas al recibir."),
+        ("ok","Tú eliges cómo pagar","Al finalizar la compra escoges el método de pago que prefieras, con total claridad del valor a pagar."),
         ("camion","Envío con guía y seguimiento","Despachamos por transportadora y te enviamos la guía al correo para que sigas tu pedido."),
         ("chat",f"Atención humana: {TELH}","Llámanos o escríbenos por WhatsApp. Respondemos dudas de referencias, envíos y pagos."),
         ("escudo","Garantía y retracto por ley","Garantía legal (Ley 1480 de 2011) y 5 días hábiles de retracto con el filtro sin instalar y en su empaque.")]
@@ -270,7 +270,7 @@ fq_home = [
 ]
 SL = [("#ff4b21", "#ff8a3d", "Tienda de filtros · Colombia", "h1", "Filtros de agua para nevera Samsung, LG y Whirlpool", "Internos y externos, nuevos y en su empaque. Encuentra el tuyo por referencia o modelo.", "#catalogo", "Ver todos los filtros", "sam-cin-o"),
       ("#0a9b5f", "#12c57a", "Envío gratis", "h2", f"LG LT1000P a {cop(D.P_LG_LT1000P)} con envío gratis", "El filtro LG más pedido, sin costo de envío a todo Colombia.", "/filtro-lg-lt1000p/", "Comprar ahora", "lg-1000-o"),
-      ("#2c3550", "#4a3f9f", "Paga como prefieras", "h2", "Contra entrega o en línea con Wompi", "Tarjeta, PSE, Nequi o Bancolombia; o paga en efectivo cuando recibas tu pedido.", "/filtros-whirlpool/", "Ver filtros Whirlpool", "wp-1-o")]
+      ("#2c3550", "#4a3f9f", "Paga como prefieras", "h2", "Elige tu método al finalizar", "Tarjeta, PSE, Nequi o Bancolombia, y más opciones en el último paso de tu compra.", "/filtros-whirlpool/", "Ver filtros Whirlpool", "wp-1-o")]
 slides = "".join(f'<a class="sl" href="{u}" style="--c1:{c1};--c2:{c2}"><div class="x"><em>{esc(k)}</em><{tg}>{esc(h)}</{tg}><p>{esc(pp)}</p><span class="btn">{esc(b)}</span></div><div class="im"><img src="/{PROD[pid]["img_s"]}" alt="Filtro de agua {esc(PROD[pid]["marca_n"])} {esc(PROD[pid]["ref"])}" width="250" height="250"></div></a>' for c1, c2, k, tg, h, pp, u, b, pid in SL)
 carr = f'<div class="w"><div class="car" id="car"><div class="tr">{slides}</div><button class="pv" type="button" aria-label="Anterior">‹</button><button class="nx" type="button" aria-label="Siguiente">›</button><div class="dots"></div></div></div>'
 cats = [("/filtros-samsung/", "Samsung", "sam-cin-o"), ("/filtros-lg/", "LG", "lg-1000-o"), ("/filtros-whirlpool/", "Whirlpool", "wp-1-o"), ("/filtros-internos/", "Internos", "lg-700-o"), ("/filtros-externos/", "Externos", "sam-ex-o"), ("/filtro-lg-lt1000p/", "Envío gratis", "lg-1000-o")]
@@ -282,7 +282,7 @@ finder_js = "<script>window.FA_F=" + json.dumps({m: [{"n": f'{p["ref"]} · {"ext
 marcas_bl = "".join(bloque(f"Filtros {v['nombre']}", fila(por_marca(m)), (f"/filtros-{m}/", f"Ver todos los filtros {v['nombre']}")) for m, v in MARCAS.items())
 duo = ('<div class="w bl duo"><a class="pro" href="/filtro-lg-lt1000p/" style="--c1:#0a9b5f;--c2:#07744a"><h3>Envío gratis en el LG LT1000P</h3><p>Compra el filtro LG más pedido y no pagas envío a ninguna ciudad.</p><span>Comprar ahora</span></a>'
        '<a class="pro" href="/guias/como-saber-que-filtro-lleva-mi-nevera/" style="--c1:#2c3550;--c2:#4a3f9f"><h3>¿No sabes cuál es tu filtro?</h3><p>Te explicamos cómo encontrar la referencia en 1 minuto o la confirmamos por WhatsApp.</p><span>Ver la guía</span></a></div>')
-pasos = bloque("Comprar es muy fácil", '<ol class="pasos"><li><b>Encuentra tu filtro</b><span>Por referencia, modelo o marca.</span></li><li><b>Agrégalo al carrito</b><span>Revisa el total y el envío.</span></li><li><b>Paga como prefieras</b><span>En línea con Wompi o contra entrega.</span></li><li><b>Recíbelo en casa</b><span>Con guía por correo a toda Colombia.</span></li></ol>')
+pasos = bloque("Comprar es muy fácil", '<ol class="pasos"><li><b>Encuentra tu filtro</b><span>Por referencia, modelo o marca.</span></li><li><b>Agrégalo al carrito</b><span>Revisa el total y el envío.</span></li><li><b>Paga como prefieras</b><span>Eliges el método de pago en el último paso.</span></li><li><b>Recíbelo en casa</b><span>Con guía por correo a toda Colombia.</span></li></ol>')
 ciud = bloque("Enviamos a tu ciudad", '<div class="pan"><ul class="chips">' + "".join(f'<li><a href="/filtros-de-agua-nevera-{D.slug(c)}/">{esc(c)}</a></li>' for c in CIUDADES[:36]) + f'</ul><p style="margin:14px 0 0"><a class="btn s" href="/ciudades/">Ver las {len(CIUDADES)} ciudades y municipios</a></p></div>', ("/ciudades/", "Todas las ciudades"))
 body = (carr + BEN + confianza() + catsh + bloque("Todos los filtros de agua para nevera", grid(TODOS), ("/filtros-internos/", "Ver internos")).replace('<section class="bl w">', '<section class="bl w" id="catalogo">', 1)
         + find + marcas_bl + duo + pasos + ciud + bloque("Preguntas frecuentes", faq_html(fq_home))
@@ -306,7 +306,7 @@ def pagina_marca(m):
     extra = (sc(f"Referencias y códigos que se buscan para {N}", '<ul class="chips">' + "".join(f'<li><a href="/{p["slug"]}/">{esc(p["ref"])}</a></li>' for p in ps) + "".join(f'<li><a href="/referencia/{D.slug(a)}/">{esc(a)}</a></li>' for p in ps for a in p["alias"][:4]) + "</ul>")
              + sc(f"Enviamos filtros {N} a tu ciudad", '<ul class="chips">' + "".join(f'<li><a href="/filtro-{m}-{D.slug(c)}/">{esc(c)}</a></li>' for c in CIUDADES[:40]) + "</ul>")
              + confianza() + sc(f"Preguntas sobre los filtros {N}", faq_html(fq)))
-    cuerpo = encab(cr, f"Marca {N}", f"Filtros de agua {N} para nevera en Colombia", esc(v["corto"]) + " Envío a toda Colombia, pago con Wompi o contra entrega.") + lista(ps) + extra
+    cuerpo = encab(cr, f"Marca {N}", f"Filtros de agua {N} para nevera en Colombia", esc(v["corto"]) + " Envío a toda Colombia y pago seguro.") + lista(ps) + extra
     pagina(f"/filtros-{m}/", f"Filtros de agua {N} para nevera: precios y referencias | Colombia", f"Filtros de agua {N} para nevera en Colombia: {refs}. Envío a todo el país, pago con Wompi o contra entrega.",
            cuerpo, actual=f"/filtros-{m}/", jsonld=(crumbs_ld(cr), faq_ld(fq), {"@context": "https://schema.org", "@type": "ItemList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": f"{DOM}/{p['slug']}/", "name": p["nombre"]} for i, p in enumerate(ps)]}), prio="0.9")
 
@@ -375,13 +375,13 @@ def ficha(p):
     ter = '<ul class="chips">' + "".join(f'<li><a href="/{p["slug"]}-{t[0]}/">{esc(t[2])}</a></li>' for t in tms) + "".join(f'<li><a href="/referencia/{D.slug(a)}/">Filtro {esc(a)}</a></li>' for a in p["alias"] if D.slug(a)) + "</ul>"
     cr = [("Inicio", "/"), (f"Filtros {N}", f"/filtros-{m}/"), (r, f"/{p['slug']}/")]
     img = f'<img src="/{p["img"]}" alt="Filtro de agua {esc(N)} {esc(r)} para nevera ({esc("externo" if ext else "interno")})" width="{TAM[p["pid"]][0]}" height="{TAM[p["pid"]][1]}" fetchpriority="high">'
-    barra = f'<div class="barra"><b>{cop(p["precio"])}</b><button class="btn g" type="button" data-barra="cod">Contra entrega</button><button class="btn" type="button" data-barra="linea">Comprar</button></div>'
+    barra = f'<div class="barra"><b>{cop(p["precio"])}</b><button class="btn" type="button" data-barra="linea">Comprar ahora</button></div>'
     caja = (f'<div class="bb" data-tarifa="{D.ENVIO_TARIFA}" data-envio="{1 if p["envio"] else 0}"><div class="pp"><b>{cop(p["precio"])}</b>{env}</div><div class="iva">Precio en pesos colombianos (COP). Producto nuevo.</div>'
             f'<div class="eta"><b>¿A qué ciudad lo enviamos?</b><button class="btn o s" type="button" id="ecb" data-pick>📍 Elegir ciudad o usar mi ubicación</button><p id="etx">Escoge tu ciudad para ver cuánto tarda y cuánto cuesta el envío.</p></div>'
             f'<div class="qty"><span>Cantidad</span><span class="q"><button type="button" id="qm" aria-label="Menos">−</button><input id="qn" value="1" inputmode="numeric" aria-label="Cantidad"><button type="button" id="qp" aria-label="Más">+</button></span></div>'
-            f'<button class="btn" type="button" id="cmp" data-pid="{p["pid"]}" data-pago="linea">Comprar ahora · pagar en línea</button><button class="btn g cod2" type="button" id="ccod" data-pid="{p["pid"]}" data-pago="cod">Pedir contra entrega (pagas al recibir)</button><button class="btn o cod2" type="button" id="agr" data-pid="{p["pid"]}">Agregar al carrito</button>'
-            f'<div class="pay"><span>Wompi</span><span>Tarjeta</span><span>PSE</span><span>Nequi</span><span>Bancolombia</span><span>Contra entrega</span></div>'
-            f'<ul class="ven"><li>{I["ok"]}<span>Paga en línea o <b>contra entrega</b>.</span></li><li>{I["camion"]}<span>Envío a todo Colombia con guía por correo.</span></li><li>{I["escudo"]}<span>Garantía legal y 5 días hábiles de retracto.</span></li><li>{I["chat"]}<span>¿Dudas? <a href="https://wa.me/{WA}?text=Hola%2C%20quiero%20confirmar%20el%20filtro%20{r}">WhatsApp {TELH}</a></span></li></ul></div>')
+            f'<button class="btn" type="button" id="cmp" data-pid="{p["pid"]}" data-pago="linea">Comprar ahora</button><button class="btn o cod2" type="button" id="agr" data-pid="{p["pid"]}">Agregar al carrito</button>'
+            f'<div class="pay"><span>Wompi</span><span>Tarjeta</span><span>PSE</span><span>Nequi</span><span>Bancolombia</span></div>'
+            f'<ul class="ven"><li>{I["ok"]}<span>Eliges el método de pago al finalizar la compra.</span></li><li>{I["camion"]}<span>Envío a todo Colombia con guía por correo.</span></li><li>{I["escudo"]}<span>Garantía legal y 5 días hábiles de retracto.</span></li><li>{I["chat"]}<span>¿Dudas? <a href="https://wa.me/{WA}?text=Hola%2C%20quiero%20confirmar%20el%20filtro%20{r}">WhatsApp {TELH}</a></span></li></ul></div>')
     cuerpo = (migas(cr) + f'<div class="w ficha" style="--c:{c}"><div class="gal"><div class="m">{img}</div><ul class="cf"><li>{I["pago"]}Pago seguro</li><li>{I["camion"]}Envío nacional</li><li>{I["escudo"]}Garantía</li></ul></div>'
               f'<div class="info"><span class="marca" style="--c:{c}">{esc(N)}</span><h1>{esc(p["nombre"])}</h1><div class="refs">Ref. <b>{esc(r)}</b>' + (f" · también: {esc(', '.join(p['alias'][:5]))}" if p["alias"] else "") + f'</div>{caja}</div></div>'
               f'<nav class="tabs" aria-label="Secciones"><div class="w"><a href="#desc">Resumen</a><a href="#espec">Especificaciones</a><a href="#compat">Nevecones compatibles</a><a href="#instalacion">Instalación</a><a href="#envios">Envíos y pagos</a><a href="#preg">Preguntas</a><a href="#mas">Más información</a><a href="#rel">Relacionados</a></div></nav>'
@@ -479,9 +479,9 @@ for mu in MUN:
     dep_txt = f"<p>{esc(c)} está en el departamento de {esc(dep)}. El pedido sale por transportadora y llega con guía al correo; el tiempo estimado para {esc(c)} es de {dd} días hábiles (puede variar según la transportadora y la vía).</p>"
     marcas_c = '<ul class="chips">' + "".join(f'<li><a href="/filtro-{m}-{s}/">Filtros {v["nombre"]} en {esc(c)}</a></li>' for m, v in MARCAS.items()) + "</ul>"
     marcas_c = marcas_c if principal else '<ul class="chips">' + "".join(f'<li><a href="/filtros-{m}/">Filtros {v["nombre"]} para enviar a {esc(c)}</a></li>' for m, v in MARCAS.items()) + "</ul>"
-    cu = (encab(cr, f"Envíos a {c}, {dep}", f"Filtros de agua para nevera en {c}", f"{esc(intro)} Entrega estimada: <b>{dd} días hábiles</b>. Pago con Wompi o contra entrega.")
+    cu = (encab(cr, f"Envíos a {c}, {dep}", f"Filtros de agua para nevera en {c}", f"{esc(intro)} Entrega estimada: <b>{dd} días hábiles</b>. Eliges cómo pagar al finalizar la compra.")
           + lista(TODOS, sc(f"Compra por marca en {c}", marcas_c) + busq_ciudad(c, s) + sc(f"Envíos a {c}, {dep}", dep_txt) + (como_cuidar(c) if principal else "") + cerca + (confianza() if principal else "") + (sc(f"Cuida el agua de tu nevera en {c}", "<ul>" + "".join(f"<li>{x}</li>" for x in cons) + "</ul>") if principal else "") + sc(f"Preguntas de nuestros clientes en {c}", faq_html(fq))))
-    pagina(f"/filtros-de-agua-nevera-{s}/", (f"Filtros de agua para nevera en {c} | Samsung, LG, Whirlpool" if principal else f"Filtros de agua para nevera en {c}, {dep} | Envío y contra entrega"), f"Compra filtros de agua para nevera en {c} ({dep}): Samsung, LG y Whirlpool. Envío en {dd} días hábiles, pago con Wompi o contra entrega.", cu, jsonld=(crumbs_ld(cr), faq_ld(fq)), prio="0.7" if principal else "0.5")
+    pagina(f"/filtros-de-agua-nevera-{s}/", (f"Filtros de agua para nevera en {c} | Samsung, LG, Whirlpool" if principal else f"Filtros de agua para nevera en {c}, {dep} | Envío a todo Colombia"), f"Compra filtros de agua para nevera en {c} ({dep}): Samsung, LG y Whirlpool. Envío en {dd} días hábiles, pago con Wompi o contra entrega.", cu, jsonld=(crumbs_ld(cr), faq_ld(fq)), prio="0.7" if principal else "0.5")
     for m, v in (MARCAS.items() if principal else ()):
         N = v["nombre"]; ps = por_marca(m)
         cr2 = cr[:2] + [(c, f"/filtros-de-agua-nevera-{s}/"), (f"Filtros {N} en {c}", f"/filtro-{m}-{s}/")]
@@ -490,7 +490,7 @@ for mu in MUN:
         otras = '<ul class="chips">' + "".join(f'<li><a href="/filtro-{mm}-{s}/">Filtros {vv["nombre"]} en {esc(c)}</a></li>' for mm, vv in MARCAS.items() if mm != m) + f'<li><a href="/filtros-de-agua-nevera-{s}/">Todos los filtros en {esc(c)}</a></li></ul>'
         cu2 = (encab(cr2, f"{N} · {c}", f"Filtro de agua {N} para nevera en {c}", f"Filtros {esc(N)} para nevera con envío a {esc(c)} en {dd} días hábiles. {esc(T.pick('p' + m + c, PIEZAS).format(c=c))}")
                + lista(ps, busq_ciudad(c, s, m) + sc(f"Referencias {N} disponibles para {c}", f"<p>{esc(refs)}…</p>") + sc("Otras marcas", otras) + sc(f"Preguntas sobre filtros {N} en {c}", faq_html(fq2))))
-        pagina(f"/filtro-{m}-{s}/", f"Filtro de agua {N} para nevera en {c} | Envío y pago contra entrega", f"Filtros de agua {N} para nevera en {c}: {refs}. Envío en {dd} días hábiles, pago con Wompi o contra entrega.", cu2, jsonld=(crumbs_ld(cr2), faq_ld(fq2)), prio="0.65")
+        pagina(f"/filtro-{m}-{s}/", f"Filtro de agua {N} para nevera en {c} | Envío a todo Colombia", f"Filtros de agua {N} para nevera en {c}: {refs}. Envío en {dd} días hábiles, pago con Wompi o contra entrega.", cu2, jsonld=(crumbs_ld(cr2), faq_ld(fq2)), prio="0.65")
 
 for dep in DEPS:
     ms = MUN_DEP[dep]; ds = dep_slug[dep]
@@ -500,16 +500,16 @@ for dep in DEPS:
     fq = [(f"¿Hacen envíos de filtros de agua para nevera a {dep}?", f"Sí, enviamos a los {len(ms)} municipios de {dep} que tenemos en cobertura, por transportadora y con guía al correo."),
           (f"¿Cuánto tarda el envío a {dep}?", f"Entre {dmin} y {dmax + 2} días hábiles según el municipio, después de aprobado el pago."),
           (f"¿Puedo pagar contra entrega en {dep}?", "Sí. También puedes pagar en línea con Wompi (tarjeta, PSE, Nequi o Bancolombia).")]
-    cu = (encab(cr, f"Departamento · {dep}", f"Filtros de agua para nevera en {dep}", f"Enviamos filtros de agua para neveras Samsung, LG y Whirlpool a {len(ms)} municipios de {esc(dep)}. Pago con Wompi o contra entrega.")
+    cu = (encab(cr, f"Departamento · {dep}", f"Filtros de agua para nevera en {dep}", f"Enviamos filtros de agua para neveras Samsung, LG y Whirlpool a {len(ms)} municipios de {esc(dep)}. Eliges cómo pagar al finalizar la compra.")
           + (sc(f"Ciudades principales de {dep}", '<ul class="chips">' + "".join(f'<li><a href="{mun_url[m["label"]]}"><b>{esc(m["label"])}</b></a></li>' for m in prin) + "</ul>") if prin else "")
           + sc(f"Todos los municipios de {dep}", '<ul class="chips">' + "".join(f'<li><a href="{mun_url[m["label"]]}">{esc(m["label"])}</a></li>' for m in ms) + "</ul>")
           + como_cuidar(dep) + sc(f"Filtros más pedidos en {dep}", fila(TODOS[:6]))
           + sc(f"Preguntas sobre envíos a {dep}", faq_html(fq)))
-    pagina(f"/envios/{ds}/", f"Filtros de agua para nevera en {dep} | Envío a {len(ms)} municipios", f"Filtros de agua para nevera Samsung, LG y Whirlpool con envío a {len(ms)} municipios de {dep}. Pago con Wompi o contra entrega.", cu, jsonld=(crumbs_ld(cr), faq_ld(fq)), prio="0.6")
+    pagina(f"/envios/{ds}/", f"Filtros de agua para nevera en {dep} | Envío a {len(ms)} municipios", f"Filtros de agua para nevera Samsung, LG y Whirlpool con envío a {len(ms)} municipios de {dep}. Eliges cómo pagar al finalizar la compra.", cu, jsonld=(crumbs_ld(cr), faq_ld(fq)), prio="0.6")
 cu = (encab([("Inicio", "/"), ("Ciudades", "/ciudades/")], "Cobertura", "Enviamos filtros de agua para nevera a toda Colombia", f"Despachamos a {len(MUN)} municipios de los {len(DEPS)} departamentos. Escoge el tuyo y mira cuánto tarda en llegar.")
       + sc("Ciudades principales", '<ul class="chips">' + "".join(f'<li><a href="{mun_url[m["label"]]}"><b>{esc(m["label"])}</b></a></li>' for m in MUN if m["main"]) + "</ul>")
       + sc("Escoge tu departamento", '<ul class="chips">' + "".join(f'<li><a href="/envios/{dep_slug[d]}/">{esc(d)} <small>({len(MUN_DEP[d])})</small></a></li>' for d in DEPS) + "</ul>"))
-pagina("/ciudades/", "Envío de filtros de agua para nevera a toda Colombia | Ciudades", f"Enviamos filtros de agua para nevera Samsung, LG y Whirlpool a {len(MUN)} municipios de Colombia. Pago con Wompi o contra entrega.", cu, actual="/ciudades/", jsonld=(crumbs_ld([("Inicio", "/"), ("Ciudades", "/ciudades/")]),), prio="0.8")
+pagina("/ciudades/", "Envío de filtros de agua para nevera a toda Colombia | Ciudades", f"Enviamos filtros de agua para nevera Samsung, LG y Whirlpool a {len(MUN)} municipios de Colombia. Eliges cómo pagar al finalizar la compra.", cu, actual="/ciudades/", jsonld=(crumbs_ld([("Inicio", "/"), ("Ciudades", "/ciudades/")]),), prio="0.8")
 
 # ================================================================ GUÍAS ================================================================
 for slug_g, ti, h1, de, secs in T.GUIAS:
