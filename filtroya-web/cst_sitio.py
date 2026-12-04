@@ -354,9 +354,13 @@ _MARCAS_I = {"samsung": ("Samsung", "https://serviciotecnicosamsungsantiago.cl")
     "whirlpool": ("Whirlpool", "https://centrodeserviciotecnicowhirlpool.com"), "mabe": ("Mabe", "https://centrodeserviciotecnicomabe.com"),
     "electrolux": ("Electrolux", "https://centrodeserviciotecnicoelectrolux.com"), "haceb": ("Haceb", "https://centrodeserviciotecnicohaceb.com")}
 if os.environ.get("CST_LATAM") and os.environ.get("CST_MARCA") == "samsung": _MARCAS_I["samsung"] = ("Samsung", "https://centrodeserviciotecnicosamsung.com")   # Samsung en los 7 países (la versión .cl es solo Chile)
+CENTRO = bool(os.environ.get("CST_CENTRO"))       # centrodereparacion.com: TODAS las marcas, Samsung Costa Rica en la portada
+if CENTRO:
+    MARCA_I = "centro"; _MARCAS_I["centro"] = ("Centro de Reparación", "https://centrodereparacion.com")
+if RAIZ == "costarica": INTL["i_costarica"] = ("", ""); INTL["i_panama"] = ("panama", "")
 NOMBRE_MARCA_I, DOM_INTL = _MARCAS_I[MARCA_I]
 # países publicados en el sitio internacional: (nombre, ruta, ciudad principal). Se usa para el enlazado entre países y la portada.
-INTL_PAISES = [("Panamá", "/panama/" if RAIZ in ("cali", "chile") else "/", "Panamá", [], "pa"), ("Costa Rica", "/costa-rica/", "San José", [], "cr"), ("Guatemala", "/guatemala/", "Ciudad de Guatemala", [], "gt"), ("El Salvador", "/el-salvador/", "San Salvador", [], "sv"),
+INTL_PAISES = [("Panamá", "/panama/" if RAIZ in ("cali", "chile", "costarica") else "/", "Panamá", [], "pa"), ("Costa Rica", "/" if RAIZ == "costarica" else "/costa-rica/", "San José", [], "cr"), ("Guatemala", "/guatemala/", "Ciudad de Guatemala", [], "gt"), ("El Salvador", "/el-salvador/", "San Salvador", [], "sv"),
                ("Colombia", "/colombia/", "Bogotá, Medellín, Cali y más", [("Bogotá", "/colombia/bogota/"), ("Medellín", "/colombia/medellin/"), ("Cali", "/" if RAIZ == "cali" else "/colombia/cali/"), ("Barranquilla", "/colombia/barranquilla/"), ("Cartagena", "/colombia/cartagena/"), ("Bucaramanga", "/colombia/bucaramanga/"), ("Santa Marta", "/colombia/santa-marta/"), ("Valledupar", "/colombia/valledupar/"), ("Ibagué", "/colombia/ibague/"), ("Manizales", "/colombia/manizales/")], "co"), ("Ecuador", "/ecuador/", "Quito y Guayaquil", [("Quito", "/ecuador/quito/"), ("Guayaquil", "/ecuador/guayaquil/")], "ec"), ("Chile", "/" if RAIZ == "chile" else "/chile/", "Santiago", [], "cl")]
 if os.environ.get("CST_INTL"):
     _p, _c = INTL[SITIO]; _pre = ("/" + _p + ("/" + _c if _c else "")) if _p else ""
@@ -365,6 +369,9 @@ if os.environ.get("CST_INTL"):
                excluir_fotos=set(CFG.get("excluir_fotos", ())) | ({"banner-frigidaire-cocina"} if MARCA_I == "frigidaire" else set() if MARCA_I == "lg" else {"producto-hornos-ge", "producto-lavadoras-ge", "producto-lavavajillas-ge", "producto-neveras-ge"}),
                fotos_prioridad=({"recepcion-lg-tecnico-asesora-mostrador-oficina", "tecnico-lg-sonriendo-tableta-oficina", "asesora-lg-escritorio-oficina-sonriendo", "tecnico-lg-reparando-lavadora-cliente-hogar", "tecnico-lg-explicando-diagnostico-nevera-cliente", "tecnico-lg-domicilio", "tecnico-lg-reparando-lavadora-dos-tecnicos"} if MARCA_I == "lg" else {"recepcion-frigidaire-mostrador-tecnico-cliente", "tecnico-frigidaire-explicando-diagnostico-cliente-hogar", "recepcion-frigidaire-asesora-tecnico-llegada", "tecnico-frigidaire-llegada-hogar-herramientas", "recepcion-frigidaire-asesora-mostrador"} if MARCA_I == "frigidaire" else {"recepcion-ge-asesora-atencion-llamadas", "recepcion-ge-asesora-tecnico-orden-servicio", "tecnico-ge-llegada-domicilio-cliente", "tecnico-ge-explicando-diagnostico-refrigeradora-cliente", "tecnico-ge-saluda-cliente-puerta-hogar", "recepcion-ge-asesora-mostrador-sonriendo", "tecnico-ge-furgoneta-servicio-tecnico-llegada-cliente", "tecnico-ge-explicando-diagnostico-cliente-hogar", "tecnico-ge-anota-orden-servicio-cliente-hogar", "tecnico-ge-taller-repuestos-herramientas"}))
 
+if os.environ.get("CST_INTL") and CENTRO:
+    CFG = {k: v for k, v in CFG.items() if k != "solo_marca"}
+    CFG = dict(CFG, nombre=f"Centro de Reparación {CFG['ciudad']}", fotos_prioridad=set(), excluir_fotos=set(CFG.get("excluir_fotos", ())) | {"tecnico-autorizado-nevera", "tecnico-domicilio-furgon", "tecnico-servicio-nevera", "banner-frigidaire-cocina"})
 if os.environ.get("CST_INTL") and MARCA_I in ("whirlpool", "mabe", "electrolux", "haceb", "samsung") and (MARCA_I != "samsung" or os.environ.get("CST_LATAM")):
     # marcas nuevas del sitio internacional: sin listas de fotos heredadas de otra marca; Samsung excluye las fotos cuyo rótulo dice «autorizado»
     CFG = dict(CFG, fotos_prioridad=set(), excluir_fotos=set(CFG.get("excluir_fotos", ())) | ({"tecnico-autorizado-nevera", "tecnico-domicilio-furgon"} if MARCA_I == "samsung" else set()))
