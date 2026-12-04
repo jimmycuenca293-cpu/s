@@ -10,6 +10,11 @@ from cst_sitio import MARCA_I as SLUG, NOMBRE_MARCA_I as NB, DOM_INTL as DOM, RA
 from cst_datos import M as _M, EQ as _EQ
 INTRO = {"frigidaire": "Frigidaire es una marca de electrodomésticos de origen estadounidense, hoy parte del grupo Electrolux",
          "general-electric": "General Electric (GE Appliances) es una marca de electrodomésticos de origen estadounidense, hoy parte del grupo Haier",
+         "whirlpool": "Whirlpool es una marca estadounidense de electrodomésticos, con refrigeradoras, lavadoras, secadoras, cocinas y lavavajillas presentes en toda Latinoamérica",
+         "mabe": "Mabe es una marca de electrodomésticos de origen mexicano, muy extendida en Latinoamérica en refrigeradoras, lavadoras, centros de lavado, aires acondicionados y cocinas",
+         "electrolux": "Electrolux es una marca sueca de electrodomésticos, con refrigeradoras, lavadoras, cocinas y secadoras vendidas en varios países de Latinoamérica",
+         "haceb": "Haceb es una marca colombiana de electrodomésticos, con refrigeradoras, lavadoras, secadoras, estufas y aires acondicionados muy conocidos en Colombia y otros países de la región",
+         "samsung": "Samsung es una marca surcoreana de electrodomésticos y electrónica, con refrigeradoras, lavadoras, secadoras, aires acondicionados, cocinas, lavavajillas y microondas muy extendidos en toda Latinoamérica",
          "lg": "LG es una marca surcoreana de electrodomésticos y electrónica, con refrigeradores, lavadoras, secadoras, lavavajillas y aires acondicionados muy extendidos en toda Latinoamérica"}[SLUG]
 _EQS = [e for e in _M[SLUG]["equipos"] if not e.startswith("tv-")]
 def eqtxt(slug_pais):
@@ -46,7 +51,10 @@ PAISES = [p for p in PAISES if all((DIRP(p, c) / "index.html").exists() for c in
 URLP = {p[0]: RUTA(p) for p in PAISES}
 _P0 = OUT
 CSSV = re.search(r"site\.css\?v=([0-9a-f]+)", (_P0 / "index.html").read_text(encoding="utf-8")).group(1)
-PAL = {"frigidaire": ("#c8102e", "#1f2a44", "#fff", "#fbf3f4", "#f8dde1", "#6e0719"), "general-electric": ("#005eb8", "#00a3e0", "#fff", "#eef5fb", "#d7e8f6", "#003464"), "lg": ("#a50034", "#3a3a3a", "#fff", "#fbf1f4", "#f3d5de", "#6b0022")}[SLUG]
+PAL = {"frigidaire": ("#c8102e", "#1f2a44", "#fff", "#fbf3f4", "#f8dde1", "#6e0719"), "general-electric": ("#005eb8", "#00a3e0", "#fff", "#eef5fb", "#d7e8f6", "#003464"), "lg": ("#a50034", "#3a3a3a", "#fff", "#fbf1f4", "#f3d5de", "#6b0022"),
+       "whirlpool": ("#8a5a00", "#f2a900", "#fff", "#fdf7e8", "#f6e3b0", "#4a3000"), "mabe": ("#0b3d91", "#e30613", "#fff", "#f1f5fb", "#d6e2f4", "#06255a"),
+       "electrolux": ("#041e42", "#006fcf", "#fff", "#f0f4f9", "#d5e1f1", "#021226"), "haceb": ("#d71920", "#555555", "#fff", "#fcf2f2", "#f6d6d7", "#7a0b10"),
+       "samsung": ("#1428a0", "#5b7cff", "#fff", "#eef1fb", "#d6dcf5", "#0a1450")}[SLUG]
 NOMBRE = "Servicio Técnico Frigidaire Latinoamérica"
 sec = lambda t, b, alt=False, id=None: f'<section class="s{" alt" if alt else ""}"{f" id={chr(34)}{id}{chr(34)}" if id else ""}><div class="w"><h2>{t}</h2>{b}</div></section>'
 flag = lambda cc, w=21, h=14: f'<img class="flag" src="/img/flags/{cc}.svg" alt="Bandera de {{}}" width="{w}" height="{h}">'
