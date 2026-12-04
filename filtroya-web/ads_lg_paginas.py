@@ -30,6 +30,7 @@ items += [[r, R_REF(r), "Código", f"equivale al {p['corto']}"] for r, p in REFS
 ARTS = marcas_contenido_lg.articulos(PS, "/", "/cambio-e-instalacion/")
 exec(open(AQUI / "ads_lg_guias.py", encoding="utf-8").read())
 exec(open(AQUI / "ads_lg_guias2.py", encoding="utf-8").read())
+exec(open(AQUI / "ads_lg_guias3.py", encoding="utf-8").read())
 items += [[t, U(sl), "Guía", ""] for sl, t, d, _, _, _ in ARTS]
 js = ("(function(){var D=" + json.dumps(items, ensure_ascii=False, separators=(",", ":")) + ";"
       "function n(s){return s.toLowerCase().normalize('NFD').replace(/[\\u0300-\\u036f]/g,'').replace(/[^a-z0-9 ]+/g,' ').trim()}var X=D.map(function(r){return n(r[0]+' '+r[2]+' '+r[3])});"
@@ -325,6 +326,20 @@ ll += ["", "## Datos completos", f"- [Catálogo estructurado JSON]({DOMINIO}/dat
 (OUT / ".htaccess").write_text("DirectoryIndex index.html index.php\nErrorDocument 404 /404.html\nOptions -Indexes\nRewriteEngine On\nRewriteCond %{HTTPS} off\nRewriteCond %{HTTP:X-Forwarded-Proto} !https\nRewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]\n"
                                "RewriteCond %{HTTP_HOST} ^www\\.(.+)$ [NC]\nRewriteRule ^ https://%1%{REQUEST_URI} [L,R=301]\n<FilesMatch \"\\.(sqlite|sqlite-wal|sqlite-shm|log)$\">\n  Require all denied\n</FilesMatch>\n", encoding="utf-8")
 exec(open(AQUI / "ads_lg_tecnico.py", encoding="utf-8").read())
+# ---- pasada final: H2 genéricos -> H2 con el tema de cada página (los bloques insertados después también)
+for _f in OUT.glob("*.html"):
+    _t = _f.read_text(encoding="utf-8")
+    _m = re.search(r"<title>(.*?)</title>", _t)
+    if not _m or _f.name == "404.html":
+        continue
+    _tm = _tema(html.unescape(_m.group(1)))
+    _n = _t
+    for _v, _w in (("Filtros LG disponibles · envío gratis a toda Colombia", f"Filtros LG para elegir · {_tm}"), ("Más información", f"Más información: {_tm}"), ("Guías relacionadas", f"Guías relacionadas con {_tm}"),
+                   ("Departamentos donde entregamos", f"Departamentos donde entregamos: {_tm}"), ("Ficha técnica", f"Ficha técnica · {_tm}"), ("Cuándo cambiarlo", f"Cuándo cambiarlo · {_tm}"),
+                   ("Cómo se instala", f"Cómo se instala · {_tm}"), ("Compra con garantía de cambio", f"Compra con garantía de cambio · {_tm}"), ("Otros filtros LG", f"Otros filtros LG · {_tm}")):
+        _n = _n.replace(f">{_v}</h2>", f">{esc(_w)}</h2>")
+    if _n != _t:
+        _f.write_text(_n, encoding="utf-8")
 print(f"listo: {OUT} · {len(PAGINAS)} páginas · {len(CIU)} ciudades · {len(PS)} filtros")
 
 

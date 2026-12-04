@@ -7,6 +7,7 @@ Uso:  python3 ads_lg.py <carpeta_de_salida> [dominio] [etiqueta_search_console]
 """
 import os, datetime
 import html
+import hashlib
 import json
 import pathlib
 import random
@@ -102,7 +103,7 @@ if OUT.exists():
 PAGINAS = []  # (nombre, prioridad)
 
 
-def foto_cuadrada(origen, destino, lado=800, uso=0.92):
+def foto_cuadrada(origen, destino, lado=1000, uso=0.92):
     im = Image.open(origen)
     if im.mode in ("RGBA", "LA", "P"):
         im = im.convert("RGBA")
@@ -133,7 +134,7 @@ def foto_cuadrada(origen, destino, lado=800, uso=0.92):
 
 
 for p in PS:
-    foto_cuadrada(AQUI / "public_html" / "filtrosnevecones-img" / f"{p['id']}.jpg", OUT / "img" / f"p-{p['id']}.webp")
+    foto_cuadrada((AQUI / "imagenes-lg-ia" / f"{p['id']}.jpg") if (AQUI / "imagenes-lg-ia" / f"{p['id']}.jpg").exists() else AQUI / "public_html" / "filtrosnevecones-img" / f"{p['id']}.jpg", OUT / "img" / f"p-{p['id']}.webp")
     from PIL import Image as _I
     _im = _I.open(OUT / "img" / f"p-{p['id']}.webp").convert("RGBA")
     _im.resize((480, 480), _I.LANCZOS).save(OUT / "img" / f"p-{p['id']}-480.webp", "WEBP", quality=82, method=6)
@@ -365,6 +366,43 @@ def estante_min():
     return ('<section class="aq-sec estante-top"><div class="wrap"><h2>Filtros LG disponibles · envío gratis a toda Colombia</h2><div class="tf-grid">' + "".join(tarjeta(p, i) for i, p in enumerate(PS)) + "</div></div></section>")
 
 
+
+# ---- SEO: encabezados H2 que no se repiten entre páginas y enlaces externos a fuentes de autoridad
+_EXT = {"lg": ("LG Colombia: soporte, manuales y productos", "https://www.lg.com/co/"),
+        "nsf": ("NSF International: normas de certificación de filtros de agua", "https://www.nsf.org/"),
+        "sic": ("Superintendencia de Industria y Comercio: derechos del consumidor y retracto", "https://www.sic.gov.co/"),
+        "oms": ("OMS: datos y cifras sobre el agua potable", "https://www.who.int/es/news-room/fact-sheets/detail/drinking-water"),
+        "minsalud": ("Ministerio de Salud y Protección Social de Colombia", "https://www.minsalud.gov.co/"),
+        "super": ("Superservicios: calidad del servicio de acueducto", "https://www.superservicios.gov.co/")}
+
+
+def _tema(titulo):
+    t = re.split(r" \| |: ", titulo)[0].strip()
+    if len(t) > 52:
+        t = t[:52].rsplit(" ", 1)[0]
+    return t[0].lower() + t[1:] if t else "tu filtro LG"
+
+
+def _contextualizar(nombre, titulo, cuerpo):
+    if nombre in ("404.html",):
+        return cuerpo
+    tm = _tema(titulo)
+    for viejo, nuevo in (("Filtros LG disponibles · envío gratis a toda Colombia", f"Filtros LG para elegir · {tm}"), ("Preguntas frecuentes", f"Preguntas frecuentes sobre {tm}"),
+                         ("Más información", f"Más información: {tm}"), ("Qué filtro usa cada nevecón LG", f"Qué filtro usa cada nevecón LG · {tm}"),
+                         ("Datos del filtro", f"Datos del filtro · {tm}"), ("Guías relacionadas", f"Guías relacionadas con {tm}"), ("Sigue leyendo", f"Sigue leyendo · {tm}"), ("Escoge tu filtro", f"Escoge tu filtro LG · {tm}")):
+        cuerpo = cuerpo.replace(f">{viejo}</h2>", f">{esc(nuevo)}</h2>")
+    if nombre.startswith(("filtro-lg-", "filtro-nevecon-lg-")) and not nombre.startswith("filtro-lg-original"):
+        ks = ["lg", "nsf", "sic"]
+    elif nombre.startswith(("filtro-agua-lg-", "precio-filtro-lg-", "filtros-lg-", "filtro-lt1000p-", "filtro-nevera-lg-")):
+        ks = ["lg", "sic", ["super", "minsalud"][int(hashlib.md5(nombre.encode()).hexdigest(), 16) % 2]]
+    elif nombre == "index.html":
+        ks = ["lg", "nsf", "sic", "oms"]
+    else:
+        ks = ["lg", ["nsf", "oms", "super", "minsalud"][int(hashlib.md5(nombre.encode()).hexdigest(), 16) % 4], "sic"]
+    lis = "".join(f'<li><a href="{_EXT[k][1]}" target="_blank" rel="noopener">{esc(_EXT[k][0])}</a></li>' for k in ks)
+    return cuerpo + f'<section class="aq-qa-sec"><div class="wrap"><div class="qa"><h2>Fuentes oficiales para consultar: {esc(tm)}</h2><p>Información de entidades y organizaciones de referencia (sitios externos, se abren en otra pestaña):</p><ul>{lis}</ul></div></div></section>'
+
+
 def pagina(nombre, titulo, desc, kw, miga, cuerpo, preguntas=(), ld_extra=(), prio="0.6", og=None, hero=None):
     titulo = titulo.strip()
     if len(titulo) > 66:
@@ -374,6 +412,7 @@ def pagina(nombre, titulo, desc, kw, miga, cuerpo, preguntas=(), ld_extra=(), pr
         c = desc[:160]
         k = max(c.rfind(". "), c.rfind(": "), c.rfind("; "), c.rfind(", "))
         desc = (c[:k] if k > 90 else c[:c.rfind(" ")]).rstrip(" ,;:.") + "."
+    cuerpo = _contextualizar(nombre, titulo, cuerpo)
     url = f"{DOMINIO}/{nombre}" if nombre != "index.html" else f"{DOMINIO}/"
     graf = ld_base(nombre, titulo, desc, miga) + ([ld_faq(list(preguntas))] if preguntas else []) + list(ld_extra)
     if nombre == "index.html":
