@@ -97,7 +97,7 @@ faq = [("¿En qué países dan reparación de electrodomésticos?", f"Atendemos 
        ("¿Reparan electrodomésticos de todas las marcas comprados en otro país?", "Sí, siempre que podamos identificar el modelo en la etiqueta. Algunas piezas pueden requerir pedido y eso alarga la reparación; te lo informamos antes de empezar.")]
 cards = "".join(f'<a class="card l" href="{URLP[p[0]]}"><span class="t">{fl(p[0], 33, 22)}Centro de reparación en {esc(p[1])}</span><br><small>' + esc((f"{p[3][0][1]}: {p[3][0][2]}" if len(p[3]) == 1 else jn([c[1] for c in p[3]]))) + '</small></a>' for p in PAISES)
 eqs = [x.capitalize() for x in eqtxt("x").replace(" y ", ", ").split(", ")]
-_mc = "".join(f'<a class="card l" href="/{b}/"><span class="t">{esc(_M[b]["nombre"])}</span><br><small>Reparación a domicilio en todos los países donde estamos</small></a>' for b in _BO)
+_mc = "".join(f'<a class="card l" href="{"/" if b == "samsung" else "/" + b + "/"}"><span class="t">{esc(_M[b]["nombre"])}</span><br><small>Reparación a domicilio en todos los países donde estamos</small></a>' for b in _BO)
 cuerpo = (sec("Elige tu país", f'<div class="g c3">{cards}</div>', id="paises")
           + sec("Marcas que reparamos", f'<div class="g c3">{_mc}</div><p>Cada marca tiene su propia página en cada ciudad: elige tu país y luego la marca de tu equipo.</p>', alt=True, id="marcas")
           + sec("Centro de reparación independiente para electrodomésticos de todas las marcas", f"<p>{INTRO}, con {eqtxt('x')}. "
@@ -180,4 +180,19 @@ for p in PAISES:
             q = DIRP(p, c) / n
             if q.exists() and q.is_file(): q.unlink()
 open(OUT.parent / (OUT.name + "-indexnow-key.txt"), "w").write(key)
+# ---------------------------------------------------------------- imágenes compartidas: cada ubicación traía su copia idéntica de /img/ (15 MB x 17); se deja una sola en la raíz
+import hashlib as _hl
+def _md5(q): return _hl.md5(q.read_bytes()).hexdigest()
+_raiz_img = {str(q.relative_to(OUT / "img")): _md5(q) for q in (OUT / "img").rglob("*") if q.is_file()}
+for _p in PAISES:
+    for _c in _p[3]:
+        _d = DIRP(_p, _c)
+        if _d == OUT or not (_d / "img").is_dir(): continue
+        if all(str(q.relative_to(_d / "img")) in _raiz_img and _raiz_img[str(q.relative_to(_d / "img"))] == _md5(q) for q in (_d / "img").rglob("*") if q.is_file()):
+            _pre = "/" + str(_d.relative_to(OUT)) + "/img/"
+            for q in _d.rglob("*"):
+                if q.is_file() and q.suffix in (".html", ".css", ".xml", ".txt", ".json", ".js"):
+                    t = q.read_text(encoding="utf-8")
+                    if _pre in t: q.write_text(t.replace(_pre, "/img/"), encoding="utf-8")
+            shutil.rmtree(_d / "img")
 print(len(PAISES), "países;", len(URLS), "páginas internacionales; clave IndexNow", key)
