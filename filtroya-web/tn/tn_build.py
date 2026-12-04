@@ -777,8 +777,6 @@ for f in BASE.rglob("*"):
     if f.is_file() and f.name != "partes.php":
         d = OUT / f.relative_to(BASE); d.parent.mkdir(parents=True, exist_ok=True); shutil.copy(f, d)
 lib = (OUT / "api" / "lib.php").read_text(encoding="utf-8")
-lib = re.sub(r"'https://script\.google\.com/macros/s/[^']+'", "''", lib)
-lib = re.sub(r"\(\(\$h\['clave'\] \?\? ''\) \?: '[^']*'\)", "($h['clave'] ?? '')", lib)
 lib = lib.replace("return 'serviciotecnicoyrepuestoscali@gmail.com';", "return '" + D.CORREO_PEDIDOS + "';")
 lib = lib.replace("    $ok1 = enviar_correo(correo_destino(), $asunto, $html, $m1);\n    anotar_aviso($p['ref'], $tipo, 'correo', $ok1, (string) $m1);",
                   "    $ok1 = enviar_correo(correo_destino(), $asunto, $html, $m1);\n    anotar_aviso($p['ref'], $tipo, 'correo', $ok1, (string) $m1);\n    $cc = trim((string) (cfg()['correo_copia'] ?? ''));\n    if ($cc !== '' && strtolower($cc) !== strtolower(correo_destino()) && filter_var($cc, FILTER_VALIDATE_EMAIL)) { $okc = enviar_correo($cc, $asunto, $html, $mc); anotar_aviso($p['ref'], $tipo, 'correo copia', $okc, (string) $mc); $ok1 = $ok1 || $okc; }")
