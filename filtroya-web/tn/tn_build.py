@@ -303,6 +303,13 @@ pagina("/", f"{NOM}: filtros para nevera Samsung, LG, Whirlpool", f"Filtros de a
 
 
 # ================================================================ MARCAS Y CATEGORÍAS =======================================================
+SUBS = [("cambiar-filtro", "Cómo cambiar el filtro"), ("codigos", "Códigos y equivalencias"), ("precios", "Precios de filtros"), ("modelos", "Modelos de nevecón"), ("internos", "Filtros internos"), ("externos", "Filtros externos"), ("envios", "Envíos de filtros"), ("preguntas", "Preguntas sobre filtros")]
+SUBS_OK = {m: {"cambiar-filtro", "codigos", "precios", "internos", "externos", "envios", "preguntas"} | ({"modelos"} if any(p["modelos"] for p in por_marca(m)) else set()) for m in MARCAS}
+UBICA = {"samsung": "En muchos nevecones Samsung el filtro HAF-CIN va en la parte superior interior del compartimento fresco o junto al ducto de aire; otros modelos lo llevan en la base. ",
+         "lg": "En muchos nevecones LG el filtro de la serie LT va en el techo del compartimento fresco o en la esquina superior derecha, y se libera girándolo. ",
+         "whirlpool": "En muchos nevecones Whirlpool el filtro EveryDrop va en la esquina superior derecha del compartimento fresco o en la rejilla de la base, y se libera girándolo. "}
+
+
 def pagina_marca(m):
     v = MARCAS[m]; ps = por_marca(m); N = v["nombre"]
     refs = ", ".join(p["ref"] for p in ps)
@@ -312,7 +319,8 @@ def pagina_marca(m):
           (f"¿Envían filtros {N} a mi ciudad?", "Sí, a todo el país por transportadora, con pago en línea o contra entrega.")]
     cr = [("Inicio", "/"), (f"Filtros {N}", f"/filtros-{m}/")]
     modelos = sorted({mo for p in ps for mo in p["modelos"]})
-    extra = (sc(f"Códigos que se buscan para {N}", '<ul class="chips">' + "".join(f'<li><a href="/{p["slug"]}/">{esc(p["ref"])}</a></li>' for p in ps) + "".join(f'<li><a href="/referencia/{slug(a)}/">{esc(a)}</a></li>' for p in ps for a in p["alias"][:4]) + "</ul>")
+    extra = (sc(f"Todo sobre filtros {N}", '<ul class="chips">' + "".join(f'<li><a href="/filtros-{m}/{u}/">{esc(t)} {N}</a></li>' for u, t in SUBS if u in SUBS_OK[m]) + "</ul>")
+             + sc(f"Códigos que se buscan para {N}", '<ul class="chips">' + "".join(f'<li><a href="/{p["slug"]}/">{esc(p["ref"])}</a></li>' for p in ps) + "".join(f'<li><a href="/referencia/{slug(a)}/">{esc(a)}</a></li>' for p in ps for a in p["alias"][:4]) + "</ul>")
              + (sc(f"Modelos de nevecón {N} con filtro en esta tienda", '<ul class="chips">' + "".join(f'<li><a href="/nevecon/{slug(mo)}/">{esc(mo)}</a></li>' for mo in modelos) + "</ul>", alt=True) if modelos else "")
              + sc(f"Filtros {N} con envío a tu ciudad", '<ul class="chips">' + "".join(f'<li><a href="/filtro-{m}-para-nevera-en-{slug(c)}/">{esc(c)}</a></li>' for c in CIUDADES[:40]) + "</ul>")
              + confianza() + sc(f"Preguntas sobre filtros {N}", faq_html(fq)))
@@ -322,6 +330,91 @@ def pagina_marca(m):
 
 
 for m in MARCAS: pagina_marca(m)
+
+
+def subpaginas_marca(m):
+    v = MARCAS[m]; ps = por_marca(m); N = v["nombre"]; base = f"/filtros-{m}/"
+    pmin, pmax = min(p["precio"] for p in ps), max(p["precio"] for p in ps)
+    ints = [p for p in ps if p["ubic"] != "externo"]; exts = [p for p in ps if p["ubic"] == "externo"]
+    modelos = sorted({mo for p in ps for mo in p["modelos"]})
+    refs = ", ".join(p["ref"] for p in ps)
+    otras = [x for x in MARCAS if x != m]
+    nav = '<ul class="chips">' + "".join(f'<li><a href="{base}{u}/">{esc(t)}</a></li>' for u, t in SUBS if u in SUBS_OK[m]) + f'<li><a href="{base}"><b>Todos los {N}</b></a></li></ul>'
+    otros_m = sc("Otras marcas", '<ul class="chips">' + "".join(f'<li><a href="/filtros-{x}/">Filtros {MARCAS[x]["nombre"]}</a></li>' for x in otras) + '</ul>')
+    ctx = sc(f"Lo que conviene saber de los filtros {N}", (
+        f"<p>Los filtros {N} de esta tienda están pensados para {esc(v['equipos'])}. Manejamos {len(ps)} referencias ({esc(refs)}), con precios de {cop(pmin)} a {cop(pmax)} y envío gratis a todo Colombia.</p>"
+        f"<p>{esc(UBICA[m])}Si tienes dudas, el código impreso en el filtro usado es la forma más segura de identificar el repuesto; también puedes buscar el modelo de tu nevera en la etiqueta interior y compararlo con nuestra lista de modelos.</p>"
+        f"<p>Cambiar el filtro cada 6 meses protege el sabor del agua y el caudal del dispensador. Pagas en línea con Wompi o en efectivo al recibir, y tienes garantía legal y 5 días hábiles de retracto con el filtro sin instalar. Para consultas, escríbenos al {TELH}.</p>"
+        f"<p>Dónde encontrar el modelo: en la etiqueta blanca o plateada pegada en una pared interior o en el borde de la puerta del refrigerador, con letras y números como {esc((modelos or [ps[0]['ref']])[0])}. Anótalo o toma una foto antes de comprar: con ese dato verificamos la compatibilidad de tu {N} contigo, sin costo y antes del despacho.</p>"
+        f"<p>Despachamos a {NMUN} municipios; en ciudades como {esc(', '.join(CIUDADES[:4]))} la entrega suele tardar de 2 a 4 días hábiles.</p>"))
+    cierre = lambda fq: ctx + sc(f"Más sobre filtros {N}", nav) + sc("Preguntas frecuentes", faq_html(fq), alt=True) + otros_m
+    tabla = lambda lst: ('<div class="tw"><table class="t m"><thead><tr><th>Filtro</th><th>Tipo</th><th>Otros códigos</th><th>Precio</th></tr></thead><tbody>' + "".join(
+        f'<tr><td><a href="/{q["slug"]}/"><b>{esc(q["ref"])}</b></a></td><td>{"Externo" if q["ubic"] == "externo" else "Interno"}</td><td>{esc(", ".join(q["alias"][:4]) or "—")}</td><td><b>{cop(q["precio"])}</b></td></tr>' for q in lst) + "</tbody></table></div>")
+    def sub(u, kick, h1, lead, secs, title, desc, fq, prio="0.8"):
+        cr = [("Inicio", "/"), (f"Filtros {N}", base), (kick, base + u + "/")]
+        cuerpo = encab(cr, f"{N} · {kick}", h1, lead) + "".join(secs) + cierre(fq)
+        pagina(base + u + "/", title, desc, cuerpo, actual=base, jsonld=(crumbs_ld(cr), faq_ld(fq)), prio=prio)
+    # --- cambiar el filtro
+    fq = [(f"¿Cómo se saca el filtro viejo de una nevera {N}?", "Normalmente se gira un cuarto de vuelta o se jala suave según el modelo hasta liberarlo. Si tu manual indica otro movimiento, sigue el manual."),
+          (f"¿Hay que cerrar el agua antes de cambiar el filtro {N}?", "No suele ser necesario porque el filtro interno corta el paso al retirarlo, pero ten un paño a mano por si cae agua."),
+          (f"¿Cuánto debo purgar el filtro {N} nuevo?", "Deja correr agua del dispensador unos minutos, hasta que salga clara y sin aire."),
+          (f"¿Cada cuánto cambio el filtro de mi nevera {N}?", "Cada 6 meses o cuando el indicador lo pida; antes si el agua cambia de sabor o sale con poca fuerza.")]
+    sub("cambiar-filtro", "Cómo cambiar el filtro", f"Cómo cambiar el filtro de agua de tu nevera {N}", f"Guía paso a paso para cambiar el filtro en {v['equipos']}.",
+        [sc("Antes de empezar", f"<p>{esc(UBICA[m])}Confirma el código impreso en tu filtro usado ({esc(refs)}) y ten el filtro nuevo, un paño y unos minutos libres.</p>"),
+         sc("Paso a paso", '<ol class="steps"><li>Ubica el compartimento del filtro de tu nevera según el manual.</li><li>Gira o libera el filtro usado y retíralo con cuidado.</li><li>Retira las tapas protectoras del filtro nuevo.</li><li>Insértalo y gíralo hasta que asegure.</li><li>Deja correr agua del dispensador unos minutos y reinicia el indicador si tu nevera lo tiene.</li></ol>', alt=True),
+         sc(f"Filtros {N} disponibles", tabla(ps))],
+        f"Cómo cambiar el filtro de la nevera {N} paso a paso", f"Guía para cambiar el filtro de agua de una nevera {N}: dónde está, cómo sacarlo, cómo purgar el nuevo y cuál comprar ({refs}).", fq)
+    # --- códigos
+    al = [(a, q) for q in ps for a in q["alias"]]
+    fq = [(f"¿Los códigos {N} que aparecen en otras tiendas son el mismo filtro?", "Muchas veces sí: un mismo filtro se vende con varios códigos o nombres. Mira la tabla y compara con el que traes impreso."),
+          (f"¿Qué hago si mi código {N} no aparece?", f"Escríbenos por WhatsApp al {TELH} con una foto del filtro usado y te confirmamos antes de que pagues.")]
+    sub("codigos", "Códigos y equivalencias", f"Códigos y equivalencias de filtros {N} para nevera", f"Tabla de referencias {N} y los otros códigos con los que se conocen.",
+        [sc("Referencia principal y otros códigos", tabla(ps)),
+         sc("Buscar por código alterno", '<ul class="chips">' + "".join(f'<li><a href="/referencia/{slug(a)}/">{esc(a)} <small>→ {esc(q["ref"])}</small></a></li>' for a, q in al) + "</ul>" if al else "<p>Cada referencia se vende con su código principal.</p>", alt=True)],
+        f"Códigos y equivalencias de filtros {N} para nevera", f"Referencias {N} y sus equivalencias: {refs}" + (f"; también {', '.join(a for a, _ in al[:4])}" if al else "") + ". Compara el tuyo.", fq)
+    # --- precios
+    fq = [(f"¿Cuánto cuesta un filtro de nevera {N}?", f"Entre {cop(pmin)} y {cop(pmax)} según la referencia. El envío es gratis."),
+          ("¿Los precios incluyen envío?", "Sí, el envío es gratis a todo Colombia."), ("¿Cómo puedo pagar?", "En línea con Wompi (tarjeta, PSE, Nequi, Bancolombia) o en efectivo al recibir.")]
+    sub("precios", "Precios de filtros", f"Precios de filtros {N} para nevera en Colombia", f"De {cop(pmin)} a {cop(pmax)}, con envío gratis.",
+        [sc("Lista de precios", tabla(ps)), sc("Qué incluye el precio", "<ul><li>Filtro nuevo en su empaque.</li><li>Envío gratis a todo Colombia con guía de seguimiento.</li><li>Pago en línea o al recibir.</li><li>Garantía legal y 5 días hábiles de retracto con el filtro sin instalar.</li></ul>", alt=True)],
+        f"Precio de filtros {N} para nevera: desde {cop(pmin)}", f"Precios de filtros de agua {N} para nevera: {cop(pmin)} a {cop(pmax)} con envío gratis a todo Colombia. Paga en línea o al recibir.", fq, "0.8")
+    # --- modelos
+    if "modelos" in SUBS_OK[m]:
+        fq = [(f"¿Mi nevera {N} usa alguno de estos filtros?", "Si tu modelo está en la lista, sí. Si no aparece, compara el código del filtro usado o envíanos foto de la etiqueta."), (f"¿Dónde veo el modelo de mi nevera {N}?", "En la etiqueta interior de una pared o puerta del refrigerador.")]
+        sub("modelos", "Modelos de nevecón", f"Modelos de nevecón {N} y su filtro de agua", f"{len(modelos)} modelos {N} del catálogo con el filtro que les corresponde.",
+            [sc("Modelos listados", '<ul class="chips">' + "".join(f'<li><a href="/nevecon/{slug(mo)}/">{esc(mo)}</a></li>' for mo in modelos) + "</ul>"),
+             sc("Por filtro", "".join(f'<h3><a href="/{q["slug"]}/">{esc(q["ref"])}</a></h3><p>{esc(", ".join(q["modelos"]))}.</p>' for q in ps if q["modelos"]), alt=True)],
+            f"Modelos de nevecón {N} y su filtro de agua | Lista", f"{len(modelos)} modelos de nevecón {N} ({', '.join(modelos[:3])}…) con su filtro de agua compatible según el catálogo.", fq)
+    # --- internos / externos
+    for u, lst, nom, expl in (("internos", ints, "internos", "van dentro de la nevera, en el compartimento diseñado por el fabricante"), ("externos", exts, "externos", "se conectan a la manguera de agua por fuera de la nevera")):
+        if not lst: continue
+        fq = [(f"¿Qué es un filtro {nom[:-1]} {N}?", f"Es el que {expl}."), (f"¿Cuál elijo para mi {N}?", "Si tu nevera trae compartimento de filtro, el interno de tu referencia; si no, el externo.")]
+        sub(u, f"Filtros {nom}", f"Filtros {nom} {N} para nevera", f"Los filtros {nom} {N} {expl}.",
+            [sc(f"Filtros {nom} {N}", lista(lst).replace('class="w lay"', 'class="w lay"'))] if False else [sc(f"Filtros {nom} {N}", grid(lst, "t4")), sc("Cómo saber si es para ti", f"<p>Los filtros {nom} {expl}. Tabla de referencias:</p>" + tabla(lst), alt=True)],
+            f"Filtros {nom} {N} para nevera | Envío gratis", f"Filtros {nom} {N}: " + ", ".join(q["ref"] for q in lst) + f". Desde {cop(min(q['precio'] for q in lst))} con envío gratis a Colombia.", fq)
+    # --- envíos
+    ciu = CIUDADES[:60]
+    fq = [(f"¿Envían filtros {N} a todo Colombia?", f"Sí, a los {NMUN} municipios que cubrimos, con envío gratis."), ("¿Cuánto demora?", "En ciudades principales, de 2 a 4 días hábiles; más en municipios lejanos.")]
+    sub("envios", "Envíos de filtros", f"Envío de filtros {N} a toda Colombia", f"Recibe tu filtro {N} sin costo de envío en cualquier municipio de Colombia.",
+        [sc("Ciudades principales", '<ul class="chips">' + "".join(f'<li><a href="/filtro-{m}-para-nevera-en-{slug(c)}/">Filtro {N} en {esc(c)}</a></li>' for c in ciu) + "</ul>"),
+         sc("Por departamento", '<ul class="chips">' + "".join(f'<li><a href="/cobertura/{slug(d)}/">{esc(d)}</a></li>' for d in DEPS) + f'</ul><p><a href="/ciudades/">Ver los {NMUN} municipios</a></p>', alt=True)],
+        f"Envío de filtros {N} a toda Colombia | Gratis", f"Filtros de agua {N} con envío gratis a {NMUN} municipios de Colombia. Entrega en 2 a 4 días hábiles en ciudades principales.", fq)
+    # --- preguntas
+    fq = [(f"¿Cuál filtro lleva mi nevecón {N}?", f"Para {N} manejamos {refs}. Compara el código del filtro usado o escríbenos con el modelo."),
+          (f"¿Cuánto vale un filtro {N}?", f"Entre {cop(pmin)} y {cop(pmax)}, con envío gratis."), (f"¿Cada cuánto se cambia el filtro {N}?", "Cada 6 meses o cuando el indicador de la nevera lo pida."),
+          (f"¿Los filtros {N} son nuevos?", "Sí, nuevos y en su empaque. Somos un comercio independiente; la marca se nombra solo para indicar compatibilidad."),
+          (f"¿Puedo pagar al recibir un filtro {N}?", "Sí, eliges el método en el último paso: en línea o contra entrega."),
+          (f"¿Un filtro externo sirve en mi {N}?", "Sí si tu nevera tiene dispensador y no trae filtro interno; se conecta a la manguera." if exts else "Consúltanos."),
+          (f"¿Cómo sé si mi modelo {N} usa el filtro?", "Mira el código del filtro usado o el modelo en la etiqueta interior y compáralo en la tabla de códigos."),
+          (f"¿Qué pasa si no cambio el filtro {N}?", "El agua puede cambiar de sabor y salir con menos fuerza; el filtro agotado deja de cumplir su función."),
+          (f"¿Qué garantía tienen?", "Garantía legal (Ley 1480 de 2011) y 5 días hábiles de retracto con el filtro sin instalar."), (f"¿Cómo contacto a la tienda?", f"Por WhatsApp o llamada al {TELH}.")]
+    cr = [("Inicio", "/"), (f"Filtros {N}", base), ("Preguntas frecuentes", base + "preguntas/")]
+    pagina(base + "preguntas/", f"Preguntas frecuentes sobre filtros {N} para nevera", f"10 respuestas sobre filtros {N}: cuál comprar, precio, cada cuánto cambiarlo, garantía y envío gratis a Colombia.",
+           encab(cr, f"{N} · Preguntas", f"Preguntas frecuentes sobre filtros {N}", "Lo que más nos preguntan antes de comprar.") + sc("Preguntas y respuestas", faq_html(fq)) + ctx + sc(f"Más sobre filtros {N}", nav, alt=True) + otros_m,
+           actual=base, jsonld=(crumbs_ld(cr), faq_ld(fq)), prio="0.7")
+
+
+for m in MARCAS: subpaginas_marca(m)
 
 
 def pagina_tipo(slug_, ps, h1, intro, t_title, t_desc, kick):
