@@ -286,7 +286,7 @@ def encabezado():
             '<nav class="aq-nav" aria-label="Principal"><div class="aq-wrap"><a href="index.html">Inicio</a><a class="nav-top" href="filtro-lg-lt1000p.html">★ LT1000P</a>'
             f'<details class="aq-dd"><summary>Filtros</summary><div class="aq-pop prod"><div class="aq-wrap">{prod}</div></div></details>'
             f'<details class="aq-dd"><summary>Ciudades</summary><div class="aq-pop ciu"><div class="aq-wrap"><div><h5>Más buscadas</h5><div class="aq-chips">{grandes}</div></div><div><h5>Por región</h5><div class="aq-chips">{regs}</div><h5 style="margin-top:14px">Áreas metropolitanas</h5><div class="aq-chips">{areas}</div><h5 style="margin-top:14px">Por departamento</h5><div class="aq-chips">{deptos}</div></div></div></div></details>'
-            '<a href="guias-filtro-agua-nevecon-lg.html">Guías</a><a href="cual-es-mi-filtro.html">¿Cuál es el mío?</a><a href="precio-filtro-agua-nevecon-lg.html">Precios</a><a href="filtro-agua-lg-por-ciudad-colombia.html">Todas las ciudades</a><a href="preguntas-frecuentes-filtro-agua-lg.html">Preguntas</a>'
+            '<a href="guias-filtro-agua-nevecon-lg.html">Blog</a><a href="cual-es-mi-filtro.html">¿Cuál es el mío?</a><a href="precio-filtro-agua-nevecon-lg.html">Precios</a><a href="filtro-agua-lg-por-ciudad-colombia.html">Todas las ciudades</a><a href="preguntas-frecuentes-filtro-agua-lg.html">Preguntas</a>'
             '</div></nav></div>')
 
 
@@ -299,7 +299,7 @@ def pie():
             'Los nombres y modelos se usan solo con fines descriptivos de compatibilidad.</p></div>'
             f'<div><h5>Filtros</h5><ul>{refs}<li><a href="cual-es-mi-filtro.html">Cómo identificar el mío</a></li></ul></div>'
             f'<div><h5>Ciudades</h5><ul>{ciu}<li><a href="filtro-agua-lg-por-ciudad-colombia.html"><b>Ver todas →</b></a></li></ul></div><div><h5>Departamentos</h5><ul>{deptos}</ul></div>'
-            '<div><h5>Ayuda</h5><ul><li><a href="guias-filtro-agua-nevecon-lg.html">Guías</a></li><li><a href="cambio-e-instalacion.html">Cómo cambiar el filtro</a></li><li><a href="precio-filtro-agua-nevecon-lg.html">Precios</a></li>'
+            '<div><h5>Ayuda</h5><ul><li><a href="guias-filtro-agua-nevecon-lg.html">Blog</a></li><li><a href="cambio-e-instalacion.html">Cómo cambiar el filtro</a></li><li><a href="precio-filtro-agua-nevecon-lg.html">Precios</a></li>'
             '<li><a href="respuestas-para-ia-filtros-lg.html">Respuestas rápidas</a></li><li><a href="preguntas-frecuentes-filtro-agua-lg.html">Preguntas frecuentes</a></li><li><a href="glosario-filtro-nevera-lg.html">Glosario</a></li><li><a href="mapa-del-sitio.html">Mapa del sitio</a></li>'
             '<li><a href="envio-filtros-lg-colombia.html">Envíos</a></li><li><a href="quienes-somos.html">Quiénes somos</a></li><li><a href="contacto.html">Contacto</a></li><li><a href="garantia-cambio-y-devolucion-filtro-lg.html">Garantía y cambios</a></li><li><a href="terminos.php">Términos</a></li><li><a href="privacidad.php">Datos personales</a></li></ul></div></div>'
             '<div class="aq-wrap aq-f-pay"><div><span class="m">Tarjeta</span><span class="m">PSE</span><span class="m">Nequi</span><span class="m">Bancolombia</span><span class="m">Contra entrega</span></div>'

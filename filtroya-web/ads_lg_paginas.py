@@ -1,3 +1,4 @@
+import collections
 import hashlib
 # Páginas de la tienda de LG. Se ejecuta dentro de ads_lg.py (comparte sus funciones y datos).
 FPAGO = "Pagas en línea con Wompi (tarjeta, PSE, Nequi o Bancolombia) o contra entrega, en efectivo, sin recargo."
@@ -168,12 +169,27 @@ for p in PS:
     inst = '<h3 style="margin:22px 0 10px">Cómo cambiarlo</h3><ol class="vl">' + "".join(f"<li>{esc(x)}</li>" for x in pasos) + '</ol><p class="note" style="margin-top:12px">Guía completa: <a href="cambio-e-instalacion.html">cómo cambiar e instalar el filtro</a>.</p>'
     preg = [(f"¿Qué nevecones usan el {p['ref']}?", (", ".join(p["modelos"]) + ". Confirma con el código de tu filtro viejo.") if p["modelos"] else "Equipos LG que usan esta referencia; confirma con el código de tu filtro viejo o escríbenos."),
             (f"¿Qué equivale al {p['ref']}?", equi + "."), (f"¿Cuánto cuesta el filtro LG {p['ref']}?", f"{cop2(p['precio'])} con envío gratis."), ("¿Cada cuánto se cambia?", "Cada 6 meses."), ("¿Puedo pagar contra entrega?", FPAGO)]
+    _ext = p["ubic"] == "externo"
+    _desc = (f"El {esc(p['nombre'])} (código {esc(p['ref'])}) es un filtro de agua " + ("externo: se conecta en la manguera que lleva el agua al nevecón. " if _ext else "interno: se instala dentro del refrigerador, en el alojamiento del filtro. ")
+             + "Es un repuesto para nevecones LG con dispensador de agua y hielo: retiene partículas y mejora el sabor y el olor del agua y del hielo. Se cambia cada 6 meses de uso normal, o antes si el agua cambia de sabor, el hielo sale turbio o baja el caudal. "
+             + (esc(p["nota"]) + " " if p["nota"] else "") + f"Precio {cop2(p['precio'])} COP con envío gratis a toda Colombia. Revisa el empaque para ver las certificaciones que declara el fabricante.")
+    if p["modelos"]:
+        _fun = '<p>Este filtro lo usan los nevecones LG con estos modelos:</p><div class="city-tags">' + "".join(f'<a href="{R_MOD(m)}">{esc(m)}</a>' for m in p["modelos"]) + "</div>"
+    else:
+        _fun = f"<p>{esc(p['nota']) or 'Se usa en nevecones LG con dispensador de agua.'}</p>"
+    _fun += f"<p>También aparece impreso como: <b>{esc(equi)}</b>. Si el código de tu filtro viejo es uno de esos, este es tu repuesto.</p>"
+    _fun += '<p class="note">Solo los nevecones con dispensador y conexión de agua usan filtro. Un refrigerador sin conexión de agua no lleva filtro. ¿Dudas? Escríbenos el modelo o mándanos foto del filtro viejo.</p>'
+    _pas = (["Cierra la llave de paso del agua que alimenta el nevecón.", "Desconecta las mangueras del filtro viejo (ten un paño por si cae agua).", "Conecta el filtro nuevo respetando la flecha que indica el sentido del flujo del agua.", "Abre la llave de paso y revisa que no haya fugas en las uniones.", "Deja correr unos 6 litros de agua por el dispensador para purgar el aire."]
+            if _ext else ["Abre el refrigerador y ubica el alojamiento del filtro (consulta el manual de tu modelo).", "Retira el filtro viejo con un giro suave, sin forzarlo.", "Quita las tapas protectoras del filtro nuevo.", "Instálalo hasta que quede firme y alineado.", "Deja correr unos 6 litros de agua por el dispensador para purgar el aire.", "Reinicia el aviso del filtro en el panel (guía: cómo reiniciar el aviso)."])
+    resumen = ('<section class="aq-sec" id="resumen"><style>.rs{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}.rs>div{background:#fff;border:1px solid #ecd9df;border-radius:18px;padding:22px}.rs h2{font-size:1.25rem;margin:0 0 10px}.rs ol{padding-left:20px;margin:8px 0}.rs li{margin:6px 0}@media(max-width:900px){.rs{grid-template-columns:1fr}}</style><div class="wrap">'
+               f'<div class="rs"><div id="descripcion"><h2>Descripción del {esc(p["corto"])}</h2><p>{_desc}</p></div><div id="funciona-con"><h2>A qué nevecón le funciona</h2>{_fun}</div>'
+               '<div id="como-se-instala"><h2>Cómo se instala</h2><ol>' + "".join(f"<li>{esc(x)}</li>" for x in _pas) + '</ol><p class="note">Los pasos pueden variar un poco según el modelo: revisa el manual. Guía completa: <a href="cambio-e-instalacion.html">cómo cambiar e instalar el filtro</a> y <a href="como-purgar-filtro-nuevo-nevera-lg.html">cómo purgar el filtro nuevo</a>.</p></div></div></div></section>')
     _ex, _pr2 = extra_producto(p)
     preg = preg + _pr2
     cuerpo = (f'<section class="hero hero-prod"><div class="wrap hero-grid"><div><span class="kicker">Repuesto original · código {esc(p["ref"])}</span><h1>Filtro de Agua LG {esc(p["corto"])} Original</h1>'
               f'<p class="sub" style="margin-top:16px;">{esc(p["nombre"])}: equivale a {esc(equi)}. {esc(", ".join(p["modelos"][:3]) + " y más." if p["modelos"] else p["nota"])}</p><div class="hero-price">{cop(p["precio"])} <small>COP · envío gratis</small></div>'
               f'<div class="hero-cta"><button type="button" class="btn btn-solid" data-add="{p["id"]}">🛒 Agregar al carrito</button></div></div>{galeria_html(p)}</div></section>'
-              + qa_p + seccion("Ficha técnica", ficha + compat + eq_h + inst) + _ex + faq_html(preg)
+              + resumen + qa_p + seccion("Ficha técnica", ficha + compat + eq_h + inst) + _ex + faq_html(preg)
               + seccion("Otros filtros LG", '<div class="tf-grid">' + "".join(tarjeta(x) for x in otros) + "</div>", alt=True) + GAL_JS)
     pagina(p["url"], f"Filtro de Agua LG {p['corto']}" + ("" if p["ref"] in p["corto"] else f" ({p['ref']})") + f" Original | {cop(p['precio'])} | Envío Gratis", f"Compra el filtro de agua {p['nombre']} (código {p['ref']}) por {cop(p['precio'])}: equivale a {', '.join(p['refs'][1:4]) or p['ref']}. Envío gratis y pago contra entrega en toda Colombia.",
            f"filtro lg {p['corto'].lower()}, {p['ref'].lower()}, " + ", ".join(r.lower() for r in p["refs"][1:5]) + ", filtro nevecon lg, precio filtro lg", [("Inicio", "index.html"), ("Filtros LG", "index.html#filtros"), (p["nombre"], None)], cuerpo, preg, [ld_producto(p)], prio="0.9", og=p["img"])
@@ -285,9 +301,24 @@ for sl, titulo, desc, resumen, cuerpo_a, preguntas in ARTS:
               + seccion("Sigue leyendo", '<div class="link-grid">' + "".join(f'<a href="{U(o[0])}">{esc(o[1])}<small>{esc(o[2][:90])}</small></a>' for o in otros) + "</div>", alt=True))
     art = {"@type": "Article", "headline": titulo, "description": desc, "inLanguage": "es-CO", "datePublished": HOY, "dateModified": HOY, "author": {"@type": "Organization", "name": "Filtro de Agua LG Colombia"}, "publisher": {"@id": f"{DOMINIO}/#tienda"}}
     pagina(U(sl), titulo, desc, "filtro lg, nevera lg, " + sl.replace("-", " "), [("Inicio", "index.html"), ("Guías", "guias-filtro-agua-nevecon-lg.html"), (titulo, None)], cuerpo, preguntas, [art], prio="0.7")
-pagina("guias-filtro-agua-nevecon-lg.html", "Guías del filtro de agua LG: cambio, precio, modelos", "Guías prácticas sobre filtros de agua para nevecón LG: cómo escoger el filtro, cada cuánto cambiarlo, reiniciar el aviso, problemas comunes y precios.", "guias filtro lg",
-       [("Inicio", "index.html"), ("Guías", None)], hero_simple("Guías", "Guías del filtro de agua para nevecón LG", "Respuestas claras para escoger, cambiar y cuidar tu filtro.") + qa("¿Dónde aprendo a cambiar el filtro de mi nevecón LG?", "En estas guías: cómo identificarlo, cada cuánto cambiarlo, cómo reiniciar el aviso y qué hacer si el dispensador no saca agua.")
-       + seccion("Todas las guías", '<div class="link-grid">' + "".join(f'<a href="{U(sl)}">{esc(t)}<small>{esc(d[:100])}</small></a>' for sl, t, d, _, _, _ in ARTS) + "</div>"), prio="0.7")
+def _cat_blog(t):
+    x = t.lower()
+    for nom, ks in (("Calidad del agua y certificaciones", ("nsf", "calidad del agua", "grifo")), ("Comparativas y cómo elegir", (" vs ", "compar", "diferencias", "interno o externo", "original vs", "genérico")),
+                    ("Comprar, envíos y tus derechos", ("comprar", "checklist", "retracto", "cuánto cuesta", "pago", "envío")),
+                    ("Problemas y soluciones", ("hielo", "poca", "gotea", "luz del filtro", "error", "ruido", "no sale", "sabe", "sabor", "fuga", "poco", "vencido", "no encaja", "sin filtro")),
+                    ("Cambio, instalación y mantenimiento", ("cambiar", "reiniciar", "purgar", "quitar", "instal", "limpiar", "guardar", "viejo", "primer", "nuevo", "cuánto dura", "cada cuánto"))):
+        if any(k in x for k in ks):
+            return nom
+    return "Más guías"
+_BL = collections.OrderedDict()
+for sl, t, d, _, _, _ in ARTS:
+    _BL.setdefault(_cat_blog(t), []).append((sl, t, d))
+_orden = ["Cambio, instalación y mantenimiento", "Problemas y soluciones", "Comprar, envíos y tus derechos", "Calidad del agua y certificaciones", "Comparativas y cómo elegir", "Más guías"]
+blog_cats = "".join(seccion(c, '<div class="link-grid">' + "".join(f'<a href="{U(sl)}">{esc(t)}<small>{esc(d[:110])}</small></a>' for sl, t, d in _BL[c]) + "</div>", alt=(k % 2 == 1)) for k, c in enumerate([c for c in _orden if c in _BL]))
+ia_card = seccion("Preguntas y respuestas para consultar rápido", '<div class="link-grid"><a href="preguntas-frecuentes-filtro-agua-lg.html">Preguntas frecuentes<small>Las dudas más comunes sobre filtros, precios, envíos y pagos.</small></a><a href="respuestas-para-ia-filtros-lg.html">Respuestas directas (para buscadores y asistentes de IA)<small>Datos y respuestas cortas sobre cada filtro LG, listos para citar.</small></a><a href="cual-es-mi-filtro.html">¿Cuál es mi filtro?<small>Encuentra la referencia por código o por modelo de nevecón.</small></a><a href="glosario-filtro-nevera-lg.html">Glosario<small>Términos del filtro de agua para nevecón LG.</small></a></div>')
+pagina("guias-filtro-agua-nevecon-lg.html", "Blog del filtro de agua LG: guías, problemas y respuestas", "Blog con guías prácticas sobre filtros de agua para nevecones LG: cómo cambiarlo, qué hacer si falla, calidad del agua, compra y derechos del consumidor.", "blog filtro lg, guias filtro lg",
+       [("Inicio", "index.html"), ("Blog", None)], hero_simple("Blog", "Blog del filtro de agua para nevecones LG", f"{len(ARTS)} guías claras para escoger, cambiar y cuidar el filtro de tu nevecón.") + qa("¿Dónde aprendo a cambiar el filtro de mi nevecón LG?", "En este blog: cómo identificarlo, cada cuánto cambiarlo, cómo reiniciar el aviso, purgar el filtro nuevo y qué hacer si el agua o el hielo salen raros.")
+       + blog_cats + ia_card, prio="0.8")
 pasos_i = [("Ubica el filtro", "En los nevecones LG el filtro interno suele estar dentro del refrigerador; el externo va en la manguera del agua, por fuera."), ("Retira el viejo", "Sácalo con cuidado; puede salir un poco de agua."),
            ("Instala el nuevo", "Quita las tapas protectoras e instálalo hasta que quede firme, siguiendo las marcas del filtro."), ("Purga el aire", "Saca unos 6 litros de agua por el dispensador."), ("Reinicia el aviso", "Mantén presionado el botón del filtro en el panel unos segundos.")]
 preg_i = [("¿Necesito técnico para cambiar el filtro?", "No, toma unos minutos y no requiere herramientas."), ("¿Cuánta agua debo sacar?", "Unos 6 litros."), ("¿Cada cuánto lo cambio?", "Cada 6 meses.")]
