@@ -17,12 +17,14 @@ def eqtxt(slug_pais):
     xs = [(n if e == "neveras" else _EQ[e][2]) for e in _EQS]
     return ", ".join(xs[:-1]) + " y " + xs[-1]
 HOY = datetime.date.today().isoformat()
+TV_UBIC = {("costa-rica", ""), ("colombia", "valledupar")}      # solo aquí se reparan televisores/pantallas
+def _tv(p, c): return (p[0], c[0]) in TV_UBIC
 esc = html.escape
 jn = lambda xs: ", ".join(xs[:-1]) + (" y " if len(xs) > 1 else "") + xs[-1]
 # país: (slug, nombre, locale, ciudades[(slug, nombre, resumen)], descripción corta). Una sola ciudad -> la portada del país es la ciudad.
 PAISES = [   # (carpeta, nombre, locale, ciudades[(carpeta, nombre, resumen)], equipos, código de bandera). Panamá es la portada del dominio (raíz).
     ("panama", "Panamá", "es-PA", [("", "Panamá", "29 zonas y municipios de Ciudad de Panamá y su área metropolitana")], "refrigeradoras, lavadoras, secadoras, estufas y centros de lavado", "pa"),
-    ("costa-rica", "Costa Rica", "es-CR", [("", "San José", "39 zonas y cantones de la Gran Área Metropolitana")], "refrigeradoras, lavadoras, secadoras, cocinas y centros de lavado", "cr"),
+    ("costa-rica", "Costa Rica", "es-CR", [("", "San José", "39 zonas y cantones de la Gran Área Metropolitana")], "refrigeradoras, lavadoras, secadoras, cocinas, centros de lavado y televisores", "cr"),
     ("guatemala", "Guatemala", "es-GT", [("", "Ciudad de Guatemala", "22 zonas y 13 municipios del área metropolitana")], "refrigeradoras, lavadoras, secadoras, estufas y centros de lavado", "gt"),
     ("el-salvador", "El Salvador", "es-SV", [("", "San Salvador", "32 colonias y municipios del Área Metropolitana")], "refrigeradoras, lavadoras, secadoras, cocinas y centros de lavado", "sv"),
     ("colombia", "Colombia", "es-CO", [("bogota", "Bogotá", "26 localidades y municipios de la Sabana"), ("medellin", "Medellín", "22 barrios y municipios del Valle de Aburrá y Rionegro"), ("cali", "Cali", "25 barrios y municipios vecinos como Jamundí y Yumbo"), ("barranquilla", "Barranquilla", "18 barrios y municipios del área metropolitana"), ("cartagena", "Cartagena", "19 barrios, Bocagrande y Turbaco"), ("bucaramanga", "Bucaramanga", "22 zonas de Bucaramanga, Floridablanca, Girón y Piedecuesta"), ("santa-marta", "Santa Marta", "12 zonas de Santa Marta, El Rodadero y Ciénaga"), ("valledupar", "Valledupar", "24 barrios y corregimientos"), ("ibague", "Ibagué", "22 barrios de Ibagué"), ("manizales", "Manizales", "13 barrios de Manizales, Villamaría y Chinchiná")], "neveras, lavadoras, secadoras, estufas y centros de lavado", "co"),
@@ -99,7 +101,7 @@ cards = "".join(f'<a class="card l" href="{URLP[p[0]]}"><span class="t">{fl(p[0]
 eqs = [x.capitalize() for x in eqtxt("x").replace(" y ", ", ").split(", ")]
 _mc = "".join(f'<a class="card l" href="{"/" if b == "samsung" else "/" + b + "/"}"><span class="t">{esc(_M[b]["nombre"])}</span><br><small>Reparación a domicilio en todos los países donde estamos</small></a>' for b in _BO)
 cuerpo = (sec("Elige tu país", f'<div class="g c3">{cards}</div>', id="paises")
-          + sec("Marcas que reparamos", f'<div class="g c3">{_mc}</div><p>Cada marca tiene su propia página en cada ciudad: elige tu país y luego la marca de tu equipo.</p>', alt=True, id="marcas")
+          + sec("Marcas que reparamos", f'<div class="g c3">{_mc}</div><p>Cada marca tiene su propia página en cada ciudad: elige tu país y luego la marca de tu equipo.</p><p><b>Televisores y pantallas:</b> solo los reparamos en <a href="{"/" if ROOT == ("costa-rica", "") else "/costa-rica/"}">Costa Rica</a> y en <a href="/colombia/valledupar/">Valledupar, Colombia</a>.</p>', alt=True, id="marcas")
           + sec("Centro de reparación independiente para electrodomésticos de todas las marcas", f"<p>{INTRO}, con {eqtxt('x')}. "
                 "Reparamos esos equipos a domicilio en varios países de Latinoamérica: el técnico va a tu casa, revisa el equipo, te explica la causa y te da el valor antes de reparar.</p>"
                 "<ul>" + "".join(f"<li>{x}</li>" for x in eqs) + "</ul>", alt=True)
@@ -163,24 +165,33 @@ for p in PAISES:
         if n != t: f.write_text(n, encoding="utf-8")
 
 # ---------------------------------------------------------------- SEO de cada ubicación: todas las marcas, preguntas del lugar, red de países y ciudades
-_BN = {b: _M[b]["nombre"] for b in _BO}
+_BN = {b: _M[b]["nombre"] for b in _BO}; _BN["sony"] = "Sony"
 _UBIC = [(p, c) for p in PAISES for c in p[3]]
 def _base(p, c): return CU(p, c)
 for p, c in _UBIC:
     f = DIRP(p, c) / "index.html"; t = f.read_text(encoding="utf-8"); nm = c[1]; base = _base(p, c)
     if "id=\"marcas-centro\"" in t: continue
-    burl = {b: (base if b == "samsung" else f"{base}{b}/") for b in _BO}
-    marcas = "".join(f'<a class="card l" href="{burl[b]}"><span class="t">Reparación {esc(_BN[b])} en {esc(nm)}</span><br><small>Técnico a domicilio, fallas, códigos de error y garantía {esc(_BN[b])}</small></a>' for b in _BO)
+    BL = list(_BO) + (["sony"] if _tv(p, c) else [])
+    burl = {b: (base if b == "samsung" else f"{base}{b}/") for b in BL}
+    marcas = "".join(f'<a class="card l" href="{burl[b]}"><span class="t">Reparación {esc(_BN[b])} en {esc(nm)}</span><br><small>' + ("Pantallas y televisores: fallas, instalación y mantenimiento" if b == "sony" else "Técnico a domicilio, fallas, códigos de error y garantía " + esc(_BN[b])) + '</small></a>' for b in BL)
+    if _tv(p, c):
+        _pl = [("Samsung", base + "samsung/"), ("LG", burl["lg"]), ("Sony", burl["sony"])]
+        tvs = (f'<h3>Reparación de televisores y pantallas en {esc(nm)}</h3><p>En {esc(nm)} también reparamos televisores y pantallas LED, QLED, Mini LED y OLED: no enciende, imagen oscura, líneas, sin sonido, HDMI o Wi-Fi. '
+               f'Instalación y mantenimiento de pantallas incluidos.</p><p>' + "".join(f'<a class="pill" href="{u}reparacion-de-pantallas/">Pantallas {n} en {esc(nm)}</a>' for n, u in _pl) + '</p>')
+    else:
+        tvs = (f'<p><b>Televisores:</b> en {esc(nm)} no reparamos televisores ni pantallas. Ese servicio está disponible solo en '
+               f'<a href="/{"" if ROOT == ("costa-rica", "") else "costa-rica/"}">Costa Rica</a> y en <a href="/colombia/valledupar/">Valledupar, Colombia</a>.</p>')
     sec_marcas = (f'<section class="s alt" id="marcas-centro"><div class="w"><h2>Centro de reparación en {esc(nm)} para todas las marcas</h2>'
                   f'<p>Reparamos a domicilio en {esc(nm)} equipos de {esc(jn([_BN[b] for b in _BO]))}. Cada marca tiene su propia página en {esc(nm)} con sus equipos, fallas frecuentes, códigos de error y zonas de atención.</p>'
-                  f'<div class="g c3">{marcas}</div></div></section>')
+                  f'<div class="g c3">{marcas}</div>{tvs}</div></section>')
     otras = [q for q in _UBIC if q[1][1] != nm]
     reds = "".join(f'<li><a href="{_base(q[0], q[1])}">{fl(q[0][0], 21, 14)}Centro de reparación en {esc(q[1][1])}, {esc(q[0][1])}</a></li>' for q in otras)
     ciudades_pais = [x[1] for x in p[3] if x[1] != nm]
     mismo = (f" También atendemos en {esc(jn(ciudades_pais))}." if ciudades_pais else "")
-    faqs = [(f"¿Qué marcas reparan en {nm}?", f"Reparamos a domicilio en {nm} equipos de {jn([_BN[b] for b in _BO])}. Entra a la página de tu marca para ver los equipos y las fallas más comunes."),
+    faqs = [(f"¿Qué marcas reparan en {nm}?", f"Reparamos a domicilio en {nm} equipos de {jn([_BN[b] for b in BL])}. Entra a la página de tu marca para ver los equipos y las fallas más comunes."),
             (f"¿Cómo pido un técnico a domicilio en {nm}?", f"Escríbenos por WhatsApp con la marca, el modelo, lo que le pasa al equipo y tu zona de {nm}. Coordinamos el día y la franja, el técnico revisa el equipo en tu casa y te da el valor antes de reparar."),
-            (f"¿Qué electrodomésticos reparan en {nm}?", f"{eqtxt('x').capitalize()}, según la marca. En la página de cada marca verás los equipos disponibles en {nm}."),
+            (f"¿Qué electrodomésticos reparan en {nm}?", f"{eqtxt('x').capitalize()}{' y, además, televisores y pantallas' if _tv(p, c) else ''}, según la marca. En la página de cada marca verás los equipos disponibles en {nm}."),
+            (f"¿Reparan televisores en {nm}?", (f"Sí. En {nm} reparamos televisores y pantallas LED, QLED, Mini LED y OLED de Samsung, LG y Sony, y también hacemos instalación y mantenimiento de pantallas." if _tv(p, c) else f"No. En {nm} reparamos electrodomésticos, pero no televisores. El servicio de televisores y pantallas está disponible solo en Costa Rica y en Valledupar, Colombia.")),
             (f"¿Son servicio técnico oficial o autorizado de alguna marca en {nm}?", "No. Somos un centro de reparación independiente: no somos ninguna de las marcas ni un servicio oficial. Si tu equipo está en garantía de fábrica, consulta primero con la marca o con la tienda donde lo compraste."),
             (f"¿Reparan equipos que ya no tienen garantía en {nm}?", f"Sí. Revisamos el equipo, te explicamos la causa y, si conviene repararlo, te damos el valor antes de empezar. Atendemos {nm} y {p[1]}.{mismo}"),
             (f"¿Cuánto cuesta una reparación en {nm}?", "Depende del equipo, la marca y la falla. El técnico diagnostica en tu casa y te da el valor antes de reparar; si no te conviene, no pagas la reparación.")]
@@ -193,7 +204,7 @@ for p, c in _UBIC:
     else:
         t = t.replace("</main>", sec_marcas + "</main>", 1)
     t = t.replace("</main>", sec_faq + "</main>", 1)
-    ld_marcas = {"@type": "ItemList", "name": f"Marcas que reparamos en {nm}", "itemListElement": [{"@type": "ListItem", "position": i_ + 1, "name": f"Reparación {_BN[b]} en {nm}", "url": DOM + burl[b]} for i_, b in enumerate(_BO)]}
+    ld_marcas = {"@type": "ItemList", "name": f"Marcas que reparamos en {nm}", "itemListElement": [{"@type": "ListItem", "position": i_ + 1, "name": f"Reparación {_BN[b]} en {nm}", "url": DOM + burl[b]} for i_, b in enumerate(BL)]}
     nuevas = faq_ld(faqs)["mainEntity"]; hecho = [False]
     def _unir(mm):
         try: j_ = json.loads(mm.group(1))
@@ -210,14 +221,14 @@ for p, c in _UBIC:
 # ---------------------------------------------------------------- sitemaps, robots, llms, 404, clave IndexNow
 sm_urls = "".join(f"<url><loc>{DOM}{u}</loc><lastmod>{HOY}</lastmod><priority>{pr}</priority></url>" for u, pr in URLS)
 (OUT / "sitemap-principal.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm_urls}</urlset>')
-subs = ["sitemap-principal.xml"] + [REL(p, c) + f"sitemap-{b}.xml" for p in PAISES for c in p[3] for b in _BO if (DIRP(p, c) / f"sitemap-{b}.xml").exists()]
+subs = ["sitemap-principal.xml"] + [REL(p, c) + f"sitemap-{b}.xml" for p in PAISES for c in p[3] for b in list(_BO) + ["sony"] if (DIRP(p, c) / f"sitemap-{b}.xml").exists()]
 (OUT / "sitemap.xml").write_text('<?xml version="1.0" encoding="UTF-8"?><sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<sitemap><loc>{DOM}/{s}</loc><lastmod>{HOY}</lastmod></sitemap>" for s in subs) + "</sitemapindex>")
 (OUT / "robots.txt").write_text(f"User-agent: *\nAllow: /\nSitemap: {DOM}/sitemap.xml\n")
 L = [f"# {NOMBRE}", "> Servicio técnico independiente a domicilio para electrodomésticos de todas las marcas en varios países de Latinoamérica.", "", "## Países"]
 for p in PAISES:
     L.append(f"- [Centro de reparación en {p[1]}]({DOM}{URLP[p[0]]}): {', '.join(c[1] for c in p[3])}; {p[4]}.")
     if len(p[3]) > 1: L += [f"  - [Centro de reparación en {c[1]}]({DOM}{CU(p, c)}): {c[2]}." for c in p[3]]
-L += ["", f"- [Todos los países]({DOM}/paises/)"]
+L += ["", "Televisores y pantallas: solo en Costa Rica y en Valledupar (Colombia).", f"- [Todos los países]({DOM}/paises/)"]
 (OUT / "llms.txt").write_text("\n".join(L) + "\n")
 (OUT / "404.html").write_text('<!doctype html><html lang="es"><meta charset="utf-8"><title>Página no encontrada</title><meta name="robots" content="noindex"><body style="font-family:system-ui;padding:40px"><h1>Página no encontrada</h1><p><a href="/">Ir al inicio</a></p></body></html>', encoding="utf-8")
 _ex = [f.stem for f in OUT.glob("*.txt") if re.fullmatch(r"[0-9a-f]{32}", f.stem)]
@@ -251,4 +262,17 @@ for _p in PAISES:
                     t = q.read_text(encoding="utf-8")
                     if _pre in t: q.write_text(t.replace(_pre, "/img/"), encoding="utf-8")
             shutil.rmtree(_d / "img")
+# ---------------------------------------------------------------- Sony (solo pantallas): se quitan los enlaces a páginas que esa marca no tiene
+def _podar(OUT_):
+    n = 0
+    for d in [q for q in OUT_.rglob("sony") if q.is_dir()]:
+        for f in d.rglob("index.html"):
+            t = f.read_text(encoding="utf-8"); o = t
+            def _ok(u): q = OUT_ / u.lstrip("/"); return q.exists() or (q / "index.html").exists()
+            t = re.sub(r'<li><a [^>]*href="(/[^"#?]*)"[^>]*>(?:(?!</a>).)*</a></li>', lambda m: m.group(0) if _ok(m.group(1)) else "", t, flags=re.S)
+            t = re.sub(r'<a [^>]*href="(/[^"#?]*)"[^>]*>(?:(?!</a>).)*</a>', lambda m: m.group(0) if _ok(m.group(1)) else "", t, flags=re.S)
+            if t != o: f.write_text(t, encoding="utf-8"); n += 1
+    return n
+print("Sony: páginas podadas", _podar(OUT))
+import cst_plantillas; cst_plantillas.aplicar(OUT)      # 5 plantillas de página distintas
 print(len(PAISES), "países;", len(URLS), "páginas internacionales; clave IndexNow", key)

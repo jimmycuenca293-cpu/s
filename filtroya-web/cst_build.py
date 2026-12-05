@@ -1882,7 +1882,7 @@ if __name__ == "__main__":
         for f_ in (pathlib.Path(__file__).parent / "cst_flags").glob("*.svg"): shutil.copy(f_, OUT / "img" / "flags" / f_.name)
     for m in BRANDS_ORDER:
         for suf in ("", "-blanco"): shutil.copy(pathlib.Path(__file__).parent / "cst_logos" / f"{m}{suf}.png", OUT / "img" / "logos" / f"{m}{suf}.png")
-    for m in BRANDS_ORDER: build_marca(m); build_sintomas(m); build_zonas_marca(m); (CFG.get("busquedas") and (_CHL.build_busquedas(globals(), m), _CHL.build_extra(globals(), m))); build_guia(m); build_blog(m); build_glosario(m); build_legal(m); build_terminos(m)
+    for m in BRANDS_ORDER: build_marca(m); build_sintomas(m); build_zonas_marca(m); (CFG.get("busquedas") and (_CHL.build_busquedas(globals(), m), any(not e.startswith("tv-") for e in M[m]["equipos"]) and _CHL.build_extra(globals(), m))); build_guia(m); build_blog(m); build_glosario(m); build_legal(m); build_terminos(m)
     if TVX:
         for m in BRANDS_ORDER:
             if _tvb(m): build_tv_extra(m)
