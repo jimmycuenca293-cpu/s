@@ -162,6 +162,51 @@ for p in PAISES:
         n = re.sub(r"<h1>Servicio Técnico Samsung en ", "<h1>Centro de Reparación Samsung en ", t, count=1)
         if n != t: f.write_text(n, encoding="utf-8")
 
+# ---------------------------------------------------------------- SEO de cada ubicación: todas las marcas, preguntas del lugar, red de países y ciudades
+_BN = {b: _M[b]["nombre"] for b in _BO}
+_UBIC = [(p, c) for p in PAISES for c in p[3]]
+def _base(p, c): return CU(p, c)
+for p, c in _UBIC:
+    f = DIRP(p, c) / "index.html"; t = f.read_text(encoding="utf-8"); nm = c[1]; base = _base(p, c)
+    if "id=\"marcas-centro\"" in t: continue
+    burl = {b: (base if b == "samsung" else f"{base}{b}/") for b in _BO}
+    marcas = "".join(f'<a class="card l" href="{burl[b]}"><span class="t">Reparación {esc(_BN[b])} en {esc(nm)}</span><br><small>Técnico a domicilio, fallas, códigos de error y garantía {esc(_BN[b])}</small></a>' for b in _BO)
+    sec_marcas = (f'<section class="s alt" id="marcas-centro"><div class="w"><h2>Centro de reparación en {esc(nm)} para todas las marcas</h2>'
+                  f'<p>Reparamos a domicilio en {esc(nm)} equipos de {esc(jn([_BN[b] for b in _BO]))}. Cada marca tiene su propia página en {esc(nm)} con sus equipos, fallas frecuentes, códigos de error y zonas de atención.</p>'
+                  f'<div class="g c3">{marcas}</div></div></section>')
+    otras = [q for q in _UBIC if q[1][1] != nm]
+    reds = "".join(f'<li><a href="{_base(q[0], q[1])}">{fl(q[0][0], 21, 14)}Centro de reparación en {esc(q[1][1])}, {esc(q[0][1])}</a></li>' for q in otras)
+    ciudades_pais = [x[1] for x in p[3] if x[1] != nm]
+    mismo = (f" También atendemos en {esc(jn(ciudades_pais))}." if ciudades_pais else "")
+    faqs = [(f"¿Qué marcas reparan en {nm}?", f"Reparamos a domicilio en {nm} equipos de {jn([_BN[b] for b in _BO])}. Entra a la página de tu marca para ver los equipos y las fallas más comunes."),
+            (f"¿Cómo pido un técnico a domicilio en {nm}?", f"Escríbenos por WhatsApp con la marca, el modelo, lo que le pasa al equipo y tu zona de {nm}. Coordinamos el día y la franja, el técnico revisa el equipo en tu casa y te da el valor antes de reparar."),
+            (f"¿Qué electrodomésticos reparan en {nm}?", f"{eqtxt('x').capitalize()}, según la marca. En la página de cada marca verás los equipos disponibles en {nm}."),
+            (f"¿Son servicio técnico oficial o autorizado de alguna marca en {nm}?", "No. Somos un centro de reparación independiente: no somos ninguna de las marcas ni un servicio oficial. Si tu equipo está en garantía de fábrica, consulta primero con la marca o con la tienda donde lo compraste."),
+            (f"¿Reparan equipos que ya no tienen garantía en {nm}?", f"Sí. Revisamos el equipo, te explicamos la causa y, si conviene repararlo, te damos el valor antes de empezar. Atendemos {nm} y {p[1]}.{mismo}"),
+            (f"¿Cuánto cuesta una reparación en {nm}?", "Depende del equipo, la marca y la falla. El técnico diagnostica en tu casa y te da el valor antes de reparar; si no te conviene, no pagas la reparación.")]
+    sec_faq = (f'<section class="s" id="preguntas-centro"><div class="w"><h2>Preguntas sobre el centro de reparación en {esc(nm)}</h2>{faq_html(faqs)}</div></section>'
+               f'<section class="s alt" id="red-centro"><div class="w"><h2>Centro de reparación en otros países y ciudades</h2><p>Si estás en otro país o ciudad, elige tu ubicación:</p><ul style="columns:280px;column-gap:24px;padding-left:18px">{reds}</ul><p><a href="/paises/">Ver todos los países y marcas</a></p></div></section>')
+    # las marcas, antes de "Especialistas"; preguntas y red, antes del cierre de <main>
+    i = t.find("<h2>Especialistas en equipos")
+    if i >= 0:
+        j = t.rfind("<section", 0, i); t = t[:j] + sec_marcas + t[j:]
+    else:
+        t = t.replace("</main>", sec_marcas + "</main>", 1)
+    t = t.replace("</main>", sec_faq + "</main>", 1)
+    ld_marcas = {"@type": "ItemList", "name": f"Marcas que reparamos en {nm}", "itemListElement": [{"@type": "ListItem", "position": i_ + 1, "name": f"Reparación {_BN[b]} en {nm}", "url": DOM + burl[b]} for i_, b in enumerate(_BO)]}
+    nuevas = faq_ld(faqs)["mainEntity"]; hecho = [False]
+    def _unir(mm):
+        try: j_ = json.loads(mm.group(1))
+        except Exception: return mm.group(0)
+        g = j_.get("@graph") or [j_]
+        for x in g:
+            if x.get("@type") == "FAQPage" and not hecho[0]: x["mainEntity"] = list(x.get("mainEntity", [])) + nuevas; hecho[0] = True
+        if not hecho[0] and "@graph" in j_: j_["@graph"] = g + [faq_ld(faqs), ld_marcas]; hecho[0] = True
+        elif hecho[0] and "@graph" in j_ and ld_marcas not in j_["@graph"]: j_["@graph"] = g + [ld_marcas]
+        return '<script type="application/ld+json">' + json.dumps(j_, ensure_ascii=False) + "</script>"
+    t = re.sub(r'<script type="application/ld\+json">(.*?)</script>', _unir, t, flags=re.S)
+    f.write_text(t, encoding="utf-8")
+
 # ---------------------------------------------------------------- sitemaps, robots, llms, 404, clave IndexNow
 sm_urls = "".join(f"<url><loc>{DOM}{u}</loc><lastmod>{HOY}</lastmod><priority>{pr}</priority></url>" for u, pr in URLS)
 (OUT / "sitemap-principal.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm_urls}</urlset>')

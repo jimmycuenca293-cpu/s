@@ -98,7 +98,7 @@ for _m in BRANDS_ORDER:
     if _tv: TVFOTO[_m] = _tv[0]; POOLS[_m] = [f for f in POOLS[_m] if f not in _tv]
 def _tvtipo(f): return "qled" if "qled" in f.name else "oled" if "oled" in f.name else "led"
 KW = {"neveras": r"nevera|refriger|french|side-by-side|family", "lavadoras": r"lavadora", "secadoras": r"secadora", "aires": r"(?<!frigid)aire|windfree",
-      "cocinas": r"estufa|horno|cocina", "lavavajillas": r"lavavajillas", "centro-lavado": r"centro-lavado|torre|washtower", "batidoras": r"batidora", "microondas": r"microondas", "tv-led": r"televisor|\btv\b|pantalla", "tv-qled": r"televisor|\btv\b|pantalla", "tv-oled": r"televisor|\btv\b|pantalla", "_gente": r"tecnico|asesora|recepcion|equipo|saluda|agente|secretaria"}
+      "cocinas": r"estufa|horno|cocina", "lavavajillas": r"lavavajillas", "centro-lavado": r"centro-lavado|torre|washtower", "batidoras": r"batidora", "microondas": r"microondas", "tv-led": r"televisor|\btv\b|pantalla", "tv-qled": r"televisor|\btv\b|pantalla", "tv-oled": r"televisor|\btv\b|pantalla", "_gente": r"tecnico|asesora|recepcion|equipo|saluda|agente|secretaria|repuesto"}
 import collections
 USO = collections.Counter()
 def copia(m, f):
@@ -119,7 +119,12 @@ def alt_de(m, f, extra=""):
     _ok = {"Refrigeradora": {"side by side", "french door", "con congelador arriba", "inverter", "con dispensador", "Family Hub", "abierta por dentro"}, "Lavadora": {"de carga frontal", "de carga superior"}, "Secadora": {"de carga frontal", "de carga superior"},
            "Centro de lavado": set(), "Aire acondicionado": {"inverter", "WindFree"}, "Cocina": set(), "Horno empotrado": {"empotrado"}, "Lavavajillas": set(), "Microondas": set(), "Batidora de pedestal": set()}
     rasgos = [r_ for r_ in rasgos if r_ in _ok.get(eq, set())]
-    gente = re.search(r"tecnico|asesora|recep|agente|equipo-de|taller|secretaria|mostrador|cliente|servicio-centro|banner", n)
+    gente = re.search(r"tecnico|asesora|recep|agente|equipo-de|taller|secretaria|mostrador|cliente|servicio-centro|banner|repuesto", n)
+    _esp = None
+    if re.search(r"repuesto-bomba", n): gente = None; _esp = f"Bomba de drenaje de lavadora {N}: repuesto que revisamos y cambiamos en {ciu}"
+    elif re.search(r"repuesto-filtro-de-pelusa", n): gente = None; _esp = f"Filtro de pelusa de lavadora {N}: repuesto y limpieza en {ciu}"
+    elif re.search(r"herramientas", n): gente = None; _esp = f"Caja de herramientas del técnico {N} para reparaciones a domicilio en {ciu}"
+    elif re.search(r"taller-reparacion", n): gente = None; _esp = f"Técnico {N} reparando una pantalla en el taller de servicio de {ciu}"
     if gente:
         if re.search(r"banner", n): t = f"Servicio técnico {N} a domicilio en {ciu}"
         elif re.search(r"asesora|recep|mostrador|agente|secretaria|telefono|oficina", n): t = f"Asesora de atención al cliente de {N} coordinando una visita en {ciu}"
@@ -131,6 +136,7 @@ def alt_de(m, f, extra=""):
     elif eq: t = (f"Servicio técnico de {eq.lower()} {N} {' '.join(rasgos)} en {ciu}" if CFG.get("busquedas") else f"{eq} {N} {' '.join(rasgos)} que reparamos en {ciu}").replace("  ", " ").replace(" abierta por dentro", " abierto por dentro" if CFG["nev"][1] == "refrigerador" and eq == "Refrigeradora" else " abierta por dentro")
     else: t = f"Equipos {N} en {ciu}"
     if CFG.get("busquedas") and gente and not t.startswith("Servicio técnico"): t += f": servicio técnico {N} a domicilio" + ("" if f"en {ciu}" in t else f" en {ciu}")
+    if _esp: t = _esp
     return esc(re.sub(r"\s+", " ", LOC(t)).strip())
 def elegir(m, clave, cuantas=2, equipo=None, para=None):
     p = POOLS[m]
