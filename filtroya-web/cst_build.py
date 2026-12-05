@@ -98,7 +98,7 @@ for _m in BRANDS_ORDER:
     if _tv: TVFOTO[_m] = _tv[0]; POOLS[_m] = [f for f in POOLS[_m] if f not in _tv]
 def _tvtipo(f): return "qled" if "qled" in f.name else "oled" if "oled" in f.name else "led"
 KW = {"neveras": r"nevera|refriger|french|side-by-side|family", "lavadoras": r"lavadora", "secadoras": r"secadora", "aires": r"(?<!frigid)aire|windfree",
-      "cocinas": r"estufa|horno|cocina", "lavavajillas": r"lavavajillas", "centro-lavado": r"centro-lavado|torre|washtower", "batidoras": r"batidora", "microondas": r"microondas", "tv-led": r"televisor|\btv\b|pantalla", "tv-qled": r"televisor|\btv\b|pantalla", "tv-oled": r"televisor|\btv\b|pantalla", "_gente": r"tecnico|asesora|recepcion|equipo|saluda|agente|secretaria|repuesto"}
+      "cocinas": r"estufa|horno|cocina", "lavavajillas": r"lavavajillas", "centro-lavado": r"centro-lavado|torre|washtower", "batidoras": r"batidora", "microondas": r"microondas", "tv-led": r"televisor|\btv\b|pantalla", "tv-qled": r"televisor|\btv\b|pantalla", "tv-oled": r"televisor|\btv\b|pantalla", "_gente": r"tecnico|asesora|recepcion|equipo|saluda|agente|secretaria"}
 import collections
 USO = collections.Counter()
 def copia(m, f):
@@ -1724,7 +1724,7 @@ def fotos_extra():
             _pri = CFG.get("fotos_prioridad", ())
             _mas = bool(CFG.get("fotos_gente_mas"))      # centrodereparacion.com: más fotos, solo de personas de servicio (nada de electrodomésticos sueltos)
             if _mas:
-                cand = sorted([f for f in cand if rg.search(f.name)], key=lambda f: (USO[f], hh(f)))[:6]
+                cand = sorted([f for f in cand if re.search(r"tecnico|asesora|recepcion|agente|secretaria|equipo-de|saluda|cliente", f.name) and not re.search(r"repuesto|herramienta|producto", f.name)], key=lambda f: (USO[f], hh(f)))[:6]      # solo personas de servicio
             elif _pri:
                 pr_ = sorted([f for f in cand if f.stem in _pri], key=lambda f: (USO[f], hh(f))); ot_ = sorted([f for f in cand if f.stem not in _pri], key=lambda f: (USO[f], hh(f)))
                 cand = (pr_[:2] + ot_[:1] + pr_[2:] + ot_[1:])[:3]
