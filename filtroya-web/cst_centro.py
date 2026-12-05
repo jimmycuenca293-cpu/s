@@ -151,6 +151,17 @@ for p in PAISES:
         t = re.sub(r'(<meta property="og:description" content=")[^"]*"', lambda m: m.group(1) + esc(de) + '"', t, count=1)
         f.write_text(t, encoding="utf-8")
 
+# ---------------------------------------------------------------- identidad de marca en todo el sitio: la cabecera dice "Centro de Reparación" y la portada de cada ubicación también
+for q in OUT.rglob("index.html"):
+    t = q.read_text(encoding="utf-8")
+    n = t.replace("<span>Servicio Técnico<small>", "<span>Centro de Reparación<small>")
+    if n != t: q.write_text(n, encoding="utf-8")
+for p in PAISES:
+    for c in p[3]:
+        f = DIRP(p, c) / "index.html"; t = f.read_text(encoding="utf-8")
+        n = re.sub(r"<h1>Servicio Técnico Samsung en ", "<h1>Centro de Reparación Samsung en ", t, count=1)
+        if n != t: f.write_text(n, encoding="utf-8")
+
 # ---------------------------------------------------------------- sitemaps, robots, llms, 404, clave IndexNow
 sm_urls = "".join(f"<url><loc>{DOM}{u}</loc><lastmod>{HOY}</lastmod><priority>{pr}</priority></url>" for u, pr in URLS)
 (OUT / "sitemap-principal.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm_urls}</urlset>')
