@@ -371,7 +371,7 @@ if os.environ.get("CST_INTL"):
 
 if os.environ.get("CST_INTL") and CENTRO:
     CFG = {k: v for k, v in CFG.items() if k != "solo_marca"}
-    CFG = dict(CFG, nombre=f"Centro de Reparación {CFG['ciudad']}", fotos_prioridad=set(), excluir_fotos=set(CFG.get("excluir_fotos", ())) | {"tecnico-autorizado-nevera", "tecnico-domicilio-furgon", "tecnico-servicio-nevera", "banner-frigidaire-cocina"})
+    CFG = dict(CFG, nombre=f"Centro de Reparación {CFG['ciudad']}", fotos_prioridad=set(), fotos_gente_mas=True, excluir_fotos=set(CFG.get("excluir_fotos", ())) | {"tecnico-autorizado-nevera", "tecnico-domicilio-furgon", "tecnico-servicio-nevera", "banner-frigidaire-cocina"})
 if os.environ.get("CST_INTL") and MARCA_I in ("whirlpool", "mabe", "electrolux", "haceb", "samsung") and (MARCA_I != "samsung" or os.environ.get("CST_LATAM")):
     # marcas nuevas del sitio internacional: sin listas de fotos heredadas de otra marca; Samsung excluye las fotos cuyo rótulo dice «autorizado»
     CFG = dict(CFG, fotos_prioridad=set(), excluir_fotos=set(CFG.get("excluir_fotos", ())) | ({"tecnico-autorizado-nevera", "tecnico-domicilio-furgon"} if MARCA_I == "samsung" else set()))

@@ -1716,7 +1716,10 @@ def fotos_extra():
             if not cand: continue
             hh = lambda f: hashlib.md5((str(p) + f.name).encode()).hexdigest()
             _pri = CFG.get("fotos_prioridad", ())
-            if _pri:
+            _mas = bool(CFG.get("fotos_gente_mas"))      # centrodereparacion.com: más fotos, solo de personas de servicio (nada de electrodomésticos sueltos)
+            if _mas:
+                cand = sorted([f for f in cand if rg.search(f.name)], key=lambda f: (USO[f], hh(f)))[:6]
+            elif _pri:
                 pr_ = sorted([f for f in cand if f.stem in _pri], key=lambda f: (USO[f], hh(f))); ot_ = sorted([f for f in cand if f.stem not in _pri], key=lambda f: (USO[f], hh(f)))
                 cand = (pr_[:2] + ot_[:1] + pr_[2:] + ot_[1:])[:3]
             else: cand = sorted(cand, key=lambda f: (USO[f], hh(f)))[:3]
@@ -1736,6 +1739,10 @@ def fotos_extra():
             base_ = 2 if (len(partes) > 1 and 'class="trust"' in partes[1]) else 1   # en la portada, después del selector de equipos
             pos = sorted({min(base_, n - 1), min(max(base_ + 3, n // 2), n - 1)}) if len(figs) > 2 else [min(base_, n - 1)]
             trozos = [figs[:2], figs[2:]] if len(pos) > 1 else [figs]
+            if _mas:      # franjas de 2 fotos repartidas cada 3 secciones a lo largo de la página
+                pos = sorted({min(base_ + 3 * i_, n - 1) for i_ in range(0, (len(figs) + 1) // 2)})
+                trozos = [figs[i_ * 2:i_ * 2 + 2] for i_ in range(len(pos))]
+                if len(figs) > 2 * len(pos): trozos[-1] = trozos[-1] + figs[2 * len(pos):]
             ins = {pp: franja(fs) for pp, fs in zip(pos, trozos) if fs}
             nuevo = ""
             for k_, parte in enumerate(partes):
