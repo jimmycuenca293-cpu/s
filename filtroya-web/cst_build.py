@@ -796,6 +796,7 @@ def bloque_mant_inst(m, e):
 
 def fotos_eq(m, e, usadas):
     """Fotos completas (sin recortar) del tipo de equipo, de esa marca, que aún no se usaron en la página."""
+    if CFG.get("fotos_gente_mas"): return ""      # centrodereparacion.com: nada de electrodomésticos sueltos; solo personas de servicio (fotos_extra)
     rx = re.compile(KW.get(e, "zzzz")); out = []
     for f in POOLS[m]:
         if rx.search(f.name) and copia(m, f) not in usadas: out.append(f)
@@ -1771,7 +1772,7 @@ def quitar_fotos_repetidas():
             p.write_text(t[:mi] + c + t[mf:], encoding="utf-8")
 def repartir_fotos():
     """Segunda pasada (Guayaquil): cada foto de la marca que aún no aparece en ninguna página se coloca, completa, en una franja de la página que le corresponde."""
-    if not CFG.get("sin_recorte"): return
+    if not CFG.get("sin_recorte") or CFG.get("fotos_gente_mas"): return
     for m in BRANDS_ORDER:
         carp = OUT / ("samsung" if m == "samsung" else m)
         paginas_m = [OUT / "index.html"] if m == ROOTM else [carp / "index.html"]
