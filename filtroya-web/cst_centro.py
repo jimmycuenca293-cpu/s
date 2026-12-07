@@ -289,7 +289,7 @@ def _pureza(OUT_):
             try: j_ = json.loads(mm.group(1))
             except Exception: return mm.group(0)
             def lim(x):
-                if isinstance(x, dict): return {k: ([y for y in v if not (isinstance(y, str) and re.match(r"Servicio técnico ", y) and y != f"Servicio técnico {propia}")] if k == "knowsAbout" and isinstance(v, list) else lim(v)) for k, v in x.items()}
+                if isinstance(x, dict): return {k: ([y for y in v if not (isinstance(y, str) and ((re.match(r"Servicio técnico ", y) and y != f"Servicio técnico {propia}") or (re.match(r"(Reparación|Instalación) de pantallas", y) and (marca or "samsung") not in ("samsung", "lg", "sony"))))] if k == "knowsAbout" and isinstance(v, list) else lim(v)) for k, v in x.items()}
                 if isinstance(x, list): return [lim(y) for y in x]
                 return x
             return '<script type="application/ld+json">' + json.dumps(lim(j_), ensure_ascii=False) + "</script>"
