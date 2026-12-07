@@ -118,7 +118,7 @@ for p_ in PAISES:
         nm_ = c_[1]; base_ = CU(p_, c_); BL_ = list(_BO) + (["sony"] if _tv(p_, c_) else [])
         bu_ = {b: (base_ if b == "samsung" else f"{base_}{b}/") for b in BL_}
         cards_ = "".join(card(bu_[b], f"Servicio técnico {(_M[b]['nombre'] if b in _M else 'Sony')} en {nm_}", "Pantallas y televisores" if b == "sony" else "Fallas, códigos de error, garantía y zonas") for b in BL_)
-        tv_ = (f"<p>En {esc(nm_)} también reparamos televisores y pantallas Samsung, LG y Sony.</p>" if _tv(p_, c_) else f"<p>En {esc(nm_)} no reparamos televisores. Ese servicio está solo en Costa Rica y en Valledupar.</p>")
+        tv_ = (f"<p>En {esc(nm_)} también reparamos televisores y pantallas Samsung, LG y Sony.</p>" if _tv(p_, c_) else f"<p>En {esc(nm_)} no reparamos televisores.</p>")
         pagina(f"{base_}marcas/", f"Marcas que reparamos en {nm_} | Centro de Reparación", f"Elige tu marca en {nm_}: cada marca tiene su propia página de servicio técnico a domicilio.",
                f"Marcas que reparamos en {nm_}", f"Cada marca tiene su propia página en {esc(nm_)}.", sec(f"Elige la marca de tu equipo en {esc(nm_)}", f'<div class="g c3">{cards_}</div>{tv_}')
                + sec("Preguntas frecuentes", faq_html([(f"¿Por qué cada marca tiene su página en {nm_}?", "Porque cada marca tiene sus propios modelos, códigos de error y fallas frecuentes. En la página de tu marca encuentras solo lo que aplica a tu equipo."),
@@ -206,7 +206,7 @@ for p, c in _UBIC:
         "".join(f'<a class="pill" href="{_base(q[0], q[1])}">{esc(q[1][1])}</a>' for q in g[1]) + '</p></div>'
         for pn, g in _gr.items())
     ciudades_pais = [x[1] for x in p[3] if x[1] != nm]
-    mismo = (f" También atendemos en {esc(jn(ciudades_pais))}." if ciudades_pais else "")
+    mismo = ""
     faqs = [(f"¿Cómo pido un técnico Samsung a domicilio en {nm}?", f"Escríbenos por WhatsApp con el modelo, lo que le pasa al equipo y tu zona de {nm}. Coordinamos el día y la franja, el técnico revisa el equipo en tu casa y te da el valor antes de reparar."),
             (f"¿Qué equipos Samsung reparan en {nm}?", f"{eqtxt('x').capitalize()}{' y, además, televisores y pantallas' if _tv(p, c) else ''}, de la marca Samsung."),
             (f"¿Reparan televisores Samsung en {nm}?", (f"Sí. En {nm} reparamos televisores y pantallas Samsung LED, QLED, Neo QLED y OLED, y también hacemos instalación y mantenimiento de pantallas." if _tv(p, c) else f"No. En {nm} reparamos electrodomésticos Samsung, pero no televisores.")),
@@ -330,6 +330,8 @@ def _aislar(OUT_):
         t = re.sub(r'<link rel="alternate" hreflang="[^"]*" href="[^"]*">', "", t)
         if '<nav class="chips" aria-label="Menú">' in t and 'Todos los países' in t:       # páginas /marcas/: sin menú ni pie con países
             t = re.sub(r'<nav class="chips" aria-label="Menú">.*?</nav>', "", t, count=1, flags=re.S)
+            _b = "/" + str(f.parent.relative_to(OUT_)).replace("\\", "/")[:-len("marcas")]
+            t = t.replace('<a class="logo" href="/">', f'<a class="logo" href="{_b}">', 1)
             t = re.sub(r'<div><h3>Países</h3><ul>.*?</ul></div>', "", t, count=1, flags=re.S)
             t = re.sub(r'"areaServed":\[\{"@type": ?"Country".*?\}\]', '"areaServed": []', t, count=1)
         if t != o: f.write_text(t, encoding="utf-8"); n += 1
