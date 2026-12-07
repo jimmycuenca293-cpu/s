@@ -199,7 +199,13 @@ for p, c in _UBIC:
                   f'<div class="g c3">{marcas}</div>{tvs}</div></section>')
     sec_marcas = ""      # una página de Samsung habla solo de Samsung: las demás marcas viven en su propia página y en /marcas/
     otras = [q for q in _UBIC if q[1][1] != nm]
-    reds = "".join(f'<li><a href="{_base(q[0], q[1])}">{fl(q[0][0], 21, 14)}Servicio técnico Samsung en {esc(q[1][1])}, {esc(q[0][1])}</a></li>' for q in otras)
+    _gr = {}
+    for q in otras:
+        _gr.setdefault(q[0][1], [q[0], []])[1].append(q)
+    reds = "".join(
+        f'<div class="redpais"><h3>{fl(g[0][0], 21, 14)}{esc(pn)}</h3><p>' +
+        "".join(f'<a class="pill" href="{_base(q[0], q[1])}">{esc(q[1][1])}</a>' for q in g[1]) + '</p></div>'
+        for pn, g in _gr.items())
     ciudades_pais = [x[1] for x in p[3] if x[1] != nm]
     mismo = (f" También atendemos en {esc(jn(ciudades_pais))}." if ciudades_pais else "")
     faqs = [(f"¿Cómo pido un técnico Samsung a domicilio en {nm}?", f"Escríbenos por WhatsApp con el modelo, lo que le pasa al equipo y tu zona de {nm}. Coordinamos el día y la franja, el técnico revisa el equipo en tu casa y te da el valor antes de reparar."),
@@ -209,7 +215,7 @@ for p, c in _UBIC:
             (f"¿Reparan equipos Samsung que ya no tienen garantía en {nm}?", f"Sí. Revisamos el equipo, te explicamos la causa y, si conviene repararlo, te damos el valor antes de empezar. Atendemos {nm} y {p[1]}.{mismo}"),
             (f"¿Cuánto cuesta reparar un equipo Samsung en {nm}?", "Depende del equipo y la falla. El técnico diagnostica en tu casa y te da el valor antes de reparar; si no te conviene, no pagas la reparación.")]
     sec_faq = (f'<section class="s" id="preguntas-centro"><div class="w"><h2>Preguntas sobre el servicio técnico Samsung en {esc(nm)}</h2>{faq_html(faqs)}</div></section>'
-               f'<section class="s alt" id="red-centro"><div class="w"><h2>Servicio técnico Samsung en otros países y ciudades</h2><p>Si estás en otro país o ciudad, elige tu ubicación:</p><ul style="columns:280px;column-gap:24px;padding-left:18px">{reds}</ul><p><a href="/paises/">Ver todos los países y marcas</a></p></div></section>')
+               f'<section class="s alt" id="red-centro"><div class="w"><h2>Servicio técnico Samsung en otros países y ciudades</h2><p>Elige tu país y ciudad para ver el servicio técnico Samsung más cercano:</p><style>.redpais{{margin:0 0 14px}}.redpais h3{{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:1.05rem}}.redpais .pill{{display:inline-block;margin:0 8px 8px 0;text-decoration:none}}</style><div class="redgrid">{reds}</div><p><a href="/paises/">Ver todos los países y marcas</a></p></div></section>')
     # las marcas, antes de "Especialistas"; preguntas y red, antes del cierre de <main>
     i = t.find("<h2>Especialistas en equipos")
     if i >= 0:
