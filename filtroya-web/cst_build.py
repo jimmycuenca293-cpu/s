@@ -543,7 +543,7 @@ def _enlaces_pro(m, path, chips_b, nm, url):
     if nm: ext.append((nm, url, f"Información general de la marca {N}."))
     externo = sec("Recursos oficiales y sitios de interés", "<ul class=\"ext\">" + "".join(f'<li><a href="{u}" target="_blank" rel="noopener">{esc(n)}</a><span>{esc(dsc)}</span></li>' for n, u, dsc in ext) + "</ul><p><small>Se abren en otra pestaña. Son sitios externos que no son nuestros; los enlazamos solo como información.</small></p>")
     otros = ""
-    if CFG.get("intl"):      # solo ciudades del mismo país; nunca enlaces a otros países
+    if False:      # sin enlaces a otras ubicaciones
         from cst_sitio import INTL_PAISES, DOM_INTL
         _pre = CFG["prefijo"]
         _en = lambda rp, pn: _pre == rp or _pre.startswith(rp + "/") or (_pre == "" and pn == CFG["pais"])   # el sitio raíz pertenece a su país

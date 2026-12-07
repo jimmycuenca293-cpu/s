@@ -192,8 +192,7 @@ for p, c in _UBIC:
         tvs = (f'<h3>Reparación de televisores y pantallas en {esc(nm)}</h3><p>En {esc(nm)} también reparamos televisores y pantallas LED, QLED, Mini LED y OLED: no enciende, imagen oscura, líneas, sin sonido, HDMI o Wi-Fi. '
                f'Instalación y mantenimiento de pantallas incluidos.</p><p>' + "".join(f'<a class="pill" href="{u}reparacion-de-pantallas/">Pantallas {n} en {esc(nm)}</a>' for n, u in _pl) + '</p>')
     else:
-        tvs = (f'<p><b>Televisores:</b> en {esc(nm)} no reparamos televisores ni pantallas. Ese servicio está disponible solo en '
-               f'<a href="/{"" if ROOT == ("costa-rica", "") else "costa-rica/"}">Costa Rica</a> y en <a href="/colombia/valledupar/">Valledupar, Colombia</a>.</p>')
+        tvs = f'<p><b>Televisores:</b> en {esc(nm)} no reparamos televisores ni pantallas.</p>'
     sec_marcas = (f'<section class="s alt" id="marcas-centro"><div class="w"><h2>Centro de reparación en {esc(nm)} para todas las marcas</h2>'
                   f'<p>Reparamos a domicilio en {esc(nm)} equipos de {esc(jn([_BN[b] for b in _BO]))}. Cada marca tiene su propia página en {esc(nm)} con sus equipos, fallas frecuentes, códigos de error y zonas de atención.</p>'
                   f'<div class="g c3">{marcas}</div>{tvs}</div></section>')
@@ -210,12 +209,11 @@ for p, c in _UBIC:
     mismo = (f" También atendemos en {esc(jn(ciudades_pais))}." if ciudades_pais else "")
     faqs = [(f"¿Cómo pido un técnico Samsung a domicilio en {nm}?", f"Escríbenos por WhatsApp con el modelo, lo que le pasa al equipo y tu zona de {nm}. Coordinamos el día y la franja, el técnico revisa el equipo en tu casa y te da el valor antes de reparar."),
             (f"¿Qué equipos Samsung reparan en {nm}?", f"{eqtxt('x').capitalize()}{' y, además, televisores y pantallas' if _tv(p, c) else ''}, de la marca Samsung."),
-            (f"¿Reparan televisores Samsung en {nm}?", (f"Sí. En {nm} reparamos televisores y pantallas Samsung LED, QLED, Neo QLED y OLED, y también hacemos instalación y mantenimiento de pantallas." if _tv(p, c) else f"No. En {nm} reparamos electrodomésticos Samsung, pero no televisores. El servicio de televisores y pantallas está disponible solo en Costa Rica y en Valledupar, Colombia.")),
+            (f"¿Reparan televisores Samsung en {nm}?", (f"Sí. En {nm} reparamos televisores y pantallas Samsung LED, QLED, Neo QLED y OLED, y también hacemos instalación y mantenimiento de pantallas." if _tv(p, c) else f"No. En {nm} reparamos electrodomésticos Samsung, pero no televisores.")),
             (f"¿Son servicio técnico oficial o autorizado de Samsung en {nm}?", "No. Somos un centro de reparación independiente: no somos Samsung ni un servicio oficial. Si tu equipo está en garantía de fábrica, consulta primero con Samsung o con la tienda donde lo compraste."),
             (f"¿Reparan equipos Samsung que ya no tienen garantía en {nm}?", f"Sí. Revisamos el equipo, te explicamos la causa y, si conviene repararlo, te damos el valor antes de empezar. Atendemos {nm} y {p[1]}.{mismo}"),
             (f"¿Cuánto cuesta reparar un equipo Samsung en {nm}?", "Depende del equipo y la falla. El técnico diagnostica en tu casa y te da el valor antes de reparar; si no te conviene, no pagas la reparación.")]
-    sec_faq = (f'<section class="s" id="preguntas-centro"><div class="w"><h2>Preguntas sobre el servicio técnico Samsung en {esc(nm)}</h2>{faq_html(faqs)}</div></section>'
-               f'<section class="s alt" id="red-centro"><div class="w"><h2>Servicio técnico Samsung en otros países y ciudades</h2><p>Elige tu país y ciudad para ver el servicio técnico Samsung más cercano:</p><style>.redpais{{margin:0 0 14px}}.redpais h3{{display:flex;align-items:center;gap:8px;margin:0 0 8px;font-size:1.05rem}}.redpais .pill{{display:inline-block;margin:0 8px 8px 0;text-decoration:none}}</style><div class="redgrid">{reds}</div><p><a href="/paises/">Ver todos los países y marcas</a></p></div></section>')
+    sec_faq = (f'<section class="s" id="preguntas-centro"><div class="w"><h2>Preguntas sobre el servicio técnico Samsung en {esc(nm)}</h2>{faq_html(faqs)}</div></section>')
     # las marcas, antes de "Especialistas"; preguntas y red, antes del cierre de <main>
     i = t.find("<h2>Especialistas en equipos")
     if i >= 0:
@@ -246,7 +244,7 @@ L = [f"# {NOMBRE}", "> Servicio técnico independiente a domicilio para electrod
 for p in PAISES:
     L.append(f"- [Centro de reparación en {p[1]}]({DOM}{URLP[p[0]]}): {', '.join(c[1] for c in p[3])}; {p[4]}.")
     if len(p[3]) > 1: L += [f"  - [Centro de reparación en {c[1]}]({DOM}{CU(p, c)}): {c[2]}." for c in p[3]]
-L += ["", "Televisores y pantallas: solo en Costa Rica y en Valledupar (Colombia).", f"- [Todos los países]({DOM}/paises/)"]
+L += [""]
 (OUT / "llms.txt").write_text("\n".join(L) + "\n")
 (OUT / "404.html").write_text('<!doctype html><html lang="es"><meta charset="utf-8"><title>Página no encontrada</title><meta name="robots" content="noindex"><body style="font-family:system-ui;padding:40px"><h1>Página no encontrada</h1><p><a href="/">Ir al inicio</a></p></body></html>', encoding="utf-8")
 _ex = [f.stem for f in OUT.glob("*.txt") if re.fullmatch(r"[0-9a-f]{32}", f.stem)]
@@ -315,5 +313,28 @@ def _podar(OUT_):
             if t != o: f.write_text(t, encoding="utf-8"); n += 1
     return n
 print("Sony: páginas podadas", _podar(OUT))
+
+# ---------------------------------------------------------------- aislamiento: cada ubicación no menciona ni enlaza a las demás
+def _aislar(OUT_):
+    import shutil
+    shutil.rmtree(OUT_ / "paises", ignore_errors=True)
+    for p_ in PAISES:
+        if len(p_[3]) > 1 and (OUT_ / p_[0] / "index.html").exists(): (OUT_ / p_[0] / "index.html").unlink()
+    ocultas = ("/paises/",) + tuple(f"/{p_[0]}/" for p_ in PAISES if len(p_[3]) > 1)
+    URLS[:] = [(u, pr) for u, pr in URLS if u not in ocultas]
+    sm = "".join(f"<url><loc>{DOM}{u}</loc><lastmod>{HOY}</lastmod><priority>{pr}</priority></url>" for u, pr in URLS)
+    (OUT_ / "sitemap-principal.xml").write_text(f'<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">{sm}</urlset>')
+    n = 0
+    for f in OUT_.rglob("index.html"):
+        t = f.read_text(encoding="utf-8"); o = t
+        t = re.sub(r'<link rel="alternate" hreflang="[^"]*" href="[^"]*">', "", t)
+        if '<nav class="chips" aria-label="Menú">' in t and 'Todos los países' in t:       # páginas /marcas/: sin menú ni pie con países
+            t = re.sub(r'<nav class="chips" aria-label="Menú">.*?</nav>', "", t, count=1, flags=re.S)
+            t = re.sub(r'<div><h3>Países</h3><ul>.*?</ul></div>', "", t, count=1, flags=re.S)
+            t = re.sub(r'"areaServed":\[\{"@type": ?"Country".*?\}\]', '"areaServed": []', t, count=1)
+        if t != o: f.write_text(t, encoding="utf-8"); n += 1
+    (OUT_ / "llms.txt").write_text(f"# {NOMBRE}\n> Servicio técnico independiente a domicilio para electrodomésticos.\n")
+    return n
+print("Aislamiento: páginas ajustadas", _aislar(OUT))
 import cst_plantillas; cst_plantillas.aplicar(OUT)      # 5 plantillas de página distintas
 print(len(PAISES), "países;", len(URLS), "páginas internacionales; clave IndexNow", key)
