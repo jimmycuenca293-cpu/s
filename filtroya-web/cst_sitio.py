@@ -357,8 +357,8 @@ if os.environ.get("CST_LATAM") and os.environ.get("CST_MARCA") == "samsung": _MA
 CENTRO = bool(os.environ.get("CST_CENTRO"))       # centrodereparacion.com: TODAS las marcas, Samsung Costa Rica en la portada
 if CENTRO:
     MARCA_I = "centro"; _MARCAS_I["centro"] = ("Centro de Reparación", "https://centrodereparacion.com")
-MULTI_PA = bool(os.environ.get("CST_MULTI_PA"))      # serviciodereparacionpanama.com: todas las marcas en Ciudad de Panamá, portada = Electrolux
-if MULTI_PA: _MARCAS_I["centro"] = ("Servicio de Reparación Panamá", "https://serviciodereparacionpanama.com")
+MULTI_PA = bool(os.environ.get("CST_MULTI_PA"))      # servicioreparacionpanama.com: todas las marcas en Ciudad de Panamá, portada = Electrolux
+if MULTI_PA: _MARCAS_I["centro"] = ("Servicio de Reparación Panamá", "https://servicioreparacionpanama.com")
 if RAIZ == "costarica": INTL["i_costarica"] = ("", ""); INTL["i_panama"] = ("panama", "")
 NOMBRE_MARCA_I, DOM_INTL = _MARCAS_I[MARCA_I]
 # países publicados en el sitio internacional: (nombre, ruta, ciudad principal). Se usa para el enlazado entre países y la portada.

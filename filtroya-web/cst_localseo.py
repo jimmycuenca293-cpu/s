@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""SEO local de serviciodereparacionpanama.com: cada subpágina (de cada marca) recibe un bloque propio de
+"""SEO local de servicioreparacionpanama.com: cada subpágina (de cada marca) recibe un bloque propio de
 búsquedas locales (términos que se usan en Ciudad de Panamá), con enlaces internos de la MISMA marca,
 una meta descripción limpia con términos locales y datos estructurados de servicio con la zona.
 Se llama desde cst_panama.py, antes de aplicar las plantillas."""

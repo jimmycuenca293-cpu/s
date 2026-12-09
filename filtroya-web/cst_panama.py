@@ -1,5 +1,5 @@
 # -*- coding: utf-8 -*-
-"""serviciodereparacionpanama.com: todas las marcas en Ciudad de Panamá; la portada es Electrolux.
+"""servicioreparacionpanama.com: todas las marcas en Ciudad de Panamá; la portada es Electrolux.
 Se ejecuta DESPUÉS de cst_build.py (CST_CENTRO=1 CST_MULTI_PA=1 CST_SITIO=i_panama).
 Uso:  python3 cst_panama.py <carpeta_de_salida> [token_search_console,...]"""
 import html, json, pathlib, re, secrets, sys, datetime
