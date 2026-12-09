@@ -599,7 +599,7 @@ def uni(sing, N, a):
 def bajar(t):
     # no bajar a minúscula si empieza con un código/sigla (OE, F5E1, UE, Er FF...)
     return t if (len(t) > 1 and t[1].isupper()) or t[:2] in ("OE", "IE", "UE") or re.match(r"[A-Z]\d", t) or re.match(r"[A-Z]{1,3}[a-z]?\d", t) else t[0].lower() + t[1:]
-ROOTM = CFG.get("solo_marca", "samsung")   # marca cuya portada es la raíz del sitio
+ROOTM = CFG.get("solo_marca") or CFG.get("raiz_marca") or "samsung"   # marca cuya portada es la raíz del sitio
 def base(m): return "/" if m == ROOTM else f"/{m}/"
 def pathb(m, s): return (f"/samsung/{s}/" if m == "samsung" else f"/{m}/{s}/")
 def nom(m): return M[m]["nombre"]

@@ -357,6 +357,8 @@ if os.environ.get("CST_LATAM") and os.environ.get("CST_MARCA") == "samsung": _MA
 CENTRO = bool(os.environ.get("CST_CENTRO"))       # centrodereparacion.com: TODAS las marcas, Samsung Costa Rica en la portada
 if CENTRO:
     MARCA_I = "centro"; _MARCAS_I["centro"] = ("Centro de Reparación", "https://centrodereparacion.com")
+MULTI_PA = bool(os.environ.get("CST_MULTI_PA"))      # serviciodereparacionpanama.com: todas las marcas en Ciudad de Panamá, portada = Electrolux
+if MULTI_PA: _MARCAS_I["centro"] = ("Servicio de Reparación Panamá", "https://serviciodereparacionpanama.com")
 if RAIZ == "costarica": INTL["i_costarica"] = ("", ""); INTL["i_panama"] = ("panama", "")
 NOMBRE_MARCA_I, DOM_INTL = _MARCAS_I[MARCA_I]
 # países publicados en el sitio internacional: (nombre, ruta, ciudad principal). Se usa para el enlazado entre países y la portada.
@@ -372,7 +374,7 @@ if os.environ.get("CST_INTL"):
 if os.environ.get("CST_INTL") and CENTRO:
     CFG = {k: v for k, v in CFG.items() if k != "solo_marca"}
     if SITIO in ("i_costarica", "i_valledupar"): CFG = dict(CFG, mix=True)      # solo aquí se reparan televisores/pantallas
-    CFG = dict(CFG, nombre=f"Centro de Reparación {CFG['ciudad']}", fotos_prioridad=set(), fotos_gente_mas=True, excluir_fotos=set(CFG.get("excluir_fotos", ())) | {"tecnico-autorizado-nevera", "tecnico-domicilio-furgon", "tecnico-servicio-nevera", "banner-frigidaire-cocina"})
+    CFG = dict(CFG, nombre=("Servicio de Reparación Panamá" if MULTI_PA else f"Centro de Reparación {CFG['ciudad']}"), **({"raiz_marca": "electrolux"} if MULTI_PA else {}), fotos_prioridad=set(), fotos_gente_mas=True, excluir_fotos=set(CFG.get("excluir_fotos", ())) | {"tecnico-autorizado-nevera", "tecnico-domicilio-furgon", "tecnico-servicio-nevera", "banner-frigidaire-cocina"})
 if os.environ.get("CST_INTL") and MARCA_I in ("whirlpool", "mabe", "electrolux", "haceb", "samsung") and (MARCA_I != "samsung" or os.environ.get("CST_LATAM")):
     # marcas nuevas del sitio internacional: sin listas de fotos heredadas de otra marca; Samsung excluye las fotos cuyo rótulo dice «autorizado»
     CFG = dict(CFG, fotos_prioridad=set(), excluir_fotos=set(CFG.get("excluir_fotos", ())) | ({"tecnico-autorizado-nevera", "tecnico-domicilio-furgon"} if MARCA_I == "samsung" else set()))
