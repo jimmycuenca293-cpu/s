@@ -127,6 +127,7 @@ def alt_de(m, f, extra=""):
     elif re.search(r"taller-reparacion", n): gente = None; _esp = f"Técnico {N} reparando una pantalla en el taller de servicio de {ciu}"
     if gente:
         if re.search(r"banner", n): t = f"Servicio técnico {N} a domicilio en {ciu}"
+        elif re.search(r"familia", n): t = f"Familia con su {(eq or 'electrodoméstico').lower()} {N} funcionando bien después de la visita en {ciu}"
         elif re.search(r"asesora|recep|mostrador|agente|secretaria|telefono|oficina", n): t = f"Asesora de atención al cliente de {N} coordinando una visita en {ciu}"
         elif re.search(r"taller|equipo-de", n): t = f"Equipo de técnicos en el taller de servicio {N}"
         elif re.search(r"saluda|llegada|llegando|puerta|furgon|domicilio-cliente|portada", n): t = f"Técnico {N} llegando a un domicilio en {ciu} para una visita de servicio"
