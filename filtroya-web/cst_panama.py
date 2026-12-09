@@ -60,6 +60,7 @@ tags = "".join(f'<meta name="google-site-verification" content="{g}">' for g in 
 if tags: t = t.replace("</head>", tags + "</head>", 1)
 # enlace neutro a la página de marcas, solo en la portada (el resto de páginas no enlaza a otras marcas)
 t = t.replace("</footer>", '<div class="w"><p><a href="/marcas/">Ver otras marcas que reparamos en Panamá</a></p></div></footer>', 1)
+t = t.replace("<h1>Servicio Técnico Electrolux en Panamá</h1>", "<h1>Servicio Técnico Electrolux en Ciudad de Panamá</h1>", 1)
 f.write_text(t, encoding="utf-8")
 
 # ---------------------------------------------------------------- /marcas/: lista neutra de todas las marcas
