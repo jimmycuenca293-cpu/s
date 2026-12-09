@@ -132,6 +132,9 @@ key = _ex[0] if _ex else secrets.token_hex(16); (OUT / f"{key}.txt").write_text(
 (OUT / "version.txt").write_text(f"Servicio de Reparacion Panama. Si ves este texto en {DOM}/version.txt, los archivos nuevos estan en la raiz.\n")
 open(OUT.parent / (OUT.name + "-indexnow-key.txt"), "w").write(key)
 
+import cst_localseo
+from cst_sitio import CFG as _CFG
+print("SEO local (páginas, términos):", cst_localseo.aplicar(OUT, BL, _M, _CFG["zonas"], HOME))
 import cst_plantillas
 cst_plantillas.aplicar(OUT)      # 5 plantillas de página distintas
 print(f"{len(BL)} marcas; portada {HN}; clave IndexNow {key}")
