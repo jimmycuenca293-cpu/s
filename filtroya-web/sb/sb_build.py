@@ -177,12 +177,14 @@ def _sin(t):
     return "".join(ch for ch in _ud.normalize("NFD", t.lower()) if _ud.category(ch) != "Mn")
 
 
+TOPC = ["bogota", "medellin", "cali", "barranquilla", "cartagena", "bucaramanga", "cucuta", "pereira", "santa-marta", "ibague", "manizales", "villavicencio", "pasto", "monteria",
+        "neiva", "armenia", "valledupar", "popayan", "sincelejo", "tunja", "soacha", "bello", "envigado", "itagui"]
+
+
 def _foot_ubic():
-    ms = sorted((m for m in MUN if m["main"]), key=lambda m: (m["d"], m["label"]))
-    ciu = "".join(f'<a href="{CIU_URL[m["slug"]]}">filtro de agua samsung en {esc(_sin(m["label"]))}</a>' for m in ms)
-    dep = "".join(f'<a href="/{slug(d)}/">filtro de agua samsung {esc(_sin(d))}</a>' for d in DEPS)
-    return (f'<div class="fbq"><b>Búsquedas por ubicación: filtro de agua Samsung en las ciudades de Colombia</b><div>{ciu}</div></div>'
-            f'<div class="fbq"><b>Por departamento</b><div>{dep}<a href="/ciudades/"><u>Ver los {len(MUN)} municipios de Colombia</u></a></div></div>')
+    ms = [m for s_ in TOPC for m in MUN if m["slug"] == s_]
+    ciu = "".join(f'<a href="{CIU_URL[m["slug"]]}">filtro nevera samsung {esc(_sin(m["label"]))}</a>' for m in ms)
+    return (f'<div class="fbq"><b>Filtro de agua Samsung en las ciudades donde más se busca</b><div>{ciu}<a href="/ciudades/"><u>Ver los {len(MUN)} municipios de Colombia</u></a></div></div>')
 
 
 FOOT_UBIC = _foot_ubic()
@@ -195,7 +197,8 @@ def pie_html_():
             f'<div><b>Tienda</b>' + "".join(f'<a href="/{p["slug"]}/">{esc(p["corto"])} {esc(p["ref"])}</a>' for p in PROD.values()) + '<a href="/opiniones/">Opiniones de clientes</a><a href="/herramientas/">Herramientas</a><a href="/compatibilidad-filtros-samsung/">Tabla de compatibilidad</a><a href="/filtros-de-agua-para-nevera-samsung/">Todos los filtros</a><a href="/filtros-internos/">Filtros internos</a><a href="/filtros-externos/">Filtros externos</a><a href="/referencias/">Referencias equivalentes</a><a href="/neveras-samsung/">Neveras compatibles</a><a href="/guias/">Guías</a><a href="/blog/">Blog</a></div>'
             f'<div><b>Ayuda</b><a href="/envios/">Envíos y entregas</a><a href="/preguntas-frecuentes/">Preguntas frecuentes</a><a href="/contacto/">Contacto</a><a href="/carrito.php">Mi carrito</a><a href="/terminos.php">Términos</a><a href="/garantia-y-retracto.php">Garantía y retracto</a><a href="/privacidad.php">Privacidad</a></div>'
             f'<div><b>Envíos a ciudades principales</b>{deps}<a href="/envios/"><u>Buscar mi ciudad</u></a></div></div>'
-            f'<div class="fbq"><b>Búsquedas populares</b><div>' + "".join(f'<a href="/busquedas/{t["slug"]}/">{esc(t["h1"])}</a>' for t in BQ.T) + '<a href="/busquedas/"><u>Ver todas las búsquedas</u></a></div></div>'
+            f'<div class="fbq"><b>Búsquedas populares</b><div>' + "".join(f'<a href="/busquedas/{sl}/">{esc(ph)}</a>' for ph, sl in BQ.VERBATIM) + '</div></div>'
+            f'<div class="fbq"><b>Guías y respuestas</b><div>' + "".join(f'<a href="/busquedas/{t["slug"]}/">{esc(t["h1"])}</a>' for t in BQ.T) + '<a href="/busquedas/"><u>Ver todas las búsquedas</u></a></div></div>'
             + FOOT_UBIC +
             f'<div class="fbq fex"><b>Fuentes y ayuda externa</b><div>' + "".join(f'<a href="{u}" target="_blank" rel="noopener noreferrer">{esc(n)}</a>' for n, u in FUENTES_EXT) + '</div></div>'
             f'<div class="cp"><span>© {datetime.date.today().year} {esc(NOM)} · Colombia</span><div class="pay"><span>Tarjeta</span><span>PSE</span><span>Nequi</span><span>Bancolombia</span><span>Wompi</span></div></div></div></footer>'

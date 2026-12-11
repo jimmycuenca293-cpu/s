@@ -48,7 +48,7 @@ T = [
   rel=["filtro-samsung-da29-00020b-haf-cin", "haf-cin-o-haf-qin-diferencias", "como-cambiar-filtro-agua-nevera-samsung"], ext=[SAMSUNG_CAMBIO]),
  dict(slug="filtro-externo-samsung-da29-10105j", h1="Filtro externo Samsung DA29-10105J (HAFEX)", title="Filtro externo Samsung DA29-10105J HAFEX", prod="ext",
   desc="Filtro externo Samsung DA29-10105J (HAFEX/EXP): va en la manguera de agua de neveras sin filtro interno. Precio {pe} y envío gratis.",
-  resp="El DA29-10105J, también llamado HAFEX/EXP o WSF-100, es un filtro externo que se conecta a la línea de agua de la nevera. Cuesta {pe} con envío gratis.",
+  resp="El DA29-10105J, también llamado HAFEX/EXP o WSF-100, es el filtro externo (universal, de acople rápido) que se conecta a la línea de agua de la nevera. Cuesta {pe} con envío gratis.",
   secs=[("Cómo funciona un filtro externo", ["Se instala en la manguera de agua que llega a la nevera, detrás o debajo del equipo. Filtra el agua antes de que entre al dispensador y a la fábrica de hielo.", "Se usa en neveras cuyo diseño no incluye un filtro interno."]),
         ("Qué debes saber", ["Cierra la llave del agua antes de instalarlo y revisa que no haya fugas al abrirla. Si no te sientes cómodo con tuberías, pide ayuda a un plomero.", "Cámbialo cada seis meses o cuando el agua cambie de sabor."])],
   faq=[("¿Es más fácil o más difícil que el interno?", "Algo más trabajo, porque se conecta a la manguera."), ("¿Necesito herramientas?", "Normalmente no, pero revisa las conexiones de tu modelo."), ("¿Cuánto cuesta?", "{pe} con envío gratis.")],
@@ -268,7 +268,6 @@ T.append(dict(slug="filtro-samsung-rs22t5200-rs27t5200-rf56k9041sr", h1="Filtro 
         ("Cómo confirmarlo gratis", ["Mándanos por WhatsApp la foto de la etiqueta del interior de tu nevera. Te decimos qué filtro corresponde antes de que pagues."])],
   faq=[("¿Mi RS22T5200B1 usa el HAF-QIN?", "Es probable que use un filtro interno de la misma familia, pero confirma con la etiqueta antes de comprar."), ("¿Y el RF56K9041SR?", "También debes confirmarlo por etiqueta."), ("¿Puedo devolverlo si no ajusta?", "Sí, dentro del plazo de retracto y con el filtro sin usar.")],
   rel=["filtro-nevera-samsung-por-modelo", "filtro-samsung-da97-17376b-haf-qin", "filtro-nevera-samsung-bespoke"], ext=[]))
-BYSLUG = {t["slug"]: t for t in T}
 
 
 # Búsquedas tal cual las sugiere Google (capturas del autocompletado), con la página que responde cada una
@@ -284,3 +283,32 @@ VERBATIM = [
  ("filtro de agua samsung da97-17376b", "filtro-samsung-da97-17376b-haf-qin"), ("filtro de agua samsung haf-qin/exp da97-17376b", "filtro-samsung-da97-17376b-haf-qin"),
  ("filtro de agua samsung haf-qin/exp original para refrigerador", "filtro-nevera-samsung-original"),
 ]
+
+T.append(dict(slug="filtro-samsung-da97-08006c", h1="Filtro Samsung DA97-08006C", title="Filtro Samsung DA97-08006C | A cuál equivale", prod="todos",
+  desc="Filtro Samsung DA97-08006C: a qué filtro corresponde según la letra final (A, B o C) y cómo confirmar si es HAF-CIN o HAF-QIN para tu nevera.",
+  resp="En la familia DA97-08006 la letra final importa. Samsung lista DA97-08006A-B junto al HAF-CIN/EXP (DA29-00020B), y varias tiendas colombianas ponen DA97-08006C junto al HAF-QIN (DA97-17376B). Confirma por la forma del filtro: redondo es HAF-CIN, cuadrado es HAF-QIN.",
+  secs=[("Por qué hay tantos códigos", ["Un mismo filtro se publica con varios códigos: el del fabricante, el de repuesto y los de tiendas. Por eso ves DA29-00020A, DA29-00020B, DA97-08006A-B, DA97-08006C y DA97-17376B en listados distintos."]),
+        ("Cómo no equivocarte", ["Mira la forma del filtro que tienes: redondo se gira (HAF-CIN), cuadrado se empuja (HAF-QIN). Si dudas, mándanos la foto de la etiqueta o del filtro por WhatsApp."])],
+  faq=[("¿DA97-08006C es lo mismo que DA97-17376B?", "En varios listados se publican juntos para el filtro cuadrado HAF-QIN. Confirma por la forma del filtro."), ("¿Y el DA97-08006A-B?", "Samsung lo lista junto al HAF-CIN/EXP, el redondo."), ("¿Qué hago si el código no coincide?", "Escríbenos con la foto y te decimos cuál corresponde.")],
+  rel=["haf-cin-vs-haf-qin", "filtro-samsung-da97-17376b-haf-qin", "filtro-nevera-samsung-por-modelo"], ext=[]))
+T.append(dict(slug="filtro-compatible-nevecon-samsung", h1="Filtro compatible nevecon Samsung", title="Filtro compatible nevecon Samsung | Qué revisar", prod="todos",
+  desc="Qué es un filtro compatible para nevecón Samsung, en qué se diferencia del original y qué revisar antes de comprarlo: código, forma y garantía.",
+  resp="Un filtro compatible lo fabrica un tercero para encajar en tu nevecón. Samsung advierte que su garantía no cubre daños causados por filtros que no sean suyos. Antes de comprar uno, revisa código, forma, quién vende y la garantía de tu nevera.",
+  secs=[("Qué revisar", ["Que el código sea el de tu nevera. Que la forma coincida (redondo o cuadrado). Que el vendedor diga si es original o compatible. Que tengas factura y retracto."]),
+        ("Diferencia de precio", ["Los compatibles suelen costar menos que los filtros que vende el fabricante. Compara la misma referencia y mira qué tanto ajusta y filtra, no solo el precio."])],
+  faq=[("¿Un compatible anula la garantía?", "Samsung indica que no cubre daños causados por filtros que no sean originales."), ("¿Cómo sé si es original?", "Pide factura, mira el empaque y pregunta al vendedor."), ("¿Qué filtro vendes?", "Pregúntanos por WhatsApp y te contamos antes de pagar.")],
+  rel=["filtro-nevera-samsung-original", "comprar-filtro-nevera-samsung", "filtro-nevera-samsung-precio-colombia"], ext=[SAMSUNG_CAMBIO, SIC]))
+BYSLUG = {t["slug"]: t for t in T}
+VERBATIM += [
+ ("filtro de agua nevecon samsung", "filtro-nevecon-samsung"), ("filtro nevera samsung haf-cin/exp", "filtro-samsung-da29-00020b-haf-cin"),
+ ("filtro samsung da29-00020b", "filtro-samsung-da29-00020b-haf-cin"), ("filtro samsung haf-cin exp precio", "filtro-samsung-da29-00020b-haf-cin"),
+ ("filtro samsung da97-17376b", "filtro-samsung-da97-17376b-haf-qin"), ("filtro interno cuadrado samsung", "filtro-samsung-da97-17376b-haf-qin"),
+ ("filtro samsung da97-08006c", "filtro-samsung-da97-08006c"), ("filtro externo samsung da29-10105j", "filtro-externo-samsung-da29-10105j"),
+ ("filtro samsung hafex exp", "filtro-externo-samsung-da29-10105j"), ("filtro externo universal nevecon samsung", "filtro-externo-samsung-da29-10105j"),
+ ("filtro compatible nevecon samsung", "filtro-compatible-nevecon-samsung"), ("comprar filtro nevera samsung", "comprar-filtro-nevera-samsung"),
+ ("repuesto filtro nevera samsung", "repuesto-filtro-nevera-samsung"),
+]
+_vs = {}
+for _p, _sl in VERBATIM:
+    _vs.setdefault(_p, _sl)
+VERBATIM = list(_vs.items())
