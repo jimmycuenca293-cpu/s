@@ -1029,10 +1029,35 @@ lib = lib.replace(_cod, "return ['activo' => false, 'recargo' => 0];  // Tienda 
 import sb_legal
 for _n, _c in sb_legal.todas().items():
     (OUT / _n).write_text(_c, encoding="utf-8")
+# --- Confirmación de compra: página de gracias + correo al cliente (con WhatsApp) ---
+def _parche(ruta, pares):
+    t = (OUT / ruta).read_text(encoding="utf-8")
+    for x, y in pares:
+        assert x in t, (ruta, x[:70])
+        t = t.replace(x, y)
+    (OUT / ruta).write_text(t, encoding="utf-8")
+
+
+_WA10 = WA[2:]
+_parche("gracias.php", [
+    ("y te llega en unos 2 días hábiles. Te enviamos la guía a tu correo.", "y te llega en el tiempo estimado de tu ciudad (entre 2 y 8 días hábiles; casi siempre 4 o 5). Te enviamos la guía de seguimiento a tu correo."),
+    ('<span class="m">Te enviamos el recibo a ${esc(j.email)}.</span>',
+     '<span class="m">Te enviamos la confirmación de tu compra a <b>${esc(j.email)}</b>. Si no la ves, revisa la carpeta de spam.</span>'
+     '<span><b>Qué sigue:</b> 1) preparamos tu pedido, 2) lo entregamos a la transportadora y te mandamos la guía, 3) lo recibes en tu dirección.</span>'
+     '<a class="btn" target="_blank" rel="noopener" href="https://wa.me/' + WA + '?text=${encodeURIComponent(\'Hola, acabo de pagar el pedido \' + j.ref + \' por \' + cop(j.total) + \'. Quiero mi confirmación y el seguimiento de mi envío.\')}">Recibir mi confirmación por WhatsApp</a>'),
+])
+_parche("api/lib.php", [
+    ("Lo despachamos por transportadora y te llega en unos 2 días hábiles. Te enviamos el número de guía a este correo.", "Lo despachamos por transportadora y te llega en el tiempo estimado de tu ciudad (entre 2 y 8 días hábiles; casi siempre 4 o 5). Te enviamos el número de guía a este correo."),
+    ("'<p style=\"color:#5a6873;font-size:13px\">¿Dudas? Responde este correo o escríbenos a ' . h($n['correo']) . ' (' . h($n['horario']) . ').<br>' . identificacion() . '</p>'",
+     "'<p><a href=\"https://wa.me/57' . preg_replace('/\\D/', '', (string) ($c['whatsapp'] ?? '')) . '\" style=\"background:#128c4a;color:#fff;text-decoration:none;padding:10px 18px;border-radius:999px;font-weight:700;display:inline-block\">Escribirnos por WhatsApp</a></p><p style=\"color:#5a6873;font-size:13px\">¿Dudas con tu pedido? Escríbenos al WhatsApp ' . h($n['telefono']) . ' (' . h($n['horario']) . ').<br>' . identificacion() . '<br>Conserva este correo como comprobante de tu compra.</p>'"),
+])
 _pd = (OUT / "api" / "pedido.php").read_text(encoding="utf-8")
 _a = "Elige pago contra entrega o escríbenos a "
 assert _a in _pd
 _pd = _pd.replace(_a, "Escríbenos a ")
+_o = "Escríbenos a ' . cfg()['negocio']['correo'] . ' y te ayudamos con tu pedido."
+if _o in _pd:
+    _pd = _pd.replace(_o, "Escríbenos por WhatsApp al ' . cfg()['negocio']['telefono'] . ' y te ayudamos con tu pedido.")
 (OUT / "api" / "pedido.php").write_text(_pd, encoding="utf-8")
 cfg = (OUT / "api" / "config.sample.php").read_text(encoding="utf-8")
 for a, b in (("https://filtrodeaguasamsung.com", DOM), ("Filtro de Agua Samsung Colombia", NOM), ("'telefono'  => '305 479 6329'", f"'telefono'  => '{TEL}'"),
@@ -1044,8 +1069,9 @@ for a, b in (("https://filtrodeaguasamsung.com", DOM), ("Filtro de Agua Samsung 
              ("    // Clave para la tarea programada", f"    'envio_tarifa' => {D.ENVIO},\n\n    // Clave para la tarea programada")):
     assert a in cfg, a
     cfg = cfg.replace(a, b)
+cfg = cfg.replace("'correo_remitente' => ''", f"'correo_remitente' => 'pedidos@{DOM.split('//')[-1]}'")
 if D.CORREO:
-    for _k in ("'correo'    => ''", "'correo_avisos'    => ''"):
+    for _k in ("'correo_avisos'    => ''",):  # solo el correo PRIVADO de avisos; el de atención al público queda vacío
         assert _k in cfg, _k
         cfg = cfg.replace(_k, _k.replace("''", f"'{D.CORREO}'"))
     cfg = cfg.replace("'formulario' => ['activo' => false, 'proveedor' => 'formsubmit'],", "'formulario' => ['activo' => True, 'proveedor' => 'formsubmit'],")
