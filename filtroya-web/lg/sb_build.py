@@ -426,9 +426,9 @@ def _cobertura():
     for d in DEPS:
         ms = sorted(POR_DEP[d], key=lambda m: (not m["main"], m["label"]))
         lis = "".join(f'<a href="{CIU_URL[m["slug"]]}">Filtro de agua LG en {esc(m["label"])}</a>' for m in ms)
-        out.append(f'<div class="fdq"><a class="fdh" href="/{slug(d)}/">Filtro de agua LG en {esc(d)}</a><div>{lis}</div></div>')
+        out.append(f'<details class="fdq"><summary><span>{esc(d)}</span><small>{len(ms)} ciudad{"es" if len(ms) != 1 else ""}</small></summary><div><a class="fdh" href="/{slug(d)}/">Filtro de agua LG en {esc(d)}</a>{lis}</div></details>')
     return (f'<div class="fbq fciu" id="cobertura"><b>Filtro de agua LG en todas las ciudades de Colombia</b>'
-            f'<p>Envío gratis a {len(MUN)} ciudades y pueblos de los {len(DEPS)} departamentos.</p><div class="fdqs">' + "".join(out) + '</div></div>')
+            f'<p>Envío gratis a {len(MUN)} ciudades y pueblos de los {len(DEPS)} departamentos. Toca tu departamento para ver sus ciudades.</p><div class="fdqs">' + "".join(out) + '</div></div>')
 
 
 COBERTURA_HTML = _cobertura()

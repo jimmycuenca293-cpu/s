@@ -193,8 +193,13 @@ ol.inst{padding-left:0;list-style:none;counter-reset:s}ol.inst li{counter-increm
 .grid .pc>.tg{grid-column:1/-1;grid-row:1}
 .lg .lgi{display:block;height:40px;width:auto}.lgf img{display:block;height:44px;width:auto}.lgf{gap:12px}
 @media(max-width:600px){.lg .lgi{height:34px}}
-/* Pie de la portada: todas las ciudades, por departamento */
-.fciu>p{margin:0 0 12px;color:#bfa9b1;font-size:.88rem}
-.fdqs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:16px 28px}
-.fdq{min-width:0}.fdq .fdh{display:block;color:#fff;font-weight:700;font-size:.92rem;padding:0 0 6px;text-decoration:none}.fdq .fdh:hover{text-decoration:underline}
-.fdq>div{display:flex;flex-wrap:wrap;gap:3px 12px}.fdq>div a{display:inline;padding:0;font-size:.8rem;color:#e2ccd3;line-height:1.5}
+/* Pie de la portada: ciudades en bloques por departamento */
+.fciu>p{margin:0 0 14px;color:#bfa9b1;font-size:.88rem}
+.fdqs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:10px;align-items:start}
+.fdq{background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.14);border-radius:10px;min-width:0}
+.fdq summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;color:#fff;font-weight:600;font-size:.9rem}
+.fdq summary::-webkit-details-marker{display:none}.fdq summary small{color:#bfa9b1;font-weight:400;font-size:.76rem;white-space:nowrap}
+.fdq summary:after{content:"+";color:#e9a0b8;font-weight:700;margin-left:6px}.fdq[open] summary:after{content:"–"}
+.fdq[open]{grid-column:1/-1;background:rgba(255,255,255,.07)}.fdq[open] summary{border-bottom:1px solid rgba(255,255,255,.14)}
+.fdq>div{display:flex;flex-wrap:wrap;gap:4px 14px;padding:12px;max-height:320px;overflow:auto}
+.fdq>div a{display:inline;padding:0;font-size:.82rem;color:#e2ccd3;line-height:1.5}.fdq .fdh{flex:1 0 100%;color:#fff;font-weight:700}
