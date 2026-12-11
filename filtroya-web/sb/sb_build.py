@@ -205,6 +205,15 @@ def pie_html_():
             f'<a class="wa" href="https://wa.me/{WA}?text=Hola%2C%20necesito%20ayuda%20con%20el%20filtro%20de%20mi%20nevera%20Samsung" rel="noopener" aria-label="Escribir por WhatsApp">WhatsApp</a>')
 
 
+def tienda_strip(cuerpo, ruta):
+    """Productos visibles con botón de carrito en TODAS las páginas que no los traen."""
+    if "data-add=" in cuerpo or ruta.startswith("/carrito") or ruta.startswith("/gracias"):
+        return ""
+    return ('<section class="bl alt tstrip" id="comprar"><div class="w"><span class="kk">Compra aquí</span><h2>Filtros Samsung con envío gratis a todo Colombia</h2>'
+            '<p class="lead">Agrégalos al carrito y paga en línea con Wompi. Si no sabes cuál lleva tu nevera, <a href="/#buscador">busca tu modelo</a> o escríbenos por WhatsApp.</p>'
+            + grid_prod() + '</div></section>')
+
+
 def pagina(ruta, title, desc, cuerpo, ld=(), prio="0.6", og=None, index=True, barra="", pre=""):
     og = og or PROD["sam-cin-o"]["img"]
     ldh = "".join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False, separators=(",", ":"))}</script>' for x in ld)
@@ -215,7 +224,7 @@ def pagina(ruta, title, desc, cuerpo, ld=(), prio="0.6", og=None, index=True, ba
          f'<meta name="theme-color" content="#1428a0"><meta property="og:type" content="website"><meta property="og:locale" content="es_CO"><meta property="og:site_name" content="{esc(NOM)}">'
          f'<meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{DOM}{ruta}"><meta property="og:image" content="{DOM}/{og}">'
          f'<meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/img/favicon.png" type="image/png">{gsc}{FUENTES}<link rel="stylesheet" href="/sb.css">{ldh}</head>'
-         f'<body>{cabeza_html()}<main>{cuerpo}</main>{pie_html_()}{barra}<script src="/carrito.js" defer></script><script src="/sb.js" defer></script></body></html>')
+         f'<body>{cabeza_html()}<main>{cuerpo}{tienda_strip(cuerpo, ruta)}</main>{pie_html_()}{barra}<script src="/carrito.js" defer></script><script src="/sb.js" defer></script></body></html>')
     w(ruta.lstrip("/") + "index.html" if ruta.endswith("/") else ruta.lstrip("/"), h)
     if index:
         PAGS.append((ruta, prio))
