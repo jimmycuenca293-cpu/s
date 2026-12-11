@@ -387,6 +387,23 @@ guias_cards = "".join(f'<a href="/guias/{g["slug"]}/"><img src="/img/{GUIA_IMG[i
 p0 = PROD["sam-cin-o"]
 HOME_BLOG = "".join(f'<a class="pcd" href="/blog/{x["slug"]}/"><span class="kk">{esc(BL.CATS[x["cat"]])}</span><b>{esc(x["h1"])}</b><span>{esc(corta(x["desc"], 120))}</span><em>Leer →</em></a>'
                     for x in (next(y for y in BL.POSTS if y["slug"] == sl_) for sl_ in ("cuanto-cuesta-filtro-agua-nevera-samsung-colombia", "como-comprar-filtro-nevera-samsung-por-internet", "nevera-samsung-no-dispensa-agua-que-revisar", "luz-roja-naranja-filtro-nevera-samsung")))
+
+_IC = lambda p: f'<svg viewBox="0 0 24 24" width="26" height="26" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">{p}</svg>'
+PAGO_SEGURO_HTML = (
+    '<section class="bl" id="pago-seguro"><div class="w"><div class="sh"><div><span class="kk">Pago seguro</span><h2>Pagas en línea, en una pasarela de pagos reconocida</h2>'
+    '<p>Tu pago se hace en Wompi, la pasarela de pagos de Bancolombia. Los datos de tu tarjeta los recibe la pasarela, no la tienda.</p></div><a class="btn o" href="/busquedas/pagar-filtro-nevera-samsung-pse-nequi/">Cómo pagar</a></div>'
+    '<div class="psg">'
+    f'<div class="psc">{_IC('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 0 1 8 0v3"/>')}<b>Datos de tarjeta en la pasarela</b><span>Escribes tu tarjeta en la página de Wompi. La tienda no ve ni guarda esos datos.</span></div>'
+    f'<div class="psc">{_IC('<rect x="3" y="6" width="18" height="12" rx="2"/><path d="M3 10h18"/>')}<b>Tarjeta, PSE, Nequi y Bancolombia</b><span>Eliges el medio de pago que prefieras al terminar tu pedido.</span></div>'
+    f'<div class="psc">{_IC('<path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.500-1-8-4-8-9V6z"/><path d="M9 12l2 2 4-4"/>')}<b>Solo pago en línea</b><span>No hay pago contra entrega ni transferencias a cuentas personales: cada pago queda registrado en la pasarela.</span></div>'
+    f'<div class="psc">{_IC('<path d="M4 12a8 8 0 1 0 3-6.200"/><path d="M4 4v4h4"/>')}<b>5 días de retracto</b><span>Si el filtro llega sin usar y en su empaque, puedes devolverlo dentro del plazo. <a href="/garantia-y-retracto.php">Ver garantía y retracto</a>.</span></div>'
+    '</div>'
+    '<div class="pss"><div><b>Cómo es el pago, paso a paso</b><ol><li>Eliges tu filtro y lo agregas al carrito.</li><li>Escribes tus datos y tu dirección de entrega.</li><li>Te llevamos a la página de Wompi y pagas con el medio que elijas.</li><li>Vuelves a la tienda y recibes la confirmación del pedido.</li></ol></div>'
+    '<div><b>Qué nunca te pedimos</b><ul><li>El número de tu tarjeta, la clave o el código de seguridad por WhatsApp.</li><li>Consignaciones a cuentas personales.</li><li>Pagos por fuera de la pasarela.</li></ul>'
+    '<p class="pssn">Si alguien te pide eso a nombre de la tienda, no pagues y escríbenos al <a href="https://wa.me/{WA}">WhatsApp {TEL}</a>. Más información en los <a href="/terminos.php">términos</a> y en <a href="https://www.sic.gov.co/" target="_blank" rel="noopener noreferrer">la SIC</a>.</p></div></div>'
+    '<div class="pay2"><span>Tarjeta</span><span>PSE</span><span>Nequi</span><span>Bancolombia</span><span>Wompi</span></div></div></section>'
+).replace("{WA}", WA).replace("{TEL}", esc(TEL))
+
 def _cobertura():
     out = []
     for d in DEPS:
@@ -407,6 +424,7 @@ cuerpo = (f'<section class="hero"><div class="w hg"><div><span class="ey">{AUT} 
           f'<small>El modelo está en una etiqueta dentro de la nevera. ¿No lo encuentras? <a href="https://wa.me/{WA}?text=Hola%2C%20no%20encuentro%20el%20modelo%20de%20mi%20nevera%20Samsung">Escríbenos</a> y te ayudamos.</small></form></div>'
           f'<section class="bl" id="catalogo"><div class="w"><div class="sh"><div><span class="kk">Catálogo</span><h2>Elige el filtro de tu nevera Samsung</h2><p>Tres referencias, según el modelo de tu equipo.</p></div></div>{grid_prod()}</div></section>'
           f'<section class="bl"><div class="w"><h2>Lo que dicen nuestros clientes</h2><p class="rvn">Mensajes de clientes de la tienda, publicados con su nombre y ciudad.</p>' + resumen_res() + carrusel_res() + f'<p><a href="/opiniones/">Ver todas en una página</a></p></div></section>'
+          + PAGO_SEGURO_HTML +
           f'<section class="bl alt"><div class="w"><div class="sh"><div><span class="kk">Compara</span><h2>¿Cuál filtro lleva tu nevera?</h2><p>Mira las diferencias de un vistazo.</p></div></div>'
           f'<div class="sc"><table class="cmp"><thead><tr><th>Filtro</th><th>Referencia</th><th>Forma e instalación</th><th>Neveras</th><th>Precio</th></tr></thead><tbody>{cmp_rows}</tbody></table></div></div></section>'
           f'<section class="bl"><div class="w sp2"><div class="ph"><img src="/img/asesoria.webp" alt="Asesora con diadema atendiendo por llamada a un cliente que busca el filtro de su nevera" width="{FOTOS["asesoria"][0]}" height="{FOTOS["asesoria"][1]}" loading="lazy"></div>'
