@@ -93,10 +93,16 @@ shutil.copy(RAIZ / "logos" / "samsung-oval-icono.png", IMG / "favicon.png")
 
 FUENTES = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>'
            '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Inter:wght@400;500;600;700&display=swap">')
-TOP5 = ["bogota", "medellin", "cali", "barranquilla", "cartagena", "bucaramanga", "pereira", "cucuta"]
+TOP5 = ["bogota", "medellin", "cali", "barranquilla", "cartagena", "bucaramanga", "pereira", "cucuta", "ibague", "manizales", "villavicencio", "santa-marta"]
 CIU_URL = {m["slug"]: f"/{slug(m['d'])}/{m['slug']}/" for m in MUN}
 
 from sb_resenas import RESENAS  # noqa: E402
+
+
+def corta(t, n):
+    if len(t) <= n:
+        return t
+    return t[:n].rsplit(" ", 1)[0].rstrip(",;:. ") + "…"
 
 
 def tarj_res(r):
@@ -110,6 +116,11 @@ def bloque_res(idx):
 AUT = "Distribuidor autorizado"
 
 
+def carrusel_res():
+    return ('<div class="rcar"><div class="rtrack" tabindex="0" aria-label="Opiniones de clientes">' + "".join(tarj_res(r) for r in RESENAS) + '</div>'
+            '<div class="rnav"><button type="button" class="rp" aria-label="Anterior">‹</button><span>' + f'{len(RESENAS)} opiniones' + '</span><button type="button" class="rs2" aria-label="Siguiente">›</button></div></div>')
+
+
 def cabeza_html():
     return (f'<div class="mn"><div class="w"><span>{AUT} de filtros de agua para neveras Samsung</span><span>Envío gratis a toda Colombia</span><a href="https://wa.me/{WA}">WhatsApp {esc(TEL)}</a></div></div>'
             f'<header class="hd"><div class="w hr"><a class="lg" href="/" aria-label="Samsung, filtros de agua: inicio"><img src="/img/samsung-oval.png" alt="Samsung" width="104" height="35"><span><b>Filtros de agua</b><small>{AUT.upper()}</small></span></a>'
@@ -118,12 +129,12 @@ def cabeza_html():
 
 
 def pie_html_():
-    deps = "".join(f'<a href="/{slug(d)}/">{esc(d)}</a>' for d in DEPS[:12])
+    deps = "".join(f'<a href="{CIU_URL[s]}">{esc(next(m["c"] for m in MUN if m["slug"] == s))}</a>' for s in TOP5[:8] if s in CIU_URL)
     return (f'<footer class="ft"><div class="w"><div class="cols"><div><span class="lgf"><img src="/img/samsung-oval.png" alt="Samsung" width="110" height="37" loading="lazy"></span><p>{AUT} de filtros de agua para neveras y nevecones Samsung. Enviamos a todos los municipios de Colombia.</p>'
             f'<small>Samsung y su logo son marcas registradas de Samsung Electronics Co., Ltd. Esta es la tienda en línea de un distribuidor autorizado de filtros de agua; no es el sitio oficial de Samsung.</small></div>'
             f'<div><b>Tienda</b>' + "".join(f'<a href="/{p["slug"]}/">{esc(p["corto"])} {esc(p["ref"])}</a>' for p in PROD.values()) + '<a href="/opiniones/">Opiniones de clientes</a><a href="/herramientas/">Herramientas</a><a href="/compatibilidad-filtros-samsung/">Tabla de compatibilidad</a><a href="/filtros-de-agua-para-nevera-samsung/">Todos los filtros</a><a href="/filtros-internos/">Filtros internos</a><a href="/filtros-externos/">Filtros externos</a><a href="/referencias/">Referencias equivalentes</a><a href="/neveras-samsung/">Neveras compatibles</a><a href="/guias/">Guías</a><a href="/blog/">Blog</a></div>'
             f'<div><b>Ayuda</b><a href="/envios/">Envíos y entregas</a><a href="/preguntas-frecuentes/">Preguntas frecuentes</a><a href="/contacto/">Contacto</a><a href="/carrito.php">Mi carrito</a><a href="/terminos.php">Términos</a><a href="/garantia-y-retracto.php">Garantía y retracto</a><a href="/privacidad.php">Privacidad</a></div>'
-            f'<div><b>Envíos por departamento</b>{deps}<a href="/envios/"><u>Ver todos</u></a></div></div>'
+            f'<div><b>Envíos a ciudades principales</b>{deps}<a href="/envios/"><u>Buscar mi ciudad</u></a></div></div>'
             f'<div class="cp"><span>© {datetime.date.today().year} {esc(NOM)} · Colombia</span><div class="pay"><span>Tarjeta</span><span>PSE</span><span>Nequi</span><span>Bancolombia</span><span>Wompi</span></div></div></div></footer>'
             f'<a class="wa" href="https://wa.me/{WA}?text=Hola%2C%20necesito%20ayuda%20con%20el%20filtro%20de%20mi%20nevera%20Samsung" rel="noopener" aria-label="Escribir por WhatsApp">WhatsApp</a>')
 
@@ -308,7 +319,7 @@ cmp_rows = "".join(f'<tr><th scope="row"><a href="/{p["slug"]}/">{esc(p["corto"]
 GUIA_IMG = ["cambio", "aviso", "asesoria", "entrega", "portada"]
 guias_cards = "".join(f'<a href="/guias/{g["slug"]}/"><img src="/img/{GUIA_IMG[i % 5]}.webp" alt="" width="400" height="267" loading="lazy"><span>{esc(g["titulo"])}</span></a>' for i, g in enumerate(G.GUIAS))
 p0 = PROD["sam-cin-o"]
-HOME_BLOG = "".join(f'<a class="pcd" href="/blog/{x["slug"]}/"><span class="kk">{esc(BL.CATS[x["cat"]])}</span><b>{esc(x["h1"])}</b><span>{esc(x["desc"][:120])}</span><em>Leer →</em></a>'
+HOME_BLOG = "".join(f'<a class="pcd" href="/blog/{x["slug"]}/"><span class="kk">{esc(BL.CATS[x["cat"]])}</span><b>{esc(x["h1"])}</b><span>{esc(corta(x["desc"], 120))}</span><em>Leer →</em></a>'
                     for x in (next(y for y in BL.POSTS if y["slug"] == sl_) for sl_ in ("cuanto-cuesta-filtro-agua-nevera-samsung-colombia", "como-comprar-filtro-nevera-samsung-por-internet", "nevera-samsung-no-dispensa-agua-que-revisar", "luz-roja-naranja-filtro-nevera-samsung")))
 cuerpo = (f'<section class="hero"><div class="w hg"><div><span class="ey">{AUT} · Colombia</span><h1>Filtros de agua para tu nevera Samsung</h1>'
           f'<p class="lead">Agua y hielo limpios en casa. Encuentra el filtro exacto de tu nevecón Samsung, con envío gratis a todo el país y pago seguro.</p>'
@@ -327,14 +338,14 @@ cuerpo = (f'<section class="hero"><div class="w hg"><div><span class="ey">{AUT} 
           f'<div><span class="kk">Mantenimiento</span><h2>¿Te salió el aviso de cambiar el filtro?</h2><p>Lo habitual es cambiarlo cada 6 meses. Si el aviso se encendió o el agua y el hielo cambiaron de sabor, ya es hora.</p>'
           f'<div class="steps" style="grid-template-columns:1fr"><div><b>Pide tu filtro</b>Busca tu modelo y paga seguro en línea con Wompi.</div><div><b>Cámbialo en minutos</b>No necesitas técnico ni herramientas.</div><div><b>Disfruta agua limpia</b>Deja correr agua unos minutos y listo.</div></div></div></div></section>'
           f'<section class="bl"><div class="w"><div class="stats"><div><b>{len(DEPS)}</b><span>departamentos con envío</span></div><div><b>{f"{len(MUN):,}".replace(",", ".")}</b><span>municipios de cobertura</span></div><div><b>{len(PROD)}</b><span>referencias de filtro</span></div><div><b>{NMOD}</b><span>modelos de nevera identificados</span></div></div>' +
-          f'<div class="sp2"><div><span class="kk">Envíos</span><h2>Llega a tu puerta, estés donde estés</h2><p>Enviamos filtros Samsung a todo Colombia sin costo. Elige tu ciudad o departamento y mira cuánto tarda.</p><div class="chips">{top_chips}</div></div>'
+          f'<div class="sp2"><div><span class="kk">Envíos</span><h2>Llega a tu puerta, estés donde estés</h2><p>Enviamos filtros Samsung a todo Colombia sin costo. Escribe tu ciudad y mira cuánto tarda.</p><form class="fnd" id="ciudad" onsubmit="return false" style="margin:14px 0"><label for="ce">¿A qué ciudad o municipio?</label><input id="ce" type="search" placeholder="Ej.: Medellín, Soacha, Valledupar" autocomplete="off"><div class="fr" id="cr" hidden></div></form><div class="chips">{top_chips}</div></div>'
           f'<div class="ph"><img src="/img/entrega.webp" alt="Mensajero entregando a una clienta la caja del filtro de agua de su nevera Samsung" width="{FOTOS["entrega"][0]}" height="{FOTOS["entrega"][1]}" loading="lazy"></div></div>'
-          f'<h3 style="margin-top:26px">Todos los departamentos</h3><div class="chips">{dep_chips}</div></div></section>'
+          f'</div></section>'
           f'<div class="w"><div class="band"><div><h2>Pack de 2 filtros: agua limpia todo el año</h2><p>El HAF-CIN en pack cuesta {cop(p0["pack"])}: tienes el cambio de los próximos 12 meses listo.</p></div><a class="btn w2" href="/{p0["slug"]}/">Ver el pack</a></div></div>'
           f'<section class="bl"><div class="w"><div class="sh"><div><span class="kk">Herramientas gratis</span><h2>Resuelve tus dudas en segundos</h2><p>Encuentra tu filtro, calcula tu ahorro y programa el próximo cambio.</p></div><a class="btn o" href="/herramientas/">Ver todas</a></div>{HERR_HTML}</div></section>'
           f'<section class="bl"><div class="w"><div class="sh"><div><span class="kk">Guías</span><h2>Cuida el agua de tu nevera</h2></div></div><div class="gc">{guias_cards}</div></div></section>'
           f'<section class="bl"><div class="w"><div class="sh"><div><span class="kk">Blog</span><h2>Lo que más se pregunta sobre el filtro de la nevera</h2></div><a class="btn o" href="/blog/">Ver el blog</a></div><div class="pcg">{HOME_BLOG}</div></div></section>'
-          f'<section class="bl"><div class="w"><h2>Lo que dicen nuestros clientes</h2><p class="rvn">Mensajes de clientes de la tienda, publicados con su nombre y ciudad.</p>' + bloque_res(range(0, 3)) + f'<p><a href="/opiniones/">Ver las {len(RESENAS)} opiniones</a></p></div></section>'
+          f'<section class="bl"><div class="w"><h2>Lo que dicen nuestros clientes</h2><p class="rvn">Mensajes de clientes de la tienda, publicados con su nombre y ciudad.</p>' + carrusel_res() + f'<p><a href="/opiniones/">Ver todas en una página</a></p></div></section>'
           f'<section class="bl alt"><div class="w tx"><h2>Preguntas frecuentes</h2>{faq_html(FAQ_HOME)}</div></section>')
 org = {"@context": "https://schema.org", "@type": "OnlineStore", "name": NOM, "url": DOM + "/", "logo": f"{DOM}/img/samsung-oval.png", "areaServed": {"@type": "Country", "name": "Colombia"}, "currenciesAccepted": "COP", "paymentAccepted": "Tarjeta, PSE, Nequi, Bancolombia"}
 if D.TEL_REAL:
@@ -435,8 +446,8 @@ def feat_html(p, key):
 
 def rev_html(p):
     k = list(PROD).index(p["pid"]) * 3
-    return ('<section class="bl alt" id="resenas"><div class="w"><h2>Opiniones de clientes</h2><p class="rvn">Mensajes de clientes de la tienda, publicados con su nombre y ciudad.</p>' + bloque_res(range(k, k + 3)) +
-            f'<p><a href="/opiniones/">Ver las {len(RESENAS)} opiniones</a></p></div></section>')
+    return ('<section class="bl alt" id="resenas"><div class="w"><h2>Opiniones de clientes</h2><p class="rvn">Mensajes de clientes de la tienda, publicados con su nombre y ciudad.</p>' + carrusel_res() +
+            f'<p><a href="/opiniones/">Ver todas en una página</a></p></div></section>')
 
 
 # giro 360: si existe sb/giro/<pid>/ con fotos (un video del filtro dando la vuelta), se arma el visor arrastrable
@@ -711,7 +722,7 @@ w(f"{INDEXNOW}.txt", INDEXNOW)
 # ====================================================================== blog
 CAT_ORDEN = list(BL.CATS)
 def tarjeta_post(url, titulo, desc, cat):
-    return f'<a class="pcd" href="{url}"><span class="kk">{esc(cat)}</span><b>{esc(titulo)}</b><span>{esc(desc[:120])}</span><em>Leer →</em></a>'
+    return f'<a class="pcd" href="{url}"><span class="kk">{esc(cat)}</span><b>{esc(titulo)}</b><span>{esc(corta(desc, 120))}</span><em>Leer →</em></a>'
 def post_ld(url, h1, desc, fq, crumbs):
     return (crumbs_ld(crumbs), faq_ld(fq), {"@context": "https://schema.org", "@type": "Article", "headline": h1[:110], "description": desc, "inLanguage": "es-CO", "datePublished": HOY, "dateModified": HOY,
             "mainEntityOfPage": f"{DOM}{url}", "author": {"@type": "Organization", "name": NOM, "url": DOM + "/"}, "publisher": {"@type": "Organization", "name": NOM, "logo": {"@type": "ImageObject", "url": f"{DOM}/img/samsung-oval.png"}}})
@@ -782,6 +793,7 @@ w("sitemap-municipios.xml", sm([x for x in PAGS if x[0] in ciu_set]))
 w("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<sitemap><loc>{DOM}/{n}</loc><lastmod>{HOY}</lastmod></sitemap>\n" for n in ("sitemap-tienda.xml", "sitemap-municipios.xml")) + "</sitemapindex>\n")
 w("robots.txt", f"User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin.php\nDisallow: /carrito.php\nDisallow: /gracias.php\nSitemap: {DOM}/sitemap.xml\n")
 w("llms.txt", f"# {NOM}\n> Tienda en línea de filtros de agua para neveras y nevecones Samsung en Colombia. Envío gratis a todo el país, pago seguro en línea con Wompi.\n\n## Filtros\n" + "".join(f"- [{p['nombre']}]({DOM}/{p['slug']}/): {cop(p['precio'])}\n" for p in PROD.values()) + f"\n## Datos abiertos\n- [Tabla de compatibilidad]({DOM}/compatibilidad-filtros-samsung/)\n- [JSON]({DOM}/datos/filtros-samsung.json)\n- [Herramientas]({DOM}/herramientas/)\n\n## Ayuda\n- [Blog]({DOM}/blog/)\n- [Guías]({DOM}/guias/)\n- [Envíos]({DOM}/envios/)\n- [Preguntas frecuentes]({DOM}/preguntas-frecuentes/)\n")
+w("sb-envios.json", json.dumps([{"t": f"{m['label']}, {m['d']}", "u": CIU_URL[m["slug"]], "d": (f"{m['dias']} a {m['dias'] + 1}" if m["dias"] < 8 else "8")} for m in MUN] + [{"t": f"Todo {d}", "u": f"/{slug(d)}/", "d": ""} for d in DEPS], ensure_ascii=False, separators=(",", ":")))
 w("sb-buscar.json", json.dumps(BUS_CAT, ensure_ascii=False, separators=(",", ":")))
 dom_host = DOM.split("//")[1]
 w(".htaccess", f"RewriteEngine On\nRewriteCond %{{HTTPS}} !=on\nRewriteCond %{{HTTP:X-Forwarded-Proto}} !https\nRewriteCond %{{HTTP_HOST}} !^$\nRewriteRule ^ https://{dom_host}%{{REQUEST_URI}} [L,R=301]\nRewriteCond %{{HTTP_HOST}} ^www\\. [NC]\nRewriteRule ^ https://{dom_host}%{{REQUEST_URI}} [L,R=301]\nErrorDocument 404 /404.html\nOptions -Indexes\nDirectoryIndex index.html index.php\n"
