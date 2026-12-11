@@ -209,3 +209,7 @@ POSTS.append(dict(slug="como-instalar-filtro-externo-adq73693903", cat="refs", t
      lead="El filtro externo se conecta a la manguera de agua, por fuera de la nevera. Así se instala.",
      q=["cómo instalar filtro externo nevera LG", "filtro ADQ73693903 cómo se conecta", "instalar filtro en manguera nevera", "FSS-002 cómo instalar"],
      html=_html_inst("ext", "<h2>Precio</h2><p>@P_EXT@ con envío gratis.</p>"), faq=_I["ext"]["faq"]))
+
+
+from sb_blog2 import POSTS2  # noqa: E402
+POSTS += POSTS2

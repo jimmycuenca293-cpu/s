@@ -203,3 +203,4 @@ ol.inst{padding-left:0;list-style:none;counter-reset:s}ol.inst li{counter-increm
 .fdq[open]{grid-column:1/-1;background:rgba(255,255,255,.07)}.fdq[open] summary{border-bottom:1px solid rgba(255,255,255,.14)}
 .fdq>div{display:flex;flex-wrap:wrap;gap:4px 14px;padding:12px;max-height:320px;overflow:auto}
 .fdq>div a{display:inline;padding:0;font-size:.82rem;color:#e2ccd3;line-height:1.5}.fdq .fdh{flex:1 0 100%;color:#fff;font-weight:700}
+.gl{margin:18px 0}.gl dt{font:800 1.02rem var(--fh);margin-top:16px;color:var(--ink)}.gl dd{margin:4px 0 0;color:#3a3135}

@@ -185,7 +185,7 @@ def pie_html_(todas=False):
     return (f'<footer class="ft"><div class="w"><div class="cols"><div><span class="lgf"><img src="/img/logo-lg-blanco.png" alt="LG" width="108" height="48"><b>Filtro de agua</b></span><p>Filtros de agua de repuesto para neveras y nevecones LG. Enviamos a todos los municipios de Colombia.</p>'
             f'<small>LG y su logo son marcas registradas de LG Electronics Co., Ltd. Esta es una tienda en línea independiente de filtros de agua de repuesto; no es el sitio oficial de LG.</small></div>'
             f'<div><b>Tienda</b>' + "".join(f'<a href="/{p["slug"]}/">{esc(p["corto"])} {esc(p["ref"])}</a>' for p in PROD.values()) + ('<a href="/opiniones/">Opiniones de clientes</a>' if RESENAS else '') + '<a href="/herramientas/">Herramientas</a><a href="/compatibilidad-filtros-lg/">Tabla de compatibilidad</a><a href="/filtros-de-agua-para-nevera-lg/">Todos los filtros</a><a href="/filtros-internos/">Filtros internos</a><a href="/filtros-externos/">Filtros externos</a><a href="/referencias/">Referencias equivalentes</a><a href="/neveras-lg/">Neveras compatibles</a><a href="/guias/">Guías</a><a href="/blog/">Blog</a></div>'
-            f'<div><b>Ayuda</b><a href="/envios/">Envíos y entregas</a><a href="/preguntas-frecuentes/">Preguntas frecuentes</a><a href="/contacto/">Contacto</a><a href="/carrito.php">Mi carrito</a><a href="/terminos.php">Términos</a><a href="/garantia-y-retracto.php">Garantía y retracto</a><a href="/privacidad.php">Privacidad y datos</a><a href="/pqr.php">Peticiones, quejas y reclamos</a></div>'
+            f'<div><b>Ayuda</b><a href="/envios/">Envíos y entregas</a><a href="/preguntas-frecuentes/">Preguntas frecuentes</a><a href="/glosario/">Glosario</a><a href="/contacto/">Contacto</a><a href="/carrito.php">Mi carrito</a><a href="/terminos.php">Términos</a><a href="/garantia-y-retracto.php">Garantía y retracto</a><a href="/privacidad.php">Privacidad y datos</a><a href="/pqr.php">Peticiones, quejas y reclamos</a></div>'
             f'<div><b>Envíos a ciudades principales</b>{deps}<a href="/envios/"><u>Buscar mi ciudad</u></a></div></div>'
             f'<div class="fbq"><b>Búsquedas populares</b><div>' + "".join(f'<a href="/busquedas/{sl}/">{esc(ph)}</a>' for ph, sl in BQ.VERBATIM) + '</div></div>'
             f'<div class="fbq"><b>Guías y respuestas</b><div>' + "".join(f'<a href="/busquedas/{t["slug"]}/">{esc(t["h1"])}</a>' for t in BQ.T) + '<a href="/busquedas/"><u>Ver todas las búsquedas</u></a></div></div>'
@@ -500,7 +500,7 @@ for s_ in TOP5 + [m["slug"] for m in MAIN]:
 CIUDADES_TOP = CIUDADES_TOP[:14]
 
 # --- blog y términos de búsqueda
-TOK = {"@P_1000@": cop(PROD["lg-1000-o"]["precio"]), "@P_700@": cop(PROD["lg-700-o"]["precio"]), "@P_800@": cop(PROD["lg-800-o"]["precio"]), "@P_500@": cop(PROD["lg-500-o"]["precio"]), "@P_600@": cop(PROD["lg-600-o"]["precio"]), "@P_EXT@": cop(PROD["lg-ex-o"]["precio"])}
+TOK = {"@P_1000@": cop(PROD["lg-1000-o"]["precio"]), "@P_700@": cop(PROD["lg-700-o"]["precio"]), "@P_800@": cop(PROD["lg-800-o"]["precio"]), "@P_500@": cop(PROD["lg-500-o"]["precio"]), "@P_600@": cop(PROD["lg-600-o"]["precio"]), "@P_EXT@": cop(PROD["lg-ex-o"]["precio"]), "@A_1000@": cop(2 * PROD["lg-1000-o"]["precio"]), "@A_700@": cop(2 * PROD["lg-700-o"]["precio"])}
 def tok(t):
     for k, v in TOK.items():
         t = t.replace(k, v)
@@ -710,6 +710,28 @@ pagina("/guias/", "Guías de filtros de agua para neveras LG", "Guías para iden
        bc([("Inicio", "/"), ("Guías", None)]) + '<div class="w tx"><h1>Guías del filtro de agua LG</h1><div class="chips">' + "".join(f'<a href="/guias/{g["slug"]}/">{esc(g["titulo"])}</a>' for g in G.GUIAS) + "</div></div>", (), "0.7")
 
 FQ_PF = faq_general() + FAQ_INST + G.FAQ_EXTRA
+GLOSARIO = [
+    ("Referencia", "El código del filtro, por ejemplo LT1000P o ADQ74793501. Es lo que debes comparar al comprar, no la forma ni el color."),
+    ("Modelo de la nevera", "El código de tu nevera, impreso en una etiqueta dentro de ella. Con él se sabe qué filtro lleva."),
+    ("Cartucho", "La pieza del filtro que se saca y se cambia. Es el repuesto que se compra cada 6 meses."),
+    ("Filtro interno", "Filtro que va dentro de la nevera, en un compartimento. Se cambia girando el cartucho."),
+    ("Filtro externo", "Filtro que va por fuera, conectado a la manguera de agua. Lo usan algunos nevecones."),
+    ("Dispensador", "La salida de agua (y de hielo, en algunos modelos) que está en la puerta de la nevera."),
+    ("Purgar", "Dejar correr agua unos minutos después de cambiar el filtro para sacar el aire y las partículas del filtro nuevo."),
+    ("Indicador del filtro", "La luz o el mensaje del panel que avisa que ya toca cambiar el filtro. En muchas neveras hay que reiniciarlo tras el cambio."),
+    ("Caudal", "La cantidad de agua que sale del dispensador por segundo. Baja cuando el filtro se satura."),
+    ("Sedimento", "Partículas finas que trae el agua de la tubería. Si hay mucho, el filtro se satura antes."),
+    ("Retracto", "El derecho de devolver una compra hecha por internet dentro de los 5 días hábiles siguientes a recibirla, con el producto sin usar."),
+    ("Wompi", "La pasarela de pagos por la que se paga en esta tienda. El pago se hace en la página de Wompi."),
+    ("PSE", "Pago Seguro en Línea: pago directo desde tu cuenta bancaria, disponible en Wompi."),
+    ("Nequi", "Billetera digital con la que también puedes pagar en la pasarela."),
+]
+_gl = "".join(f'<dt id="{_ud.normalize("NFD", t.lower()).encode("ascii", "ignore").decode().replace(" ", "-")}">{esc(t)}</dt><dd>{esc(dd)}</dd>' for t, dd in GLOSARIO)
+pagina("/glosario/", "Glosario del filtro de agua de la nevera LG", "Qué significan referencia, cartucho, filtro interno y externo, purgar, retracto y otros términos al comprar el filtro de agua de tu nevera LG.",
+       bc([("Inicio", "/"), ("Glosario", None)]) + f'<div class="w tx"><h1>Glosario del filtro de agua de la nevera LG</h1><p class="lead">Los términos que verás al buscar y comprar el filtro de tu nevera, explicados sin tecnicismos.</p><dl class="gl">{_gl}</dl>'
+       '<p>¿Quieres saber cuál filtro lleva tu nevera? Usa el <a href="/#buscador">buscador de modelo</a> o la <a href="/compatibilidad-filtros-lg/">tabla de compatibilidad</a>.</p></div>',
+       (crumbs_ld([("Inicio", "/"), ("Glosario", "/glosario/")]), {"@context": "https://schema.org", "@type": "DefinedTermSet", "name": "Glosario del filtro de agua de la nevera LG", "url": f"{DOM}/glosario/", "inLanguage": "es-CO", "hasDefinedTerm": [{"@type": "DefinedTerm", "name": t, "description": dd} for t, dd in GLOSARIO]}), "0.5")
+
 pagina("/preguntas-frecuentes/", "Preguntas frecuentes del filtro de agua LG", "Respuestas sobre modelos, cambio, envíos, pagos y retracto de los filtros de agua para neveras LG.",
        bc([("Inicio", "/"), ("Preguntas", None)]) + f'<div class="w tx"><h1>Preguntas frecuentes</h1>{faq_html(FQ_PF)}</div>', (faq_ld(FQ_PF),), "0.6")
 pagina("/contacto/", f"Contacto | {NOM}", "Escríbenos por WhatsApp o llámanos para escoger el filtro de tu nevera LG.",
