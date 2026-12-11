@@ -21,9 +21,9 @@ TEL_REAL = "SB_WA" in os.environ
 GSC = os.environ.get("SB_GSC", "")
 
 # ---- precios (COP): tienda B más cara que las otras dos, como pidió el dueño. Se cambian SOLO aquí ----
-P_INTERNO = 149900          # HAF-CIN y HAF-QIN
-P_CU1 = 179900              # Aqua-Pure Plus
-P_EXTERNO = 109900
+P_INTERNO = 139900          # HAF-CIN y HAF-QIN
+P_CU1 = 139900              # Aqua-Pure Plus
+P_EXTERNO = 79900
 PACK_DESC = 0.95            # pack de 2 filtros (cambio de todo el año): 5 % menos que comprarlos sueltos
 ENVIO = 0                   # envío gratis
 

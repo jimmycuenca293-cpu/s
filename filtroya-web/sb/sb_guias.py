@@ -33,6 +33,6 @@ GUIAS = [
          lead="Comprar el repuesto con tiempo evita quedarte sin agua filtrada.",
          html="<ul><li>Déjalo en su empaque cerrado hasta el día del cambio.</li><li>Guárdalo en un lugar fresco, seco y lejos del sol y de productos con olor fuerte.</li><li>Anota en el calendario la fecha del siguiente cambio, 6 meses después de instalarlo.</li><li>Si pides el pack de 2, tendrás el repuesto del año completo.</li></ul>"),
 ]
-FAQ_EXTRA = [("¿Cuánto cuesta el filtro de agua Samsung?", "Los precios van de $109.900 el externo a $179.900 el Aqua-Pure Plus, con envío gratis. En cada ficha ves el valor exacto."),
+FAQ_EXTRA = [("¿Cuánto cuesta el filtro de agua Samsung?", "Los filtros internos cuestan $139.900 y el externo $79.900, con envío gratis. En cada ficha ves el valor exacto."),
              ("¿Los filtros vienen nuevos?", "Sí, son productos nuevos y llegan en su empaque."),
              ("¿Puedo comprar sin tarjeta?", "Sí. Puedes pagar con PSE, Nequi o Bancolombia en Wompi, o elegir contra entrega.")]
