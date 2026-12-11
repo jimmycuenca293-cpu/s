@@ -193,3 +193,11 @@ ol.inst{padding-left:0;list-style:none;counter-reset:s}ol.inst li{counter-increm
 .grid .pc>.tg{grid-column:1/-1;grid-row:1}
 .lg .lgi{display:block;height:40px;width:auto}.lgf img{display:block;height:44px;width:auto}.lgf{gap:12px}
 @media(max-width:600px){.lg .lgi{height:34px}}
+/* Cobertura: todas las ciudades visibles, por departamento */
+.dqt{font:800 1.1rem var(--fh);margin:22px 0 10px;color:var(--ink)}
+.dql{display:flex;flex-wrap:wrap;gap:6px 8px}.dql a{font-size:.85rem;color:#3a3135;background:#fff;border:1px solid var(--line);border-radius:999px;padding:5px 11px;text-decoration:none;line-height:1.3}.dql a:hover{border-color:var(--blue);color:var(--blue)}
+.dqp a{font-size:.92rem;padding:7px 14px;font-weight:600}
+.dqs{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px}
+.dq{background:#fff;border:1px solid var(--line);border-radius:12px;padding:14px 16px;min-width:0}
+.dq h3{font:800 1rem var(--fh);margin:0 0 10px}.dq h3 a{color:var(--blue);text-decoration:none}.dq h3 a:hover{text-decoration:underline}
+.dq .dql a{background:#faf6f7;border:0;font-size:.82rem}

@@ -174,7 +174,7 @@ TOPC = ["bogota", "medellin", "cali", "barranquilla", "cartagena", "bucaramanga"
 def _foot_ubic():
     ms = [m for s_ in TOPC for m in MUN if m["slug"] == s_]
     ciu = "".join(f'<a href="{CIU_URL[m["slug"]]}">filtro nevera lg {esc(_sin(m["label"]))}</a>' for m in ms)
-    return (f'<div class="fbq"><b>Filtro de agua LG en las ciudades donde más se busca</b><div>{ciu}<a href="/ciudades/"><u>Ver los {len(MUN)} municipios de Colombia</u></a></div></div>')
+    return (f'<div class="fbq"><b>Filtro de agua LG en las ciudades donde más se busca</b><div>{ciu}<a href="/ciudades/"><u>Ver las {len(MUN)} ciudades de Colombia</u></a></div></div>')
 
 
 FOOT_UBIC = _foot_ubic()
@@ -422,13 +422,18 @@ PAGO_SEGURO_HTML = (
 ).replace("{WA}", WA).replace("{TEL}", esc(TEL))
 
 def _cobertura():
+    ppal = [m for m in MUN if m["main"]]
+    ppal.sort(key=lambda m: m["label"])
+    top = "".join(f'<a href="{CIU_URL[m["slug"]]}">Filtro de agua LG en {esc(m["label"])}</a>' for m in ppal)
     out = []
     for d in DEPS:
         ms = sorted(POR_DEP[d], key=lambda m: (not m["main"], m["label"]))
-        lis = "".join(f'<a href="{CIU_URL[m["slug"]]}">{esc(m["label"])}</a>' for m in ms)
-        out.append(f'<details class="dp"><summary><b>{esc(d)}</b><span>{len(ms)} municipio{"s" if len(ms) != 1 else ""}</span></summary><div class="dpl"><a class="dpa" href="/{slug(d)}/">Filtro de agua LG en {esc(d)}: todos los municipios</a>{lis}</div></details>')
-    return (f'<section class="bl alt" id="cobertura"><div class="w"><div class="sh"><div><span class="kk">Cobertura</span><h2>Filtro de agua LG en todo Colombia</h2>'
-            f'<p>Envío gratis a los {len(MUN)} municipios de los {len(DEPS)} departamentos. Elige el tuyo y mira cuánto tarda en llegar.</p></div></div><div class="dps">' + "".join(out) + '</div></div></section>')
+        lis = "".join(f'<a href="{CIU_URL[m["slug"]]}">Filtro de agua LG en {esc(m["label"])}</a>' for m in ms)
+        out.append(f'<div class="dq"><h3><a href="/{slug(d)}/">Filtro de agua LG en {esc(d)}</a></h3><div class="dql">{lis}</div></div>')
+    return (f'<section class="bl alt" id="cobertura"><div class="w"><div class="sh"><div><span class="kk">Cobertura</span><h2>Filtro de agua LG en todas las ciudades de Colombia</h2>'
+            f'<p>Enviamos filtros de agua LG con envío gratis a {len(MUN)} ciudades y pueblos de los {len(DEPS)} departamentos. Elige la tuya.</p></div></div>'
+            f'<h3 class="dqt">Ciudades principales</h3><div class="dql dqp">{top}</div>'
+            f'<h3 class="dqt">Todas las ciudades, por departamento</h3><div class="dqs">' + "".join(out) + '</div></div></section>')
 
 
 COBERTURA_HTML = _cobertura()
@@ -461,12 +466,12 @@ cuerpo = (f'<section class="hero"><div class="w hg"><div><span class="ey">{AUT} 
           f'<section class="bl"><div class="w"><div class="sh"><div><span class="kk">Herramientas gratis</span><h2>Resuelve tus dudas en segundos</h2><p>Encuentra tu filtro, calcula tu ahorro y programa el próximo cambio.</p></div><a class="btn o" href="/herramientas/">Ver todas</a></div>{HERR_HTML}</div></section>'
           f'<section class="bl"><div class="w"><div class="sh"><div><span class="kk">Blog</span><h2>Lo que más se pregunta sobre el filtro de la nevera</h2></div><a class="btn o" href="/blog/">Ver el blog</a></div><div class="pcg">{HOME_BLOG}</div></div></section>'
           + f'<section class="bl"><div class="w tx"><h2>Lo que más buscan los clientes</h2><div class="chips">' + "".join(f'<a href="/busquedas/{sl}/">{esc(ph)}</a>' for ph, sl in BQ.VERBATIM) + '<a href="/cundinamarca/bogota/">filtro de agua lg en bogota</a><a href="/bolivar/cartagena/">filtro de agua lg en cartagena</a></div></div></section>'
-          + COBERTURA_HTML +
-          f'<section class="bl alt"><div class="w tx"><h2>Preguntas frecuentes</h2>{faq_html(FAQ_HOME)}</div></section>')
+          f'<section class="bl alt"><div class="w tx"><h2>Preguntas frecuentes</h2>{faq_html(FAQ_HOME)}</div></section>'
+          + COBERTURA_HTML)
 org = {"@context": "https://schema.org", "@type": "OnlineStore", "name": NOM, "url": DOM + "/", "logo": f"{DOM}/img/favicon.png", "areaServed": {"@type": "Country", "name": "Colombia"}, "currenciesAccepted": "COP", "paymentAccepted": "Tarjeta, PSE, Nequi, Bancolombia"}
 if D.TEL_REAL:
     org["contactPoint"] = {"@type": "ContactPoint", "telephone": "+" + WA, "contactType": "customer service", "areaServed": "CO", "availableLanguage": "es"}
-pagina("/", "Filtro de Agua LG Colombia | Neveras, Envío Gratis", "Filtro de agua LG en Colombia para tu nevera: LT1000P, LT700P, LT800P, LT500P, LT600P y externo. Envío gratis a todas las ciudades y municipios, pago seguro con Wompi.",
+pagina("/", "Filtro de Agua LG Colombia | Neveras, Envío Gratis", "Filtro de agua LG en Colombia para tu nevera: LT1000P, LT700P, LT800P, LT500P, LT600P y externo. Envío gratis a todas las ciudades de Colombia, pago seguro con Wompi.",
        cuerpo, (org, {"@context": "https://schema.org", "@type": "WebSite", "name": NOM, "url": DOM + "/"}, faq_ld(FAQ_HOME),
         {"@context": "https://schema.org", "@type": "ItemList", "name": "Filtros de agua para neveras LG", "itemListElement": [{"@type": "ListItem", "position": i, "url": f"{DOM}/{p['slug']}/", "name": p["nombre"]} for i, p in enumerate(PROD.values(), 1)]}),
        "1.0", og="img/portada.webp", pre='<link rel="preload" as="image" href="/img/portada.webp" fetchpriority="high">')
@@ -800,9 +805,9 @@ for m in MUN:
 _sec = []
 for d in DEPS:
     ms = sorted(POR_DEP[d], key=lambda m: (not m["main"], m["label"]))
-    _sec.append(f'<h2><a href="/{slug(d)}/">Filtro de agua LG en {esc(d)}</a></h2><div class="chips">' + "".join(f'<a href="{CIU_URL[m["slug"]]}">filtro de agua lg en {esc(_sin(m["label"]))}</a>' for m in ms) + "</div>")
-pagina("/ciudades/", "Filtro de agua LG en todas las ciudades de Colombia", f"Filtro de agua para nevera LG en los {len(MUN)} municipios de los {len(DEPS)} departamentos de Colombia, con envío gratis. Elige tu ciudad.",
-       bc([("Inicio", "/"), ("Ciudades", None)]) + f'<div class="w tx"><h1>Filtro de agua LG en todas las ciudades de Colombia</h1><p class="lead">Envío gratis a {len(MUN)} municipios. Elige el tuyo para ver cuánto tarda y qué filtro necesitas.</p>' + "".join(_sec) + '</div>',
+    _sec.append(f'<h2><a href="/{slug(d)}/">Filtro de agua LG en {esc(d)}</a></h2><div class="chips">' + "".join(f'<a href="{CIU_URL[m["slug"]]}">Filtro de agua LG en {esc(m["label"])}</a>' for m in ms) + "</div>")
+pagina("/ciudades/", "Filtro de agua LG en todas las ciudades de Colombia", f"Filtro de agua para nevera LG en {len(MUN)} ciudades de los {len(DEPS)} departamentos de Colombia, con envío gratis. Elige tu ciudad.",
+       bc([("Inicio", "/"), ("Ciudades", None)]) + f'<div class="w tx"><h1>Filtro de agua LG en todas las ciudades de Colombia</h1><p class="lead">Envío gratis a {len(MUN)} ciudades. Elige la tuya para ver cuánto tarda y qué filtro necesitas.</p>' + "".join(_sec) + '</div>',
        (crumbs_ld([("Inicio", "/"), ("Ciudades", "/ciudades/")]),), "0.8")
 
 # ====================================================================== páginas de términos de búsqueda (/busquedas/)
