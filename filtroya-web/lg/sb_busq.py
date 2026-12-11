@@ -124,9 +124,9 @@ _p("dispensador-nevera-lg-no-sale-agua", "Dispensador nevera LG no sale agua", "
 _p("filtro-nevera-lg-original", "Filtro nevera LG original", "Filtro nevera LG original | Cómo reconocerlo", "todos",
    "Qué revisar para saber si el filtro de tu nevera LG es del fabricante o compatible: referencia, empaque, vendedor y garantía.",
    "Para saber si un filtro es del fabricante, compara la referencia exacta, mira el empaque sellado, pregunta quién vende y revisa la garantía y el retracto.",
-   [("Señales a revisar", ["La referencia debe coincidir con la de tu nevera. El empaque debe llegar sellado. El vendedor debe decir claramente quién es y cómo contactarlo."]),
+   [("Los filtros de esta tienda", ["Los filtros que vendemos son originales de LG y los vendemos como distribuidor autorizado. Llegan nuevos, en su empaque y con la referencia que escogiste."]), ("Señales a revisar", ["La referencia debe coincidir con la de tu nevera. El empaque debe llegar sellado. El vendedor debe decir claramente quién es y cómo contactarlo."]),
     ("Sobre la garantía de tu nevera", ["Revisa el manual de tu nevera y la información de LG sobre el uso de filtros. Antes de comprar, pregúntanos por WhatsApp qué filtro enviamos."])],
-   [("¿Todos los filtros con la misma referencia son iguales?", "Pueden verse parecidos, pero el empaque, el vendedor y la garantía no siempre lo son."), ("¿Qué hago si el filtro no sirve?", "Si es un producto sin usar, aplica el retracto."), ("¿Qué filtro venden?", "Escríbenos y te contamos antes de pagar.")],
+   [("¿Todos los filtros con la misma referencia son iguales?", "Pueden verse parecidos, pero el empaque, el vendedor y la garantía no siempre lo son."), ("¿Qué hago si el filtro no sirve?", "Si es un producto sin usar, aplica el retracto."), ("¿Qué filtro venden?", "Filtros originales de LG, nuevos y en su empaque. Si tienes dudas del modelo, escríbenos antes de pagar.")],
    ["filtro-compatible-nevecon-lg", "comprar-filtro-nevera-lg", "garantia-filtro-nevera-lg"], [SIC])
 _p("filtro-nevera-lg-por-modelo", "Filtro nevera LG por modelo", "Filtro nevera LG por modelo | Tabla", "todos",
    "Qué filtro de agua lleva tu nevera LG según el modelo: LRMVS3006S, LFXS28968S, LFX28968ST y más. Escribe tu modelo y confírmalo.",
@@ -222,7 +222,7 @@ _p("filtro-compatible-nevecon-lg", "Filtro compatible nevecón LG", "Filtro comp
    "Un filtro compatible lo fabrica un tercero para encajar en tu nevecón. Antes de comprar uno, revisa código, forma, quién vende y la garantía de tu nevera.",
    [("Qué revisar", ["Que el código sea el de tu nevera, que la forma coincida, que el vendedor diga si es original o compatible y que tengas factura y retracto."]),
     ("Diferencia de precio", ["Los compatibles suelen costar menos. Compara la misma referencia y mira qué tanto ajusta y filtra, no solo el precio."])],
-   [("¿Un compatible anula la garantía?", "Revisa la garantía de tu nevera en su manual."), ("¿Cómo sé si es original?", "Pide factura, mira el empaque y pregunta al vendedor."), ("¿Qué filtro venden?", "Pregúntanos por WhatsApp.")],
+   [("¿Un compatible anula la garantía?", "Revisa la garantía de tu nevera en su manual."), ("¿Cómo sé si es original?", "Pide factura, mira el empaque y pregunta al vendedor."), ("¿Qué filtro venden?", "Vendemos filtros originales de LG, no compatibles. Si prefieres confirmarlo, escríbenos por WhatsApp.")],
    ["filtro-nevera-lg-original", "comprar-filtro-nevera-lg", "filtro-nevera-lg-precio-colombia"], [SIC])
 _p("filtro-lg-adq74793501", "Filtro LG ADQ74793501", "Filtro LG ADQ74793501 | Es el LT1000P", "lt1000p",
    "Filtro LG ADQ74793501: es la referencia del LT1000P. Neveras compatibles, otros códigos (LT1000PC, MDJ64844601), precio {p1} y envío gratis.",

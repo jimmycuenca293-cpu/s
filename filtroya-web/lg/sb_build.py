@@ -143,7 +143,7 @@ def resumen_res():
             f'<div><p class="rq">De qué hablan en sus mensajes</p><ul class="rtp">{chips}</ul></div></div>')
 
 
-AUT = "Filtros para neveras LG"
+AUT = "Distribuidor autorizado"
 MARCA_SVG = '<svg viewBox="0 0 40 40" width="40" height="40"><rect width="40" height="40" rx="11" fill="#a50034"/><path fill="#fff" d="M20 7.500c-4 5.200-8 9.200-8 14a8 8 0 0 0 16 0c0-4.800-4-8.800-8-14z"/><path fill="#a50034" opacity=".35" d="M16.200 22.500a4 4 0 0 0 3 3.800 4 4 0 0 1-3-3.800z"/></svg>'
 
 
@@ -182,8 +182,8 @@ FOOT_UBIC = _foot_ubic()
 
 def pie_html_(todas=False):
     deps = "".join(f'<a href="{CIU_URL[s]}">{esc(next(m["c"] for m in MUN if m["slug"] == s))}</a>' for s in TOP5[:8] if s in CIU_URL)
-    return (f'<footer class="ft"><div class="w"><div class="cols"><div><span class="lgf"><img src="/img/logo-lg-blanco.png" alt="LG" width="108" height="48"><b>Filtro de agua</b></span><p>Filtros de agua de repuesto para neveras y nevecones LG. Enviamos a todos los municipios de Colombia.</p>'
-            f'<small>LG y su logo son marcas registradas de LG Electronics Co., Ltd. Esta es una tienda en línea independiente de filtros de agua de repuesto; no es el sitio oficial de LG.</small></div>'
+    return (f'<footer class="ft"><div class="w"><div class="cols"><div><span class="lgf"><img src="/img/logo-lg-blanco.png" alt="LG" width="108" height="48"><b>Filtro de agua</b></span><p>Distribuidor autorizado de filtros de agua para neveras y nevecones LG. Enviamos a todas las ciudades de Colombia.</p>'
+            f'<small>LG y su logo son marcas registradas de LG Electronics Co., Ltd. Esta es la tienda en línea de un distribuidor autorizado de filtros de agua; no es el sitio oficial de LG.</small></div>'
             f'<div><b>Tienda</b>' + "".join(f'<a href="/{p["slug"]}/">{esc(p["corto"])} {esc(p["ref"])}</a>' for p in PROD.values()) + ('<a href="/opiniones/">Opiniones de clientes</a>' if RESENAS else '') + '<a href="/herramientas/">Herramientas</a><a href="/compatibilidad-filtros-lg/">Tabla de compatibilidad</a><a href="/filtros-de-agua-para-nevera-lg/">Todos los filtros</a><a href="/filtros-internos/">Filtros internos</a><a href="/filtros-externos/">Filtros externos</a><a href="/referencias/">Referencias equivalentes</a><a href="/neveras-lg/">Neveras compatibles</a><a href="/guias/">Guías</a><a href="/blog/">Blog</a></div>'
             f'<div><b>Ayuda</b><a href="/envios/">Envíos y entregas</a><a href="/preguntas-frecuentes/">Preguntas frecuentes</a><a href="/glosario/">Glosario</a><a href="/contacto/">Contacto</a><a href="/carrito.php">Mi carrito</a><a href="/terminos.php">Términos</a><a href="/garantia-y-retracto.php">Garantía y retracto</a><a href="/privacidad.php">Privacidad y datos</a><a href="/pqr.php">Peticiones, quejas y reclamos</a></div>'
             f'<div><b>Envíos a ciudades principales</b>{deps}<a href="/envios/"><u>Buscar mi ciudad</u></a></div></div>'
@@ -293,8 +293,8 @@ def entrega_ld():
 
 
 def producto_ld(p):
-    return {"@context": "https://schema.org", "@type": "Product", "name": p["nombre"], "sku": p["pid"], "mpn": p["ref"], "image": f"{DOM}/{p['img']}", "category": "Filtros de agua para neveras",
-            "description": f"Filtro de agua {'externo' if p['ubic'] == 'externo' else 'interno'} {p['ref']} para neveras y nevecones LG. Producto nuevo, envío gratis a todo Colombia.",
+    return {"@context": "https://schema.org", "@type": "Product", "name": p["nombre"], "sku": p["pid"], "mpn": p["ref"], "image": f"{DOM}/{p['img']}", "category": "Filtros de agua para neveras", "brand": {"@type": "Brand", "name": "LG"},
+            "description": f"Filtro de agua {'externo' if p['ubic'] == 'externo' else 'interno'} {p['ref']} para neveras y nevecones LG. Producto nuevo y original, envío gratis a todo Colombia.",
             "offers": {"@type": "Offer", "url": f"{DOM}/{p['slug']}/", "price": p["precio"], "priceCurrency": "COP", "availability": "https://schema.org/InStock", "itemCondition": "https://schema.org/NewCondition",
                        "shippingDetails": entrega_ld(), "hasMerchantReturnPolicy": {"@type": "MerchantReturnPolicy", "applicableCountry": "CO", "returnPolicyCategory": "https://schema.org/MerchantReturnFiniteReturnWindow", "merchantReturnDays": 5}}}
 
@@ -423,7 +423,7 @@ for p in PROD.values():
     for a in p["alias"] + [p["ref"]]:
         BUS_CAT.append({"t": f"Referencia {a} → {p['corto']} {p['ref']}", "u": f"/{p['slug']}/", "k": f"{a} {p['ref']} {p['corto']}", "p": p["precio"]})
 FAQ_HOME = faq_general() + FAQ_INST[:4] + [("¿Hacen envíos a municipios pequeños?", "Sí. Enviamos a los 32 departamentos y a los municipios de cada uno. Elige el tuyo en la lista de envíos para ver el tiempo de entrega."),
-                            ("¿Esta tienda es el sitio oficial de LG?", "No. Es una tienda en línea independiente de filtros de agua de repuesto para neveras LG. LG y su logo son marcas de LG Electronics Co., Ltd.")]
+                            ("¿Esta tienda es el sitio oficial de LG?", "No. Es la tienda en línea de un distribuidor autorizado de filtros de agua para neveras LG. El sitio oficial de la marca es otro. LG y su logo son marcas de LG Electronics Co., Ltd.")]
 dep_chips = "".join(f'<a href="/{slug(d)}/">{esc(d)}</a>' for d in DEPS)
 top_chips = "".join(f'<a href="{CIU_URL[s]}">{esc(next(m["c"] for m in MUN if m["slug"] == s))}</a>' for s in TOP5 if s in CIU_URL)
 NMOD = sum(len(p["modelos"]) for p in PROD.values())
@@ -651,7 +651,7 @@ for p in PROD.values():
     fq = [(f"¿Para qué neveras sirve el {p['corto']} {p['ref']}?", ("Sirve para los modelos de la lista de esta página y para los que usan las referencias equivalentes (" + ", ".join(p["alias"]) + ").") if p["modelos"] else "Sirve para nevecones con dispensador que no traen filtro interno, con instalación en la manguera de agua."),
           ("¿Cómo lo instalo?", PASOS[key] + " Después deja correr agua varios minutos para sacar el aire."), ("¿Cada cuánto se cambia?", "Cada 6 meses o cuando el indicador de la nevera lo pida."),
           ("¿Hay envío gratis?", "Sí, a todo Colombia. El tiempo depende del municipio y va de 1 a 8 días hábiles."),
-          ("¿Es un producto nuevo?", "Sí. Llega nuevo y en su empaque. Esta es una tienda en línea independiente; no es el sitio oficial de LG.")]
+          ("¿Es un producto nuevo?", "Sí. Llega nuevo y en su empaque. Vendemos filtros originales como distribuidor autorizado. Esta es la tienda de un distribuidor, no el sitio oficial de LG.")]
     fq = fq + INST[key]["faq"]
     imgs = [(p["img"], TAM[p["pid"]])] + [(g_, Image.open(OUT / g_).size) for g_ in GAL[p["pid"]]]
     thumbs = "".join(f'<button type="button" data-g="/{src}" aria-label="Ver foto {i + 1}"{" aria-current=true" if i == 0 else ""}><img src="/{src}" alt="" width="74" height="74" loading="lazy"></button>' for i, (src, _) in enumerate(imgs)) if len(imgs) > 1 else ""
