@@ -154,7 +154,7 @@ def carrusel_res():
 
 def cabeza_html():
     return (f'<div class="mn"><div class="w"><span>Filtros de agua para neveras y nevecones LG</span><span>Envío gratis a toda Colombia</span><a href="https://wa.me/{WA}">WhatsApp {esc(TEL)}</a></div></div>'
-            f'<header class="hd"><div class="w hr"><a class="lg" href="/" aria-label="Filtro de agua LG Colombia: inicio"><span class="mk" aria-hidden="true">{MARCA_SVG}</span><span class="mt"><b>Filtro de agua LG</b><small>COLOMBIA · ENVÍO GRATIS</small></span></a>'
+            f'<header class="hd"><div class="w hr"><a class="lg" href="/" aria-label="Filtro de agua LG Colombia: inicio"><img class="lgi" src="/img/logo-lg.png" alt="LG" width="90" height="40"><span class="mt"><b>Filtro de agua LG</b><small>COLOMBIA · ENVÍO GRATIS</small></span></a>'
             f'<nav class="nvl" aria-label="Principal"><a href="/#catalogo">Filtros</a><a href="/#buscador">Buscar mi modelo</a><a href="/herramientas/">Herramientas</a><a href="/guias/">Guías</a><a href="/blog/">Blog</a><a href="/envios/">Envíos</a></nav>'
             f'<details class="mm"><summary aria-label="Abrir menú">☰</summary><nav aria-label="Menú móvil"><a href="/#catalogo">Filtros</a><a href="/#buscador">Buscar mi modelo</a><a href="/herramientas/">Herramientas</a><a href="/guias/">Guías</a><a href="/blog/">Blog</a><a href="/envios/">Envíos</a></nav></details>'
             f'<a class="ct" href="/carrito.php" aria-label="Ver carrito">Carrito<i data-cart-n hidden>0</i></a></div></header>')
@@ -182,7 +182,7 @@ FOOT_UBIC = _foot_ubic()
 
 def pie_html_():
     deps = "".join(f'<a href="{CIU_URL[s]}">{esc(next(m["c"] for m in MUN if m["slug"] == s))}</a>' for s in TOP5[:8] if s in CIU_URL)
-    return (f'<footer class="ft"><div class="w"><div class="cols"><div><span class="lgf"><span class="mk" aria-hidden="true">{MARCA_SVG}</span><b>Filtro de agua LG</b></span><p>Filtros de agua de repuesto para neveras y nevecones LG. Enviamos a todos los municipios de Colombia.</p>'
+    return (f'<footer class="ft"><div class="w"><div class="cols"><div><span class="lgf"><img src="/img/logo-lg-blanco.png" alt="LG" width="108" height="48"><b>Filtro de agua</b></span><p>Filtros de agua de repuesto para neveras y nevecones LG. Enviamos a todos los municipios de Colombia.</p>'
             f'<small>LG y su logo son marcas registradas de LG Electronics Co., Ltd. Esta es una tienda en línea independiente de filtros de agua de repuesto; no es el sitio oficial de LG.</small></div>'
             f'<div><b>Tienda</b>' + "".join(f'<a href="/{p["slug"]}/">{esc(p["corto"])} {esc(p["ref"])}</a>' for p in PROD.values()) + ('<a href="/opiniones/">Opiniones de clientes</a>' if RESENAS else '') + '<a href="/herramientas/">Herramientas</a><a href="/compatibilidad-filtros-lg/">Tabla de compatibilidad</a><a href="/filtros-de-agua-para-nevera-lg/">Todos los filtros</a><a href="/filtros-internos/">Filtros internos</a><a href="/filtros-externos/">Filtros externos</a><a href="/referencias/">Referencias equivalentes</a><a href="/neveras-lg/">Neveras compatibles</a><a href="/guias/">Guías</a><a href="/blog/">Blog</a></div>'
             f'<div><b>Ayuda</b><a href="/envios/">Envíos y entregas</a><a href="/preguntas-frecuentes/">Preguntas frecuentes</a><a href="/contacto/">Contacto</a><a href="/carrito.php">Mi carrito</a><a href="/terminos.php">Términos</a><a href="/garantia-y-retracto.php">Garantía y retracto</a><a href="/privacidad.php">Privacidad y datos</a><a href="/pqr.php">Peticiones, quejas y reclamos</a></div>'
@@ -1019,6 +1019,9 @@ dom_host = DOM.split("//")[1]
 w(".htaccess", f"RewriteEngine On\nRewriteCond %{{HTTPS}} !=on\nRewriteCond %{{HTTP:X-Forwarded-Proto}} !https\nRewriteCond %{{HTTP_HOST}} !^$\nRewriteRule ^ https://{dom_host}%{{REQUEST_URI}} [L,R=301]\nRewriteCond %{{HTTP_HOST}} ^www\\. [NC]\nRewriteRule ^ https://{dom_host}%{{REQUEST_URI}} [L,R=301]\nErrorDocument 404 /404.html\nOptions -Indexes\nDirectoryIndex index.html index.php\n"
   '<IfModule mod_headers.c>\nHeader always set X-Content-Type-Options "nosniff"\nHeader always set Referrer-Policy "strict-origin-when-cross-origin"\nHeader always set X-Frame-Options "SAMEORIGIN"\n</IfModule>\n<IfModule mod_deflate.c>\nAddOutputFilterByType DEFLATE text/html text/css application/javascript application/json image/svg+xml\n</IfModule>\n<IfModule mod_expires.c>\nExpiresActive On\nExpiresByType image/webp "access plus 1 year"\nExpiresByType text/css "access plus 1 month"\nExpiresByType application/javascript "access plus 1 month"\n</IfModule>\n')
 shutil.copy(AQUI / "sb.css", OUT / "sb.css")
+(OUT / "img").mkdir(exist_ok=True)
+for _n in ("logo-lg.png", "logo-lg-blanco.png"):
+    shutil.copy(AQUI / "assets" / _n, OUT / "img" / _n)
 (OUT / "sb.js").write_text((AQUI / "sb.js").read_text(encoding="utf-8"), encoding="utf-8")
 
 # ====================================================================== servidor (carrito, pedidos, Wompi) tomado de fa/base

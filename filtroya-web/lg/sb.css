@@ -191,3 +191,5 @@ ol.inst{padding-left:0;list-style:none;counter-reset:s}ol.inst li{counter-increm
 .grid .pc .tg{position:absolute;left:12px;top:12px;right:auto;z-index:2}
 .star .pr{color:#fff}
 .grid .pc>.tg{grid-column:1/-1;grid-row:1}
+.lg .lgi{display:block;height:40px;width:auto}.lgf img{display:block;height:44px;width:auto}.lgf{gap:12px}
+@media(max-width:600px){.lg .lgi{height:34px}}
