@@ -392,6 +392,53 @@ def terminos(c, d, m=None):
         it.insert(0, (f"Guía para comprar filtros de nevera Samsung en {c}", CITY_POST_URL[m["slug"]]))
     return '<ul class="bsq">' + "".join(f'<li><a href="{u}">{esc(t)}</a></li>' for t, u in it) + "</ul>"
 
+# ===== ficha de producto: pestañas, características, reseñas y giro 360 =====
+_SV = lambda d: f'<svg viewBox="0 0 24 24" width="26" height="26" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{d}</svg>'
+_FI = {"mano": _SV('<path d="M7 11V6a1.5 1.5 0 0 1 3 0v4m0-1V4.5a1.5 1.5 0 0 1 3 0V10m0-1.5a1.5 1.5 0 0 1 3 0V12m0-1.5a1.5 1.5 0 0 1 3 0V15a6 6 0 0 1-6 6h-1.5A6 6 0 0 1 7.5 17L4.6 12.6a1.5 1.5 0 0 1 2.4-1.8L8 12"/>'),
+       "cal": _SV('<rect x="3.5" y="5" width="17" height="15" rx="2"/><path d="M3.5 10h17M8 3v4M16 3v4"/>'),
+       "cod": _SV('<path d="M8 7 3 12l5 5M16 7l5 5-5 5M14 5l-4 14"/>'),
+       "box": _SV('<path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5zM3 7.5 12 12l9-4.5M12 12v9"/>')}
+_FT = {"cin": ("Se gira, sin herramientas", "Se saca y se coloca girándolo con las manos. No necesitas técnico."),
+       "qin": ("Se empuja, sin girar", "Se coloca con un empuje recto, sin girarlo. No necesitas técnico ni herramientas."),
+       "ext": ("Va en la manguera de agua", "Se conecta en la línea de agua, por fuera del nevecón, y se purga el aire al terminar.")}
+
+
+def tabs_html(p):
+    return ('<nav class="tabs" id="tabs" aria-label="Secciones de la ficha"><div class="w"><div class="tl"><a href="#resumen">Resumen</a><a href="#caracteristicas">Características</a><a href="#especificaciones">Especificaciones</a>'
+            '<a href="#resenas">Reseñas</a><a href="#preguntas">Preguntas</a></div>'
+            f'<div class="tp"><span>{esc(p["corto"])} {esc(p["ref"])}</span><b>{cop(p["precio"])}</b><button class="btn" type="button" data-add="{p["pid"]}" data-ir="1">Comprar</button></div></div></nav>')
+
+
+def feat_html(p, key):
+    t1, d1 = _FT[key]
+    al = ", ".join(p["alias"][:3]) or p["ref"]
+    cards = [("mano", t1, d1),
+             ("cal", "Cámbialo cada 6 meses", 'O cuando el aviso de tu nevera lo pida. Crea tu <a href="/herramientas/recordatorio-cambio-filtro-nevera/">recordatorio gratis</a>.'),
+             ("cod", "Referencia exacta", f'{esc(p["ref"])}, que también aparece como {esc(al)}. Si dudas, <a href="/#buscador">escribe el modelo de tu nevera</a>.'),
+             ("box", "Nuevo, con envío gratis", "Llega en su empaque a todo Colombia en 1 a 8 días hábiles. Pagas en línea con Wompi.")]
+    return ('<section class="bl" id="caracteristicas"><div class="w"><h2>Características</h2><div class="feat">' +
+            "".join(f'<div><span class="fi">{_FI[i]}</span><h3>{t}</h3><p>{d}</p></div>' for i, t, d in cards) + '</div></div></section>')
+
+
+def rev_html(p):
+    return ('<section class="bl alt" id="resenas"><div class="w tx"><h2>Reseñas de clientes</h2><div class="rev"><b>Este filtro aún no tiene reseñas</b>'
+            '<p>Solo mostramos opiniones de personas que compraron en esta tienda, sin editarlas. Si ya lo compraste, cuéntanos cómo te fue y la publicamos.</p>'
+            f'<a class="btn o" href="https://wa.me/{WA}?text=Hola%2C%20compr%C3%A9%20el%20filtro%20{p["ref"]}%20y%20quiero%20dejar%20mi%20rese%C3%B1a" rel="noopener">Contar mi experiencia</a></div></div></section>')
+
+
+# giro 360: si existe sb/giro/<pid>/ con fotos (un video del filtro dando la vuelta), se arma el visor arrastrable
+GIRO = {}
+for _p in PROD.values():
+    _d = AQUI / "giro" / _p["pid"]
+    _fs = sorted(_d.glob("*.jpg")) + sorted(_d.glob("*.png")) if _d.is_dir() else []
+    if len(_fs) >= 12:
+        (OUT / "img" / "giro" / _p["pid"]).mkdir(parents=True, exist_ok=True)
+        for _i, _f in enumerate(_fs):
+            _im = Image.open(_f).convert("RGB")
+            _im.thumbnail((720, 720))
+            _im.save(OUT / "img" / "giro" / _p["pid"] / f"{_i:02d}.webp", "WEBP", quality=80)
+        GIRO[_p["pid"]] = len(_fs)
+
 for p in PROD.values():
     key = "ext" if p["ubic"] == "externo" else p["slug"].split("-")[1]
     mods = "".join(f'<a href="/nevera-samsung/{slug(m)}/">{esc(m)}</a>' for m in p["modelos"])
@@ -408,17 +455,17 @@ for p in PROD.values():
     thumbs = "".join(f'<button type="button" data-g="/{src}" aria-label="Ver foto {i + 1}"{" aria-current=true" if i == 0 else ""}><img src="/{src}" alt="" width="74" height="74" loading="lazy"></button>' for i, (src, _) in enumerate(imgs)) if len(imgs) > 1 else ""
     barra = f'<div class="sb"><span class="pr">{cop(p["precio"])}</span><button class="btn" type="button" data-add="{p["pid"]}" data-ir="1">Comprar ahora</button></div>'
     cuerpo = (bc([("Inicio", "/"), ("Filtros", "/#catalogo"), (f"{p['corto']} {p['ref']}", None)]) +
-              f'<div class="w pg"><div class="gal"><div class="big"><img id="gb" src="/{p["img"]}" alt="{esc(p["nombre"])}" width="{TAM[p["pid"]][0]}" height="{TAM[p["pid"]][1]}"></div><div class="th">{thumbs}</div></div><div>'
+              tabs_html(p) + f'<div class="w pg" id="resumen"><div class="gal"><div class="big" id="bigw"><img id="gb" src="/{p["img"]}" alt="{esc(p["nombre"])}" width="{TAM[p["pid"]][0]}" height="{TAM[p["pid"]][1]}"></div><div class="th">{thumbs}</div>' + (f'<button type="button" class="b360" data-spin="{p["pid"]}" data-n="{GIRO[p["pid"]]}">Ver giro 360°</button>' if p["pid"] in GIRO else "") + '</div><div>'
               f'<span class="kk">{AUT} · producto nuevo</span><h1 style="font-size:clamp(1.6rem,3.4vw,2.3rem)">{esc(p["nombre"])}</h1><p class="lead">{"Filtro externo para nevecones Samsung con dispensador." if p["ubic"] == "externo" else "Filtro de repuesto para tu nevecón Samsung."} Con envío gratis a todo Colombia.</p>'
               f'<div class="bx"><div class="pr">{cop(p["precio"])} <small>COP</small></div><div class="ok">Envío gratis · llega en 1 a 8 días hábiles</div>'
               f'<div class="row"><button class="btn" type="button" data-add="{p["pid"]}" data-ir="1">Comprar ahora</button><button class="btn o" type="button" data-add="{p["pid"]}">Agregar al carrito</button></div>'
               f'<p style="margin:14px 0 0"><b>Pack de 2 filtros: {cop(p["pack"])}</b><br><small>Tienes el cambio de todo un año.</small> <button class="btn o" style="padding:6px 14px;margin-left:6px" type="button" data-add="{p["pid"]}" data-pack="1">Agregar pack</button></p>'
               f'<div class="mini"><div><b>Paga en línea</b>Tarjeta, PSE, Nequi o Bancolombia</div><div><b>5 días de retracto</b>Producto sin usar</div><div><b>Compra segura</b>Pagos con Wompi</div><div><b>Te asesoramos</b>Por WhatsApp</div></div></div>'
-              f'<table class="sp"><tr><th>Referencia</th><td>{esc(p["ref"])}</td></tr><tr><th>También se conoce como</th><td>{esc(", ".join(p["alias"]) or "—")}</td></tr><tr><th>Tipo</th><td>{"Externo (en la manguera)" if p["ubic"] == "externo" else "Interno (dentro de la nevera)"}</td></tr><tr><th>Cambio</th><td>Cada 6 meses</td></tr><tr><th>Código sin guion</th><td>{esc(p["ref"].replace("-", ""))}</td></tr><tr><th>Compatible con</th><td>{(str(len(p["modelos"])) + " modelos de nevera Samsung (lista abajo)") if p["modelos"] else "Nevecones Samsung con dispensador"}</td></tr><tr><th>Estado</th><td>Producto nuevo, en su empaque</td></tr><tr><th>Envío</th><td>Gratis a todo Colombia, 1 a 8 días hábiles</td></tr><tr><th>Pago</th><td>En línea con Wompi: tarjeta, PSE, Nequi o Bancolombia</td></tr></table>'
+              f'<table class="sp" id="especificaciones"><tr><th>Referencia</th><td>{esc(p["ref"])}</td></tr><tr><th>También se conoce como</th><td>{esc(", ".join(p["alias"]) or "—")}</td></tr><tr><th>Tipo</th><td>{"Externo (en la manguera)" if p["ubic"] == "externo" else "Interno (dentro de la nevera)"}</td></tr><tr><th>Cambio</th><td>Cada 6 meses</td></tr><tr><th>Código sin guion</th><td>{esc(p["ref"].replace("-", ""))}</td></tr><tr><th>Compatible con</th><td>{(str(len(p["modelos"])) + " modelos de nevera Samsung (lista abajo)") if p["modelos"] else "Nevecones Samsung con dispensador"}</td></tr><tr><th>Estado</th><td>Producto nuevo, en su empaque</td></tr><tr><th>Envío</th><td>Gratis a todo Colombia, 1 a 8 días hábiles</td></tr><tr><th>Pago</th><td>En línea con Wompi: tarjeta, PSE, Nequi o Bancolombia</td></tr></table>'
               f'<div class="bx" style="margin-top:14px"><b>Antes de comprar, confirma que sea el de tu nevera</b><p style="margin:6px 0 0">Cada nevera usa una referencia distinta. <a href="/#buscador">Escribe tu modelo</a> o revisa la <a href="/compatibilidad-filtros-samsung/">tabla de compatibilidad</a>.</p></div></div></div>'
               f'<section class="bl alt"><div class="w sp2"><div class="ph"><img src="/img/cambio.webp" alt="Manos colocando el filtro de repuesto en el compartimento interno de una nevera Samsung" width="{FOTOS["cambio"][0]}" height="{FOTOS["cambio"][1]}" loading="lazy"></div><div><h2>Cómo se instala</h2><p>{PASOS[key]} Al terminar, deja correr agua varios minutos y reinicia el aviso del filtro si tu nevera lo tiene.</p>'
               + (f'<h3>Neveras Samsung compatibles</h3><div class="chips">{mods}</div>' if mods else f'<h3>Cuándo elegir el externo</h3><p>{esc(p["nota"])}</p>') + '</div></div></section>'
-              f'<section class="bl"><div class="w tx"><h2>Preguntas frecuentes</h2>{faq_html(fq)}</div></section>'
+              + feat_html(p, key) + rev_html(p) + f'<section class="bl" id="preguntas"><div class="w tx"><h2>Preguntas frecuentes</h2>{faq_html(fq)}</div></section>'
               f'<section class="bl"><div class="w tx"><h2>Otras referencias del {esc(p["corto"])}</h2><p>En el mercado este filtro aparece con varios nombres. Todos llevan a esta misma ficha:</p><div class="chips">{ali_chips}</div>'
               f'<h2>Búsquedas relacionadas</h2><div class="chips">{rel_chips}</div><h2>Con envío a las principales ciudades</h2><div class="chips">{ciu_chips}</div></div></section>'
               f'<section class="bl alt"><div class="w"><h2>Otros filtros Samsung</h2>{"<div class=grid>" + "".join(tarjeta(q) for q in PROD.values() if q is not p) + "</div>"}</div></section>')
