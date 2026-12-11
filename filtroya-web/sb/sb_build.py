@@ -360,8 +360,19 @@ guias_cards = "".join(f'<a href="/guias/{g["slug"]}/"><img src="/img/{GUIA_IMG[i
 p0 = PROD["sam-cin-o"]
 HOME_BLOG = "".join(f'<a class="pcd" href="/blog/{x["slug"]}/"><span class="kk">{esc(BL.CATS[x["cat"]])}</span><b>{esc(x["h1"])}</b><span>{esc(corta(x["desc"], 120))}</span><em>Leer →</em></a>'
                     for x in (next(y for y in BL.POSTS if y["slug"] == sl_) for sl_ in ("cuanto-cuesta-filtro-agua-nevera-samsung-colombia", "como-comprar-filtro-nevera-samsung-por-internet", "nevera-samsung-no-dispensa-agua-que-revisar", "luz-roja-naranja-filtro-nevera-samsung")))
-cuerpo = (f'<section class="hero"><div class="w hg"><div><span class="ey">{AUT} · Colombia</span><h1>Filtros de agua para tu nevera Samsung</h1>'
-          f'<p class="lead">Agua y hielo limpios en casa. Encuentra el filtro exacto de tu nevecón Samsung, con envío gratis a todo el país y pago seguro.</p>'
+def _cobertura():
+    out = []
+    for d in DEPS:
+        ms = sorted(POR_DEP[d], key=lambda m: (not m["main"], m["label"]))
+        lis = "".join(f'<a href="{CIU_URL[m["slug"]]}">{esc(m["label"])}</a>' for m in ms)
+        out.append(f'<details class="dp"><summary><b>{esc(d)}</b><span>{len(ms)} municipio{"s" if len(ms) != 1 else ""}</span></summary><div class="dpl"><a class="dpa" href="/{slug(d)}/">Filtro de agua Samsung en {esc(d)}: todos los municipios</a>{lis}</div></details>')
+    return (f'<section class="bl alt" id="cobertura"><div class="w"><div class="sh"><div><span class="kk">Cobertura</span><h2>Filtro de agua Samsung en todo Colombia</h2>'
+            f'<p>Envío gratis a los {len(MUN)} municipios de los {len(DEPS)} departamentos. Elige el tuyo y mira cuánto tarda en llegar.</p></div></div><div class="dps">' + "".join(out) + '</div></div></section>')
+
+
+COBERTURA_HTML = _cobertura()
+cuerpo = (f'<section class="hero"><div class="w hg"><div><span class="ey">{AUT} · Colombia</span><h1>Filtro de agua Samsung Colombia</h1>'
+          f'<p class="lead">Filtros de agua para neveras Samsung en toda Colombia: encuentra el exacto para tu nevecón, con envío gratis a todas las ciudades y pago seguro.</p>'
           f'<div class="hbt"><a class="btn w2" href="#catalogo">Ver los filtros</a><a class="btn ol" href="#buscador">Buscar por modelo</a></div></div>'
           f'<div class="hpw"><div class="hph"><img src="/img/portada.webp" alt="Pareja sirviéndose agua fría del dispensador de su nevera Samsung en la cocina" width="{FOTOS["portada"][0]}" height="{FOTOS["portada"][1]}"></div>'
           f'<div class="hbadge"><img src="/{p0["img_s"]}" alt="Filtro Samsung HAF-CIN" width="56" height="56"><span>Filtro interno {cop(p0["precio"])}<br><small style="font-weight:500">Envío gratis</small></span></div></div></div></section>{VT}'
@@ -384,11 +395,12 @@ cuerpo = (f'<section class="hero"><div class="w hg"><div><span class="ey">{AUT} 
           f'<div class="w"><div class="band"><div><h2>Pack de 2 filtros: agua limpia todo el año</h2><p>El HAF-CIN en pack cuesta {cop(p0["pack"])}: tienes el cambio de los próximos 12 meses listo.</p></div><a class="btn w2" href="/{p0["slug"]}/">Ver el pack</a></div></div>'
           f'<section class="bl"><div class="w"><div class="sh"><div><span class="kk">Herramientas gratis</span><h2>Resuelve tus dudas en segundos</h2><p>Encuentra tu filtro, calcula tu ahorro y programa el próximo cambio.</p></div><a class="btn o" href="/herramientas/">Ver todas</a></div>{HERR_HTML}</div></section>'
           f'<section class="bl"><div class="w"><div class="sh"><div><span class="kk">Blog</span><h2>Lo que más se pregunta sobre el filtro de la nevera</h2></div><a class="btn o" href="/blog/">Ver el blog</a></div><div class="pcg">{HOME_BLOG}</div></div></section>'
+          + COBERTURA_HTML +
           f'<section class="bl alt"><div class="w tx"><h2>Preguntas frecuentes</h2>{faq_html(FAQ_HOME)}</div></section>')
 org = {"@context": "https://schema.org", "@type": "OnlineStore", "name": NOM, "url": DOM + "/", "logo": f"{DOM}/img/samsung-oval.png", "areaServed": {"@type": "Country", "name": "Colombia"}, "currenciesAccepted": "COP", "paymentAccepted": "Tarjeta, PSE, Nequi, Bancolombia"}
 if D.TEL_REAL:
     org["contactPoint"] = {"@type": "ContactPoint", "telephone": "+" + WA, "contactType": "customer service", "areaServed": "CO", "availableLanguage": "es"}
-pagina("/", "Filtros de agua para nevera Samsung en Colombia | Envío gratis", "Distribuidor autorizado de filtros de agua para neveras Samsung: HAF-CIN, HAF-QIN y externo. Busca tu modelo, envío gratis a todo Colombia y pago seguro.",
+pagina("/", "Filtro de Agua Samsung Colombia | Neveras, Envío Gratis", "Filtro de agua Samsung en Colombia para tu nevera: HAF-CIN, HAF-QIN y externo. Envío gratis a todas las ciudades y municipios, pago seguro con Wompi.",
        cuerpo, (org, {"@context": "https://schema.org", "@type": "WebSite", "name": NOM, "url": DOM + "/"}, faq_ld(FAQ_HOME),
         {"@context": "https://schema.org", "@type": "ItemList", "name": "Filtros de agua para neveras Samsung", "itemListElement": [{"@type": "ListItem", "position": i, "url": f"{DOM}/{p['slug']}/", "name": p["nombre"]} for i, p in enumerate(PROD.values(), 1)]}),
        "1.0", og="img/portada.webp", pre='<link rel="preload" as="image" href="/img/portada.webp" fetchpriority="high">')
