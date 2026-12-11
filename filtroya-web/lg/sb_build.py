@@ -357,10 +357,22 @@ pagina("/compatibilidad-filtros-lg/", "Tabla de compatibilidad de filtros de agu
          "dateModified": HOY, "inLanguage": "es-CO", "creator": {"@type": "Organization", "name": NOM}, "distribution": [{"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": DOM + "/datos/filtros-lg.json"}]},
         crumbs_ld([("Inicio", "/"), ("Herramientas", "/herramientas/"), ("Compatibilidad", "/compatibilidad-filtros-lg/")])), "0.8")
 
+# 4) Armar tu pedido por WhatsApp: el mensaje sale listo con modelo, filtro y ciudad
+herramienta("/herramientas/pedir-por-whatsapp/", "Pedir el filtro de tu nevera LG por WhatsApp", "Pide tu filtro por WhatsApp",
+            "Escribe el modelo de tu nevera y tu ciudad: te armamos el mensaje listo para enviarnos por WhatsApp y confirmar el filtro antes de pagar.", "Te armamos el mensaje con tu modelo y tu ciudad, y lo mandas con un toque.",
+            '<label for="wm">Modelo de tu nevera o código de tu filtro</label><input id="wm" placeholder="Ej.: LRMVS3006S o LT1000P" autocomplete="off">'
+            '<label for="wc" style="margin-top:12px;display:block">Tu ciudad</label><input id="wc" placeholder="Ej.: Medellín" autocomplete="off">'
+            '<p style="margin:14px 0 6px"><b>Tu mensaje</b></p><div class="res" id="wt"></div><p><a class="btn g" id="wb" target="_blank" rel="noopener" href="#">Enviar por WhatsApp</a></p>'
+            '<p class="note">Te respondemos con el filtro que corresponde a tu modelo, el precio y el tiempo de entrega. El pago es solo en línea con Wompi.</p>',
+            'const W="' + WA + '",m=document.getElementById("wm"),c=document.getElementById("wc"),t=document.getElementById("wt"),b=document.getElementById("wb");'
+            'function u(){const x="Hola, quiero confirmar el filtro de agua de mi nevera LG. Modelo: "+(m.value.trim()||"(te mando la foto de la etiqueta)")+". Ciudad: "+(c.value.trim()||"(sin indicar)")+".";t.textContent=x;b.href="https://wa.me/"+W+"?text="+encodeURIComponent(x)}'
+            'm.addEventListener("input",u);c.addEventListener("input",u);u();', "")
+
 # Portal de herramientas
 HERR = [("/herramientas/que-filtro-necesito/", "¿Qué filtro necesita mi nevera?", "Escribe el modelo o elige la forma y te decimos la referencia."),
         ("/herramientas/calculadora-ahorro-agua-filtrada/", "Calculadora de ahorro", "Compara lo que gastas en agua embotellada con el filtro de tu nevera."),
         ("/herramientas/recordatorio-cambio-filtro-nevera/", "Recordatorio de cambio", "Descarga un aviso para tu calendario cada 6 meses."),
+        ("/herramientas/pedir-por-whatsapp/", "Pide por WhatsApp", "Armamos el mensaje con tu modelo y tu ciudad para confirmar el filtro."),
         ("/compatibilidad-filtros-lg/", "Tabla de compatibilidad", f"{len(filas)} modelos de nevera LG y su filtro, con datos descargables.")]
 HERR_HTML = '<div class="gc hr2">' + "".join(f'<a href="{u}"><span><b>{esc(t)}</b><br><small>{esc(d)}</small></span></a>' for u, t, d in HERR) + "</div>"
 pagina("/herramientas/", "Herramientas gratis para el filtro de tu nevera LG", "Herramientas gratis: encuentra tu filtro, calcula cuánto ahorras, crea un recordatorio de cambio y consulta la tabla de compatibilidad LG.",
@@ -423,11 +435,13 @@ COBERTURA_HTML = _cobertura()
 cuerpo = (f'<section class="hero"><div class="w hg"><div><span class="ey">{AUT} · Colombia</span><h1>Filtro de agua LG Colombia</h1>'
           f'<p class="lead">Filtros de agua para neveras LG en toda Colombia: encuentra el exacto para tu nevecón, con envío gratis a todas las ciudades y pago seguro.</p>'
           f'<div class="hbt"><a class="btn w2" href="#catalogo">Ver los filtros</a><a class="btn ol" href="#buscador">Buscar por modelo</a></div></div>'
-          f'<div class="hpw"><div class="hph"><img src="/img/portada.webp" alt="Filtros de agua LT1000P y LT700P para neveras LG" width="{FOTOS["portada"][0]}" height="{FOTOS["portada"][1]}"></div>'
-          f'<div class="hbadge"><img src="/{p0["img_s"]}" alt="Filtro LG LT1000P" width="56" height="56"><span>LT1000P desde {cop(p0["precio"])}<br><small style="font-weight:500">Envío gratis</small></span></div></div></div></section>{VT}'
+          f'<div class="hpw"><div class="spot"><img src="/{p0["img"]}" alt="Filtro de agua LG LT1000P ADQ74793501" width="{TAM[p0["pid"]][0]}" height="{TAM[p0["pid"]][1]}" fetchpriority="high"></div>'
+          f'<div class="hbadge"><span>El más pedido<br><b style="font-size:1.1rem">LT1000P · {cop(p0["precio"])}</b><br><small style="font-weight:500">Envío gratis</small></span></div></div></div></section>{VT}'
           f'<div class="w"><form class="fnd" id="buscador" onsubmit="return false"><label for="bq">¿Qué modelo es tu nevera?</label><input id="bq" type="search" placeholder="Ej.: LRMVS3006S, LFXS28968S o LT1000P" autocomplete="off"><div class="fr" id="br" hidden></div>'
           f'<small>El modelo está en una etiqueta dentro de la nevera. ¿No lo encuentras? <a href="https://wa.me/{WA}?text=Hola%2C%20no%20encuentro%20el%20modelo%20de%20mi%20nevera%20LG">Escríbenos</a> y te ayudamos.</small></form></div>'
           f'<section class="bl" id="catalogo"><div class="w"><div class="sh"><div><span class="kk">Catálogo</span><h2>Elige el filtro de tu nevera LG</h2><p>Seis referencias, según el modelo de tu equipo.</p></div></div>{grid_prod()}</div></section>'
+          f'<section class="bl alt"><div class="w"><div class="sh"><div><span class="kk">Cómo funciona</span><h2>Tu filtro en 3 pasos</h2></div></div><ol class="pas3"><li><b>Confirma tu modelo</b><span>Escríbelo en el buscador o mándanos la foto de la etiqueta por WhatsApp.</span></li><li><b>Paga en línea</b><span>Tarjeta, PSE, Nequi o Bancolombia en la pasarela de Wompi.</span></li><li><b>Recíbelo y cámbialo</b><span>Llega a tu puerta en 1 a 8 días hábiles y lo cambias tú en minutos.</span></li></ol></div></section>'
+          f'<section class="bl"><div class="w"><div class="star"><img src="/{p0["img"]}" alt="Filtro LG LT1000P ADQ74793501" width="220" height="230" loading="lazy"><div><span class="kk">Más pedido</span><h2>LT1000P · ADQ74793501</h2><p>El filtro interno que más se pide para neveras LG. Confirma tu modelo antes de pagar: {esc(", ".join(p0["modelos"]))} son algunos de los que lo usan.</p><div class="pr">{cop(p0["precio"])} <small>COP · envío gratis</small></div><div class="hbt"><button class="btn" type="button" data-add="{p0["pid"]}" data-ir="1">Comprar ahora</button><a class="btn o" href="/{p0["slug"]}/">Ver ficha</a></div></div></div></div></section>'
           + (f'<section class="bl"><div class="w"><h2>Lo que dicen nuestros clientes</h2><p class="rvn">Mensajes de clientes de la tienda, publicados con su nombre y ciudad.</p>' + resumen_res() + carrusel_res() + f'<p><a href="/opiniones/">Ver todas en una página</a></p></div></section>' if RESENAS else '')
           + PAGO_SEGURO_HTML +
           f'<section class="bl alt"><div class="w"><div class="sh"><div><span class="kk">Compara</span><h2>¿Cuál filtro lleva tu nevera?</h2><p>Mira las diferencias de un vistazo.</p></div></div>'
