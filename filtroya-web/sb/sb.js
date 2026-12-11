@@ -30,3 +30,5 @@ document.addEventListener("click",e=>{if(!e.target.closest("#ciudad"))r.hidden=t
 document.querySelectorAll(".rcar").forEach(c=>{const t=c.querySelector(".rtrack"),m=()=>(t.querySelector(".rvw")?.offsetWidth||360)+16;
 c.querySelector(".rp").addEventListener("click",()=>t.scrollBy({left:-m(),behavior:"smooth"}));c.querySelector(".rs2").addEventListener("click",()=>t.scrollBy({left:m(),behavior:"smooth"}));
 t.addEventListener("keydown",e=>{if(e.key==="ArrowRight")t.scrollBy({left:m(),behavior:"smooth"});if(e.key==="ArrowLeft")t.scrollBy({left:-m(),behavior:"smooth"})})});
+
+document.addEventListener("click",e=>{const b=e.target.closest(".rmas");if(!b)return;const f=b.closest(".rvw"),o=f.classList.toggle("open");b.textContent=o?"Leer menos":"Leer más";b.setAttribute("aria-expanded",o)});

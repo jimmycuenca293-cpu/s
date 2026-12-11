@@ -116,19 +116,46 @@ def corta(t, n):
     return t[:n].rsplit(" ", 1)[0].rstrip(",;:. ") + "…"
 
 
-def tarj_res(r):
-    n, c, s, t = r
-    return f'<figure class="rvw"><blockquote>“{esc(t)}”</blockquote><figcaption><b>{esc(n)}</b> · <a href="{CIU_URL[s]}">{esc(c)}</a></figcaption></figure>'
+PIN = '<svg viewBox="0 0 24 24" width="13" height="13" aria-hidden="true"><path fill="currentColor" d="M12 2a7 7 0 0 0-7 7c0 5 7 13 7 13s7-8 7-13a7 7 0 0 0-7-7zm0 9.5A2.5 2.5 0 1 1 12 6.500a2.5 2.5 0 0 1 0 5z"/></svg>'
+AVC = ["#1428a0", "#0b6e8a", "#3b4a9c", "#0e7c66", "#5a3e9e"]
+
+
+def ini(n):
+    p = [x for x in n.split() if x]
+    return (p[0][0] + (p[-1][0] if len(p) > 1 else "")).upper()
+
+
+def tarj_res(r, full=False, k=0):
+    n, c, s, t, h, tags = r
+    largo = (not full) and len(t) > 190
+    chips = "".join(f'<li>{esc(x)}</li>' for x in tags)
+    return (f'<figure class="rvw{" full" if full else ""}"><div class="rvh"><span class="rva" style="background:{AVC[k % len(AVC)]}" aria-hidden="true">{esc(ini(n))}</span>'
+            f'<div><b>{esc(n)}</b><a href="{CIU_URL[s]}">{PIN} {esc(c)}</a></div></div>'
+            f'<h3 class="rvt">{esc(h)}</h3><blockquote class="rtx">{esc(t)}</blockquote>'
+            + ('<button type="button" class="rmas" aria-expanded="false">Leer más</button>' if largo else '')
+            + f'<ul class="rch">{chips}</ul></figure>')
 
 
 def bloque_res(idx):
-    return '<div class="rvs">' + "".join(tarj_res(RESENAS[i % len(RESENAS)]) for i in idx) + "</div>"
+    return '<div class="rvs">' + "".join(tarj_res(RESENAS[i % len(RESENAS)], True, i) for i in idx) + "</div>"
+
+
+def resumen_res():
+    cnt = {}
+    for r in RESENAS:
+        for x in r[5]:
+            cnt[x] = cnt.get(x, 0) + 1
+    top = sorted(cnt.items(), key=lambda z: (-z[1], z[0]))[:6]
+    chips = "".join(f'<li><b>{v}</b> {esc(k)}</li>' for k, v in top)
+    return (f'<div class="rsum"><div class="rbig"><b>{len(RESENAS)}</b><span>clientes nos escribieron sobre su compra</span></div>'
+            f'<div><p class="rq">De qué hablan en sus mensajes</p><ul class="rtp">{chips}</ul></div></div>')
+
 
 AUT = "Distribuidor autorizado"
 
 
 def carrusel_res():
-    return ('<div class="rcar"><div class="rtrack" tabindex="0" aria-label="Opiniones de clientes">' + "".join(tarj_res(r) for r in RESENAS) + '</div>'
+    return ('<div class="rcar"><div class="rtrack" tabindex="0" aria-label="Opiniones de clientes">' + "".join(tarj_res(r, False, k) for k, r in enumerate(RESENAS)) + '</div>'
             '<div class="rnav"><button type="button" class="rp" aria-label="Anterior">‹</button><span>' + f'{len(RESENAS)} opiniones' + '</span><button type="button" class="rs2" aria-label="Siguiente">›</button></div></div>')
 
 
@@ -341,7 +368,7 @@ cuerpo = (f'<section class="hero"><div class="w hg"><div><span class="ey">{AUT} 
           f'<div class="w"><form class="fnd" id="buscador" onsubmit="return false"><label for="bq">¿Qué modelo es tu nevera?</label><input id="bq" type="search" placeholder="Ej.: RF28HMEDBSR, RF263BEAESR o DA29-00020B" autocomplete="off"><div class="fr" id="br" hidden></div>'
           f'<small>El modelo está en una etiqueta dentro de la nevera. ¿No lo encuentras? <a href="https://wa.me/{WA}?text=Hola%2C%20no%20encuentro%20el%20modelo%20de%20mi%20nevera%20Samsung">Escríbenos</a> y te ayudamos.</small></form></div>'
           f'<section class="bl" id="catalogo"><div class="w"><div class="sh"><div><span class="kk">Catálogo</span><h2>Elige el filtro de tu nevera Samsung</h2><p>Tres referencias, según el modelo de tu equipo.</p></div></div>{grid_prod()}</div></section>'
-          f'<section class="bl"><div class="w"><h2>Lo que dicen nuestros clientes</h2><p class="rvn">Mensajes de clientes de la tienda, publicados con su nombre y ciudad.</p>' + carrusel_res() + f'<p><a href="/opiniones/">Ver todas en una página</a></p></div></section>'
+          f'<section class="bl"><div class="w"><h2>Lo que dicen nuestros clientes</h2><p class="rvn">Mensajes de clientes de la tienda, publicados con su nombre y ciudad.</p>' + resumen_res() + carrusel_res() + f'<p><a href="/opiniones/">Ver todas en una página</a></p></div></section>'
           f'<section class="bl alt"><div class="w"><div class="sh"><div><span class="kk">Compara</span><h2>¿Cuál filtro lleva tu nevera?</h2><p>Mira las diferencias de un vistazo.</p></div></div>'
           f'<div class="sc"><table class="cmp"><thead><tr><th>Filtro</th><th>Referencia</th><th>Forma e instalación</th><th>Neveras</th><th>Precio</th></tr></thead><tbody>{cmp_rows}</tbody></table></div></div></section>'
           f'<section class="bl"><div class="w sp2"><div class="ph"><img src="/img/asesoria.webp" alt="Asesora con diadema atendiendo por llamada a un cliente que busca el filtro de su nevera" width="{FOTOS["asesoria"][0]}" height="{FOTOS["asesoria"][1]}" loading="lazy"></div>'
@@ -480,7 +507,7 @@ def howto_ld(p, key):
 
 def rev_html(p):
     k = list(PROD).index(p["pid"]) * 3
-    return ('<section class="bl alt" id="resenas"><div class="w"><h2>Opiniones de clientes</h2><p class="rvn">Mensajes de clientes de la tienda, publicados con su nombre y ciudad.</p>' + carrusel_res() +
+    return ('<section class="bl alt" id="resenas"><div class="w"><h2>Opiniones de clientes</h2><p class="rvn">Mensajes de clientes de la tienda, publicados con su nombre y ciudad.</p>' + resumen_res() + carrusel_res() +
             f'<p><a href="/opiniones/">Ver todas en una página</a></p></div></section>')
 
 
@@ -732,7 +759,7 @@ hub("/filtros-de-agua-para-nevera-samsung/", "Filtros de agua para nevera y neve
 
 pagina("/opiniones/", "Opiniones de clientes de la tienda de filtros Samsung", f"{len(RESENAS)} opiniones de clientes que compraron el filtro de agua de su nevecón Samsung: Medellín, Bogotá, Cali, Barranquilla y más.",
        bc([("Inicio", "/"), ("Opiniones", None)]) + f'<div class="w tx"><h1>Opiniones de clientes</h1><p class="lead">Mensajes de clientes de la tienda, publicados con su nombre y ciudad. No les ponemos estrellas ni calificación.</p></div>'
-       f'<div class="w">{bloque_res(range(len(RESENAS)))}</div><div class="w tx"><p><a class="btn" href="/#catalogo">Ver los filtros</a></p></div>',
+       f'<div class="w">{resumen_res()}{bloque_res(range(len(RESENAS)))}</div><div class="w tx"><p><a class="btn" href="/#catalogo">Ver los filtros</a></p></div>',
        (crumbs_ld([("Inicio", "/"), ("Opiniones", "/opiniones/")]),), "0.5")
 
 filas_r = "".join(f'<tr><th scope="row"><a href="/referencia/{slug(a)}/">{esc(a)}</a></th><td><a href="/{p["slug"]}/">{esc(p["corto"])} {esc(p["ref"])}</a></td><td>{cop(p["precio"])}</td></tr>' for p in PROD.values() for a in p["alias"])
