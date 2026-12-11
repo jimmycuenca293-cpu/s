@@ -195,7 +195,7 @@ def pie_html_():
     return (f'<footer class="ft"><div class="w"><div class="cols"><div><span class="lgf"><img src="/img/samsung-oval-blanco.png" alt="Samsung" width="120" height="40" loading="lazy"></span><p>{AUT} de filtros de agua para neveras y nevecones Samsung. Enviamos a todos los municipios de Colombia.</p>'
             f'<small>Samsung y su logo son marcas registradas de Samsung Electronics Co., Ltd. Esta es la tienda en línea de un distribuidor autorizado de filtros de agua; no es el sitio oficial de Samsung.</small></div>'
             f'<div><b>Tienda</b>' + "".join(f'<a href="/{p["slug"]}/">{esc(p["corto"])} {esc(p["ref"])}</a>' for p in PROD.values()) + '<a href="/opiniones/">Opiniones de clientes</a><a href="/herramientas/">Herramientas</a><a href="/compatibilidad-filtros-samsung/">Tabla de compatibilidad</a><a href="/filtros-de-agua-para-nevera-samsung/">Todos los filtros</a><a href="/filtros-internos/">Filtros internos</a><a href="/filtros-externos/">Filtros externos</a><a href="/referencias/">Referencias equivalentes</a><a href="/neveras-samsung/">Neveras compatibles</a><a href="/guias/">Guías</a><a href="/blog/">Blog</a></div>'
-            f'<div><b>Ayuda</b><a href="/envios/">Envíos y entregas</a><a href="/preguntas-frecuentes/">Preguntas frecuentes</a><a href="/contacto/">Contacto</a><a href="/carrito.php">Mi carrito</a><a href="/terminos.php">Términos</a><a href="/garantia-y-retracto.php">Garantía y retracto</a><a href="/privacidad.php">Privacidad</a></div>'
+            f'<div><b>Ayuda</b><a href="/envios/">Envíos y entregas</a><a href="/preguntas-frecuentes/">Preguntas frecuentes</a><a href="/contacto/">Contacto</a><a href="/carrito.php">Mi carrito</a><a href="/terminos.php">Términos</a><a href="/garantia-y-retracto.php">Garantía y retracto</a><a href="/privacidad.php">Privacidad y datos</a><a href="/pqr.php">Peticiones, quejas y reclamos</a></div>'
             f'<div><b>Envíos a ciudades principales</b>{deps}<a href="/envios/"><u>Buscar mi ciudad</u></a></div></div>'
             f'<div class="fbq"><b>Búsquedas populares</b><div>' + "".join(f'<a href="/busquedas/{sl}/">{esc(ph)}</a>' for ph, sl in BQ.VERBATIM) + '</div></div>'
             f'<div class="fbq"><b>Guías y respuestas</b><div>' + "".join(f'<a href="/busquedas/{t["slug"]}/">{esc(t["h1"])}</a>' for t in BQ.T) + '<a href="/busquedas/"><u>Ver todas las búsquedas</u></a></div></div>'
@@ -1026,15 +1026,9 @@ _cod = "return ['activo' => !isset($c['activo']) || (bool) $c['activo'], 'recarg
 assert _cod in lib
 lib = lib.replace(_cod, "return ['activo' => false, 'recargo' => 0];  // Tienda B: sin contra entrega")
 (OUT / "api" / "lib.php").write_text(lib, encoding="utf-8")
-_tp = OUT / "terminos.php"
-_t = _tp.read_text(encoding="utf-8")
-_c = " También puedes escoger pago contra entrega: pagas en efectivo a la transportadora al recibir tu pedido, con un recargo de $ 5.000 por cada producto; antes de despachar confirmamos tus datos por teléfono o WhatsApp."
-assert _c in _t
-_t = _t.replace(_c, " El pago es solo en línea: no hay pago contra entrega.")
-_e = "El envío se muestra por separado en el carrito antes de pagar: algunos productos tienen envío gratis y otros cobran una tarifa de envío fija por pedido."
-assert _e in _t
-_t = _t.replace(_e, "El envío es gratis a todo Colombia.")
-_tp.write_text(_t, encoding="utf-8")
+import sb_legal
+for _n, _c in sb_legal.todas().items():
+    (OUT / _n).write_text(_c, encoding="utf-8")
 _pd = (OUT / "api" / "pedido.php").read_text(encoding="utf-8")
 _a = "Elige pago contra entrega o escríbenos a "
 assert _a in _pd
@@ -1050,6 +1044,11 @@ for a, b in (("https://filtrodeaguasamsung.com", DOM), ("Filtro de Agua Samsung 
              ("    // Clave para la tarea programada", f"    'envio_tarifa' => {D.ENVIO},\n\n    // Clave para la tarea programada")):
     assert a in cfg, a
     cfg = cfg.replace(a, b)
+if D.CORREO:
+    for _k in ("'correo'    => ''", "'correo_avisos'    => ''"):
+        assert _k in cfg, _k
+        cfg = cfg.replace(_k, _k.replace("''", f"'{D.CORREO}'"))
+    cfg = cfg.replace("'formulario' => ['activo' => false, 'proveedor' => 'formsubmit'],", "'formulario' => ['activo' => True, 'proveedor' => 'formsubmit'],")
 cfg = cfg.replace("'contraentrega' => ['activo' => true, 'recargo' => 0],", "'contraentrega' => ['activo' => false, 'recargo' => 0],  // Tienda B: solo pago en línea")
 assert "'activo' => false, 'recargo' => 0],  // Tienda B" in cfg
 cfg = "\n".join(l for l in cfg.split("\n") if "738e4767" not in l)

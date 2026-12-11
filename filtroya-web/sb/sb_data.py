@@ -13,12 +13,13 @@ RAIZ = AQUI.parent
 sys.path.insert(0, str(RAIZ / "fa"))
 import fa_data as FD  # noqa: E402  (municipios de Colombia con días de entrega)
 
-DOM = os.environ.get("SB_DOM", "https://filtrodeaguaneverasamsung.com").rstrip("/")
+DOM = os.environ.get("SB_DOM", "https://filtrodeaguasamsung.co").rstrip("/")
 NOMBRE = os.environ.get("SB_NOMBRE", "Filtro Nevera Samsung")
 TEL = os.environ.get("SB_TEL", "323 391 0828")
 WA = os.environ.get("SB_WA", "573233910828")
 TEL_REAL = True
-GSC = os.environ.get("SB_GSC", "")
+GSC = os.environ.get("SB_GSC", "bs6cqHk3-FGZMvui5snn8z_ab7E5urjtD4yh1bURhT0")
+CORREO = os.environ.get("SB_CORREO", "").strip()  # correo del dueño: recibe los pedidos y sale en los legales
 
 # ---- precios (COP): tienda B más cara que las otras dos, como pidió el dueño. Se cambian SOLO aquí ----
 P_INTERNO = 139900          # HAF-CIN y HAF-QIN
