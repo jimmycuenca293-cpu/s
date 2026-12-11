@@ -400,6 +400,7 @@ cuerpo = (f'<section class="hero"><div class="w hg"><div><span class="ey">{AUT} 
           f'<div class="w"><div class="band"><div><h2>Pack de 2 filtros: agua limpia todo el año</h2><p>El HAF-CIN en pack cuesta {cop(p0["pack"])}: tienes el cambio de los próximos 12 meses listo.</p></div><a class="btn w2" href="/{p0["slug"]}/">Ver el pack</a></div></div>'
           f'<section class="bl"><div class="w"><div class="sh"><div><span class="kk">Herramientas gratis</span><h2>Resuelve tus dudas en segundos</h2><p>Encuentra tu filtro, calcula tu ahorro y programa el próximo cambio.</p></div><a class="btn o" href="/herramientas/">Ver todas</a></div>{HERR_HTML}</div></section>'
           f'<section class="bl"><div class="w"><div class="sh"><div><span class="kk">Blog</span><h2>Lo que más se pregunta sobre el filtro de la nevera</h2></div><a class="btn o" href="/blog/">Ver el blog</a></div><div class="pcg">{HOME_BLOG}</div></div></section>'
+          + f'<section class="bl"><div class="w tx"><h2>Lo que más buscan los clientes</h2><div class="chips">' + "".join(f'<a href="/busquedas/{sl}/">{esc(ph)}</a>' for ph, sl in BQ.VERBATIM) + '<a href="/cundinamarca/bogota/">filtro de agua samsung en bogota</a><a href="/bolivar/cartagena/">filtro de agua samsung en cartagena</a></div></div></section>'
           + COBERTURA_HTML +
           f'<section class="bl alt"><div class="w tx"><h2>Preguntas frecuentes</h2>{faq_html(FAQ_HOME)}</div></section>')
 org = {"@context": "https://schema.org", "@type": "OnlineStore", "name": NOM, "url": DOM + "/", "logo": f"{DOM}/img/samsung-oval.png", "areaServed": {"@type": "Country", "name": "Colombia"}, "currenciesAccepted": "COP", "paymentAccepted": "Tarjeta, PSE, Nequi, Bancolombia"}
@@ -456,16 +457,17 @@ def terminos(c, d, m=None):
     main = bool(m and m.get("main"))
     pu = lambda pid: pc_url(m, PROD[pid]) if main else f"/{PROD[pid]['slug']}/"
     q = lambda s: f"/busquedas/{s}/"
-    cl = c.lower()
-    it = [(f"filtro nevera samsung {cl}", q("filtro-de-agua-para-nevera-samsung")), (f"filtro haf-cin {cl}", pu("sam-cin-o")), (f"filtro haf-qin {cl}", pu("sam-qin-o")),
+    import unicodedata as _u
+    cl = "".join(ch for ch in _u.normalize("NFD", c.lower()) if _u.category(ch) != "Mn")
+    it = [(f"filtro de agua samsung en {cl}", q("filtro-de-agua-para-nevera-samsung")), (f"filtro nevera samsung {cl}", q("filtro-de-agua-para-nevera-samsung")), (f"filtro haf-cin {cl}", pu("sam-cin-o")), (f"filtro haf-qin {cl}", pu("sam-qin-o")),
           (f"filtro externo samsung {cl}", pu("sam-ex-o")), (f"filtro da29-00020b {cl}", q("filtro-samsung-da29-00020b-haf-cin")), (f"filtro da97-17376b {cl}", q("filtro-samsung-da97-17376b-haf-qin")),
           (f"precio filtro agua samsung {cl}", q("filtro-nevera-samsung-precio-colombia")), (f"comprar filtro nevera samsung {cl}", q("comprar-filtro-nevera-samsung")),
-          (f"repuesto filtro nevecón samsung {cl}", q("repuesto-filtro-nevera-samsung")), (f"filtro agua samsung envío gratis {cl}", q("filtro-nevera-samsung-envio-gratis")),
+          (f"repuesto filtro nevecon samsung {cl}", q("repuesto-filtro-nevera-samsung")), (f"filtro agua samsung envío gratis {cl}", q("filtro-nevera-samsung-envio-gratis")),
           (f"pagar filtro samsung pse nequi {cl}", q("pagar-filtro-nevera-samsung-pse-nequi")), (f"cambiar filtro nevera samsung {cl}", q("cambiar-filtro-agua-nevera-samsung")),
           (f"luz roja filtro samsung {cl}", q("luz-roja-filtro-nevera-samsung")), (f"reiniciar filtro samsung {cl}", q("reiniciar-indicador-filtro-samsung")),
           (f"nevera samsung no dispensa agua {cl}", q("dispensador-nevera-samsung-no-sale-agua")), (f"agua nevera samsung mal sabor {cl}", q("agua-nevera-samsung-mal-sabor")),
           (f"hielo nevera samsung mal olor {cl}", q("hielo-nevera-samsung-opaco")), (f"filtro nevera samsung por modelo {cl}", q("filtro-nevera-samsung-por-modelo")),
-          (f"filtro nevecón samsung {cl}", q("filtro-nevecon-samsung")), (f"filtro nevecón samsung precio {cl}", q("filtro-nevecon-samsung")),
+          (f"filtro nevecon samsung {cl}", q("filtro-nevecon-samsung")), (f"filtro nevecon samsung precio {cl}", q("filtro-nevecon-samsung")),
           (f"filtro haf-qin/exp {cl}", q("filtro-samsung-da97-17376b-haf-qin")), (f"filtro nevera samsung original {cl}", q("filtro-nevera-samsung-original")),
           (f"filtro nevera samsung bespoke {cl}", q("filtro-nevera-samsung-bespoke")), (f"pack 2 filtros samsung {cl}", q("pack-de-2-filtros-nevera-samsung"))]
     if m and m["slug"] in CITY_POST_URL:
@@ -747,6 +749,7 @@ for t in BQ.T:
             {"@context": "https://schema.org", "@type": "WebPage", "name": t["h1"], "url": f"{DOM}/busquedas/{t['slug']}/", "inLanguage": "es-CO"}), "0.7")
 pagina("/busquedas/", "Búsquedas sobre el filtro de agua de la nevera Samsung", "Respuestas a las búsquedas más comunes sobre el filtro de agua de la nevera Samsung en Colombia: precio, referencias, cambio, luz roja y envío.",
        bc([("Inicio", "/"), ("Búsquedas", None)]) + '<div class="w tx"><h1>Búsquedas sobre el filtro de agua Samsung</h1><p class="lead">Lo que más pregunta la gente al comprar o cambiar el filtro de su nevera Samsung, con respuestas cortas y enlaces a la guía completa.</p></div>'
+       '<div class="w tx"><h2>Lo que más se busca en Google</h2><p>Estas son las frases tal como las escribe la gente al buscar el filtro de su nevera Samsung. Toca la tuya.</p><div class="chips">' + "".join(f'<a href="/busquedas/{sl}/">{esc(ph)}</a>' for ph, sl in BQ.VERBATIM) + '</div></div>'
        '<div class="w"><div class="pcg">' + "".join(f'<a class="pcd" href="/busquedas/{t["slug"]}/"><span class="kk">Búsqueda</span><b>{esc(t["h1"])}</b><span>{esc(corta(_tk(t["resp"]), 130))}</span><em>Leer →</em></a>' for t in BQ.T) + '</div></div>',
        (crumbs_ld([("Inicio", "/"), ("Búsquedas", "/busquedas/")]),), "0.7")
 

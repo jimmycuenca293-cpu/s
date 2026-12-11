@@ -269,3 +269,18 @@ T.append(dict(slug="filtro-samsung-rs22t5200-rs27t5200-rf56k9041sr", h1="Filtro 
   faq=[("¿Mi RS22T5200B1 usa el HAF-QIN?", "Es probable que use un filtro interno de la misma familia, pero confirma con la etiqueta antes de comprar."), ("¿Y el RF56K9041SR?", "También debes confirmarlo por etiqueta."), ("¿Puedo devolverlo si no ajusta?", "Sí, dentro del plazo de retracto y con el filtro sin usar.")],
   rel=["filtro-nevera-samsung-por-modelo", "filtro-samsung-da97-17376b-haf-qin", "filtro-nevera-samsung-bespoke"], ext=[]))
 BYSLUG = {t["slug"]: t for t in T}
+
+
+# Búsquedas tal cual las sugiere Google (capturas del autocompletado), con la página que responde cada una
+VERBATIM = [
+ ("filtro nevera samsung", "filtro-de-agua-para-nevera-samsung"), ("filtro nevera samsung original", "filtro-nevera-samsung-original"),
+ ("filtro nevera samsung bespoke", "filtro-nevera-samsung-bespoke"), ("filtro nevera samsung twin cooling", "filtro-nevera-samsung-twin-cooling"),
+ ("filtro nevera samsung haf-qin exp", "filtro-samsung-da97-17376b-haf-qin"), ("filtro nevera samsung side by side", "filtro-agua-nevera-samsung-side-by-side"),
+ ("filtro nevera samsung rs22t5200b1", "filtro-samsung-rs22t5200-rs27t5200-rf56k9041sr"), ("filtro nevera samsung rf56k9041sr", "filtro-samsung-rs22t5200-rs27t5200-rf56k9041sr"),
+ ("filtro nevecon samsung", "filtro-nevecon-samsung"), ("filtro nevecon samsung precio", "filtro-nevecon-samsung"),
+ ("filtro nevecon samsung rs27t5200s9", "filtro-samsung-rs22t5200-rs27t5200-rf56k9041sr"), ("filtro nevecon samsung rs22t5200b1", "filtro-samsung-rs22t5200-rs27t5200-rf56k9041sr"),
+ ("filtro de agua samsung precio", "filtro-nevera-samsung-precio-colombia"), ("filtro de agua samsung refrigerador", "filtro-de-agua-para-nevera-samsung"),
+ ("filtro de agua samsung haf-qin", "filtro-samsung-da97-17376b-haf-qin"), ("filtro de agua samsung haf-qin/exp", "filtro-samsung-da97-17376b-haf-qin"),
+ ("filtro de agua samsung da97-17376b", "filtro-samsung-da97-17376b-haf-qin"), ("filtro de agua samsung haf-qin/exp da97-17376b", "filtro-samsung-da97-17376b-haf-qin"),
+ ("filtro de agua samsung haf-qin/exp original para refrigerador", "filtro-nevera-samsung-original"),
+]
