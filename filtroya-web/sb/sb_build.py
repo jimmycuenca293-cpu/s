@@ -107,7 +107,7 @@ def corta(t, n):
 
 def tarj_res(r):
     n, c, s, t = r
-    return f'<figure class="rv"><blockquote>“{esc(t)}”</blockquote><figcaption><b>{esc(n)}</b> · <a href="{CIU_URL[s]}">{esc(c)}</a></figcaption></figure>'
+    return f'<figure class="rvw"><blockquote>“{esc(t)}”</blockquote><figcaption><b>{esc(n)}</b> · <a href="{CIU_URL[s]}">{esc(c)}</a></figcaption></figure>'
 
 
 def bloque_res(idx):
@@ -125,6 +125,7 @@ def cabeza_html():
     return (f'<div class="mn"><div class="w"><span>{AUT} de filtros de agua para neveras Samsung</span><span>Envío gratis a toda Colombia</span><a href="https://wa.me/{WA}">WhatsApp {esc(TEL)}</a></div></div>'
             f'<header class="hd"><div class="w hr"><a class="lg" href="/" aria-label="Samsung, filtros de agua: inicio"><img src="/img/samsung-oval.png" alt="Samsung" width="104" height="35"><span><b>Filtros de agua</b><small>{AUT.upper()}</small></span></a>'
             f'<nav class="nvl" aria-label="Principal"><a href="/#catalogo">Filtros</a><a href="/#buscador">Buscar mi modelo</a><a href="/herramientas/">Herramientas</a><a href="/guias/">Guías</a><a href="/blog/">Blog</a><a href="/envios/">Envíos</a></nav>'
+            f'<details class="mm"><summary aria-label="Abrir menú">☰</summary><nav aria-label="Menú móvil"><a href="/#catalogo">Filtros</a><a href="/#buscador">Buscar mi modelo</a><a href="/herramientas/">Herramientas</a><a href="/guias/">Guías</a><a href="/blog/">Blog</a><a href="/opiniones/">Opiniones</a><a href="/envios/">Envíos</a></nav></details>'
             f'<a class="ct" href="/carrito.php" aria-label="Ver carrito">Carrito<i data-cart-n hidden>0</i></a></div></header>')
 
 
@@ -329,6 +330,7 @@ cuerpo = (f'<section class="hero"><div class="w hg"><div><span class="ey">{AUT} 
           f'<div class="w"><form class="fnd" id="buscador" onsubmit="return false"><label for="bq">¿Qué modelo es tu nevera?</label><input id="bq" type="search" placeholder="Ej.: RF28HMEDBSR, RF263BEAESR o DA29-00020B" autocomplete="off"><div class="fr" id="br" hidden></div>'
           f'<small>El modelo está en una etiqueta dentro de la nevera. ¿No lo encuentras? <a href="https://wa.me/{WA}?text=Hola%2C%20no%20encuentro%20el%20modelo%20de%20mi%20nevera%20Samsung">Escríbenos</a> y te ayudamos.</small></form></div>'
           f'<section class="bl" id="catalogo"><div class="w"><div class="sh"><div><span class="kk">Catálogo</span><h2>Elige el filtro de tu nevera Samsung</h2><p>Tres referencias, según el modelo de tu equipo.</p></div></div>{grid_prod()}</div></section>'
+          f'<section class="bl"><div class="w"><h2>Lo que dicen nuestros clientes</h2><p class="rvn">Mensajes de clientes de la tienda, publicados con su nombre y ciudad.</p>' + carrusel_res() + f'<p><a href="/opiniones/">Ver todas en una página</a></p></div></section>'
           f'<section class="bl alt"><div class="w"><div class="sh"><div><span class="kk">Compara</span><h2>¿Cuál filtro lleva tu nevera?</h2><p>Mira las diferencias de un vistazo.</p></div></div>'
           f'<div class="sc"><table class="cmp"><thead><tr><th>Filtro</th><th>Referencia</th><th>Forma e instalación</th><th>Neveras</th><th>Precio</th></tr></thead><tbody>{cmp_rows}</tbody></table></div></div></section>'
           f'<section class="bl"><div class="w sp2"><div class="ph"><img src="/img/asesoria.webp" alt="Asesora con diadema atendiendo por llamada a un cliente que busca el filtro de su nevera" width="{FOTOS["asesoria"][0]}" height="{FOTOS["asesoria"][1]}" loading="lazy"></div>'
@@ -337,15 +339,13 @@ cuerpo = (f'<section class="hero"><div class="w hg"><div><span class="ey">{AUT} 
           f'<section class="bl alt"><div class="w sp2 rv"><div class="ph"><img src="/img/aviso.webp" alt="Dispensador de una nevera con el aviso de cambiar el filtro de agua" width="{FOTOS["aviso"][0]}" height="{FOTOS["aviso"][1]}" loading="lazy"></div>'
           f'<div><span class="kk">Mantenimiento</span><h2>¿Te salió el aviso de cambiar el filtro?</h2><p>Lo habitual es cambiarlo cada 6 meses. Si el aviso se encendió o el agua y el hielo cambiaron de sabor, ya es hora.</p>'
           f'<div class="steps" style="grid-template-columns:1fr"><div><b>Pide tu filtro</b>Busca tu modelo y paga seguro en línea con Wompi.</div><div><b>Cámbialo en minutos</b>No necesitas técnico ni herramientas.</div><div><b>Disfruta agua limpia</b>Deja correr agua unos minutos y listo.</div></div></div></div></section>'
-          f'<section class="bl"><div class="w"><div class="stats"><div><b>{len(DEPS)}</b><span>departamentos con envío</span></div><div><b>{f"{len(MUN):,}".replace(",", ".")}</b><span>municipios de cobertura</span></div><div><b>{len(PROD)}</b><span>referencias de filtro</span></div><div><b>{NMOD}</b><span>modelos de nevera identificados</span></div></div>' +
+          f'<section class="bl"><div class="w">' +
           f'<div class="sp2"><div><span class="kk">Envíos</span><h2>Llega a tu puerta, estés donde estés</h2><p>Enviamos filtros Samsung a todo Colombia sin costo. Escribe tu ciudad y mira cuánto tarda.</p><form class="fnd" id="ciudad" onsubmit="return false" style="margin:14px 0"><label for="ce">¿A qué ciudad o municipio?</label><input id="ce" type="search" placeholder="Ej.: Medellín, Soacha, Valledupar" autocomplete="off"><div class="fr" id="cr" hidden></div></form><div class="chips">{top_chips}</div></div>'
           f'<div class="ph"><img src="/img/entrega.webp" alt="Mensajero entregando a una clienta la caja del filtro de agua de su nevera Samsung" width="{FOTOS["entrega"][0]}" height="{FOTOS["entrega"][1]}" loading="lazy"></div></div>'
           f'</div></section>'
           f'<div class="w"><div class="band"><div><h2>Pack de 2 filtros: agua limpia todo el año</h2><p>El HAF-CIN en pack cuesta {cop(p0["pack"])}: tienes el cambio de los próximos 12 meses listo.</p></div><a class="btn w2" href="/{p0["slug"]}/">Ver el pack</a></div></div>'
           f'<section class="bl"><div class="w"><div class="sh"><div><span class="kk">Herramientas gratis</span><h2>Resuelve tus dudas en segundos</h2><p>Encuentra tu filtro, calcula tu ahorro y programa el próximo cambio.</p></div><a class="btn o" href="/herramientas/">Ver todas</a></div>{HERR_HTML}</div></section>'
-          f'<section class="bl"><div class="w"><div class="sh"><div><span class="kk">Guías</span><h2>Cuida el agua de tu nevera</h2></div></div><div class="gc">{guias_cards}</div></div></section>'
           f'<section class="bl"><div class="w"><div class="sh"><div><span class="kk">Blog</span><h2>Lo que más se pregunta sobre el filtro de la nevera</h2></div><a class="btn o" href="/blog/">Ver el blog</a></div><div class="pcg">{HOME_BLOG}</div></div></section>'
-          f'<section class="bl"><div class="w"><h2>Lo que dicen nuestros clientes</h2><p class="rvn">Mensajes de clientes de la tienda, publicados con su nombre y ciudad.</p>' + carrusel_res() + f'<p><a href="/opiniones/">Ver todas en una página</a></p></div></section>'
           f'<section class="bl alt"><div class="w tx"><h2>Preguntas frecuentes</h2>{faq_html(FAQ_HOME)}</div></section>')
 org = {"@context": "https://schema.org", "@type": "OnlineStore", "name": NOM, "url": DOM + "/", "logo": f"{DOM}/img/samsung-oval.png", "areaServed": {"@type": "Country", "name": "Colombia"}, "currenciesAccepted": "COP", "paymentAccepted": "Tarjeta, PSE, Nequi, Bancolombia"}
 if D.TEL_REAL:

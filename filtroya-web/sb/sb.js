@@ -27,6 +27,6 @@ q.addEventListener("focus",cargar);q.addEventListener("input",async()=>{const v=
 const m=D.filter(x=>x.n.startsWith(v)||x.n.includes(" "+v)||x.n.includes(v)).slice(0,8);
 r.innerHTML=m.length?m.map(x=>`<a href="${x.u}"><span>${x.t}</span><small>${x.d?x.d+" días hábiles":""}</small></a>`).join(""):`<a href="/envios/"><span>No lo encontramos: escríbenos por WhatsApp</span></a>`;r.hidden=false});
 document.addEventListener("click",e=>{if(!e.target.closest("#ciudad"))r.hidden=true})})();
-document.querySelectorAll(".rcar").forEach(c=>{const t=c.querySelector(".rtrack"),m=()=>(t.querySelector(".rv")?.offsetWidth||360)+16;
+document.querySelectorAll(".rcar").forEach(c=>{const t=c.querySelector(".rtrack"),m=()=>(t.querySelector(".rvw")?.offsetWidth||360)+16;
 c.querySelector(".rp").addEventListener("click",()=>t.scrollBy({left:-m(),behavior:"smooth"}));c.querySelector(".rs2").addEventListener("click",()=>t.scrollBy({left:m(),behavior:"smooth"}));
 t.addEventListener("keydown",e=>{if(e.key==="ArrowRight")t.scrollBy({left:m(),behavior:"smooth"});if(e.key==="ArrowLeft")t.scrollBy({left:-m(),behavior:"smooth"})})});
