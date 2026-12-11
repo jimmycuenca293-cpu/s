@@ -108,20 +108,20 @@ def pie_html_():
     deps = "".join(f'<a href="/{slug(d)}/">{esc(d)}</a>' for d in DEPS[:12])
     return (f'<footer class="ft"><div class="w"><div class="cols"><div><span class="lgf"><img src="/img/samsung-oval.png" alt="Samsung" width="110" height="37" loading="lazy"></span><p>{AUT} de filtros de agua para neveras y nevecones Samsung. Enviamos a todos los municipios de Colombia.</p>'
             f'<small>Samsung y su logo son marcas registradas de Samsung Electronics Co., Ltd. Esta es la tienda en línea de un distribuidor autorizado de filtros de agua; no es el sitio oficial de Samsung.</small></div>'
-            f'<div><b>Tienda</b>' + "".join(f'<a href="/{p["slug"]}/">{esc(p["corto"])} {esc(p["ref"])}</a>' for p in PROD.values()) + '<a href="/herramientas/">Herramientas</a><a href="/compatibilidad-filtros-samsung/">Tabla de compatibilidad</a><a href="/guias/">Guías</a></div>'
+            f'<div><b>Tienda</b>' + "".join(f'<a href="/{p["slug"]}/">{esc(p["corto"])} {esc(p["ref"])}</a>' for p in PROD.values()) + '<a href="/herramientas/">Herramientas</a><a href="/compatibilidad-filtros-samsung/">Tabla de compatibilidad</a><a href="/filtros-internos/">Filtros internos</a><a href="/filtros-externos/">Filtros externos</a><a href="/referencias/">Referencias equivalentes</a><a href="/neveras-samsung/">Neveras compatibles</a><a href="/guias/">Guías</a></div>'
             f'<div><b>Ayuda</b><a href="/envios/">Envíos y entregas</a><a href="/preguntas-frecuentes/">Preguntas frecuentes</a><a href="/contacto/">Contacto</a><a href="/carrito.php">Mi carrito</a><a href="/terminos.php">Términos</a><a href="/garantia-y-retracto.php">Garantía y retracto</a><a href="/privacidad.php">Privacidad</a></div>'
             f'<div><b>Envíos por departamento</b>{deps}<a href="/envios/"><u>Ver todos</u></a></div></div>'
             f'<div class="cp"><span>© {datetime.date.today().year} {esc(NOM)} · Colombia</span><div class="pay"><span>Tarjeta</span><span>PSE</span><span>Nequi</span><span>Bancolombia</span><span>Contra entrega</span><span>Wompi</span></div></div></div></footer>'
             f'<a class="wa" href="https://wa.me/{WA}?text=Hola%2C%20necesito%20ayuda%20con%20el%20filtro%20de%20mi%20nevera%20Samsung" rel="noopener" aria-label="Escribir por WhatsApp">WhatsApp</a>')
 
 
-def pagina(ruta, title, desc, cuerpo, ld=(), prio="0.6", og=None, index=True, barra=""):
+def pagina(ruta, title, desc, cuerpo, ld=(), prio="0.6", og=None, index=True, barra="", pre=""):
     og = og or PROD["sam-cin-o"]["img"]
     ldh = "".join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False, separators=(",", ":"))}</script>' for x in ld)
     gsc = f'<meta name="google-site-verification" content="{D.GSC}">' if D.GSC else ""
     h = (f'<!doctype html><html lang="es-CO"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
          f'<title>{esc(title)}</title><meta name="description" content="{esc(desc)}">'
-         f'<link rel="canonical" href="{DOM}{ruta}"><meta name="robots" content="{"index,follow,max-image-preview:large,max-snippet:-1" if index else "noindex,nofollow"}">'
+         f'<link rel="canonical" href="{DOM}{ruta}">' + (f'<link rel="alternate" hreflang="es-CO" href="{DOM}{ruta}"><link rel="alternate" hreflang="x-default" href="{DOM}{ruta}">' if index else "") + f'{pre}<meta name="robots" content="{"index,follow,max-image-preview:large,max-snippet:-1" if index else "noindex,nofollow"}">'
          f'<meta name="theme-color" content="#1428a0"><meta property="og:type" content="website"><meta property="og:locale" content="es_CO"><meta property="og:site_name" content="{esc(NOM)}">'
          f'<meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{DOM}{ruta}"><meta property="og:image" content="{DOM}/{og}">'
          f'<meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/img/favicon.png" type="image/png">{gsc}{FUENTES}<link rel="stylesheet" href="/sb.css">{ldh}</head>'
@@ -323,16 +323,37 @@ org = {"@context": "https://schema.org", "@type": "OnlineStore", "name": NOM, "u
 if D.TEL_REAL:
     org["contactPoint"] = {"@type": "ContactPoint", "telephone": "+" + WA, "contactType": "customer service", "areaServed": "CO", "availableLanguage": "es"}
 pagina("/", "Filtros de agua para nevera Samsung en Colombia | Envío gratis", "Distribuidor autorizado de filtros de agua para neveras Samsung: HAF-CIN, HAF-QIN, Aqua-Pure Plus y externo. Busca tu modelo, envío gratis a todo Colombia y pago seguro.",
-       cuerpo, (org, {"@context": "https://schema.org", "@type": "WebSite", "name": NOM, "url": DOM + "/"}, faq_ld(FAQ_HOME)), "1.0", og="img/familia.webp")
+       cuerpo, (org, {"@context": "https://schema.org", "@type": "WebSite", "name": NOM, "url": DOM + "/"}, faq_ld(FAQ_HOME),
+        {"@context": "https://schema.org", "@type": "ItemList", "name": "Filtros de agua para neveras Samsung", "itemListElement": [{"@type": "ListItem", "position": i, "url": f"{DOM}/{p['slug']}/", "name": p["nombre"]} for i, p in enumerate(PROD.values(), 1)]}),
+       "1.0", og="img/familia.webp", pre='<link rel="preload" as="image" href="/img/familia.webp" fetchpriority="high">')
 
 # ====================================================================== productos, modelos y referencias
 PASOS = {"cin": "Es un filtro redondo: se saca girándolo y el nuevo se coloca girándolo hasta que quede firme.",
          "qin": "Es un filtro de forma cuadrada: se saca y se coloca con un empuje recto, sin girar.",
          "cu1": "Sigue el instructivo que trae la caja; el filtro viejo sale y el nuevo se coloca en el mismo compartimento.",
          "ext": "Va en la manguera de agua, por fuera del nevecón. Se corta el flujo, se conecta el filtro en la línea y se purga el aire."}
+# --- páginas "filtro + ciudad" para los municipios principales
+MAIN = [m for m in MUN if m.get("main")]
+MAIN_POR_DEP = {}
+for m in MAIN:
+    MAIN_POR_DEP.setdefault(m["d"], []).append(m)
+PCK = {p["pid"]: slug(p["corto"]) for p in PROD.values()}
+def nombre_ciudad(m):
+    return f"{m['label']} ({m['d']})" if slug(m["label"]) in {slug(x) for x in DEPS} else m["label"]
+def pc_url(m, p):
+    return f"{CIU_URL[m['slug']]}{PCK[p['pid']]}/"
+_vistos, CIUDADES_TOP = set(), []
+for s_ in TOP5 + [m["slug"] for m in MAIN]:
+    mm = next((x for x in MAIN if x["slug"] == s_), None)
+    if mm and mm["d"] not in _vistos:
+        _vistos.add(mm["d"]); CIUDADES_TOP.append(mm)
+CIUDADES_TOP = CIUDADES_TOP[:14]
+
 for p in PROD.values():
     key = "ext" if p["ubic"] == "externo" else p["slug"].split("-")[1]
     mods = "".join(f'<a href="/nevera-samsung/{slug(m)}/">{esc(m)}</a>' for m in p["modelos"])
+    ali_chips = "".join(f'<a href="/referencia/{slug(a)}/">{esc(a)}</a>' for a in p["alias"])
+    ciu_chips = "".join(f'<a href="{pc_url(m, p)}">{esc(p["corto"])} en {esc(m["c"])}</a>' for m in CIUDADES_TOP)
     fq = [(f"¿Para qué neveras sirve el {p['corto']} {p['ref']}?", ("Sirve para los modelos de la lista de esta página y para los que usan las referencias equivalentes (" + ", ".join(p["alias"]) + ").") if p["modelos"] else "Sirve para nevecones con dispensador que no traen filtro interno, con instalación en la manguera de agua."),
           ("¿Cómo lo instalo?", PASOS[key] + " Después deja correr agua varios minutos para sacar el aire."), ("¿Cada cuánto se cambia?", "Cada 6 meses o cuando el indicador de la nevera lo pida."),
           ("¿Hay envío gratis?", "Sí, a todo Colombia. El tiempo depende del municipio y va de 1 a 8 días hábiles."),
@@ -351,6 +372,8 @@ for p in PROD.values():
               f'<section class="bl alt"><div class="w sp2"><div class="ph"><img src="/img/agua.webp" alt="Mujer sirviéndose agua del dispensador de su nevera Samsung" width="{FOTOS["agua"][0]}" height="{FOTOS["agua"][1]}" loading="lazy"></div><div><h2>Cómo se instala</h2><p>{PASOS[key]} Al terminar, deja correr agua varios minutos y reinicia el aviso del filtro si tu nevera lo tiene.</p>'
               + (f'<h3>Neveras Samsung compatibles</h3><div class="chips">{mods}</div>' if mods else f'<h3>Cuándo elegir el externo</h3><p>{esc(p["nota"])}</p>') + '</div></div></section>'
               f'<section class="bl"><div class="w tx"><h2>Preguntas frecuentes</h2>{faq_html(fq)}</div></section>'
+              f'<section class="bl"><div class="w tx"><h2>Otras referencias del {esc(p["corto"])}</h2><p>En el mercado este filtro aparece con varios nombres. Todos llevan a esta misma ficha:</p><div class="chips">{ali_chips}</div>'
+              f'<h2>Con envío a las principales ciudades</h2><div class="chips">{ciu_chips}</div></div></section>'
               f'<section class="bl alt"><div class="w"><h2>Otros filtros Samsung</h2>{"<div class=grid>" + "".join(tarjeta(q) for q in PROD.values() if q is not p) + "</div>"}</div></section>')
     pagina(f"/{p['slug']}/", p["nombre"][:64], f"{p['corto']} {p['ref']} para neveras Samsung: {cop(p['precio'])}, envío gratis a todo Colombia, pago en línea o contra entrega. Producto nuevo."[:158],
            cuerpo, (producto_ld(p), crumbs_ld([("Inicio", "/"), (p["nombre"], f"/{p['slug']}/")]), faq_ld(fq)), "0.9", og=p["img"], barra=barra)
@@ -380,8 +403,18 @@ for g in G.GUIAS:
     cuerpo = (bc([("Inicio", "/"), ("Guías", "/guias/"), (g["titulo"], None)]) + f'<article class="w tx"><h1>{esc(g["titulo"])}</h1><p class="lead">{esc(g["lead"])}</p><img src="/img/{GUIA_IMG[G.GUIAS.index(g) % 5]}.webp" alt="{esc(g["titulo"])}" width="1100" height="733" style="border-radius:14px;margin:0 0 20px">{g["html"]}'
               f'<div class="bx"><b>¿Ya sabes qué filtro necesitas?</b><div class="row"><a class="btn" href="/#catalogo">Ver filtros Samsung</a><a class="btn o" href="/#buscador">Buscar por modelo</a></div></div>'
               f'<h2>Más guías</h2><div class="chips">{rel}</div></article>')
+    extra_ld = ()
+    if g["slug"] == "como-cambiar-el-filtro-de-agua-de-la-nevera-samsung":
+        pasos_ht = ["Ubica el compartimento del filtro; varía según el modelo y está en el manual.",
+                    "Saca el filtro viejo: el HAF-CIN se gira y el HAF-QIN se saca con un tirón recto.",
+                    "Coloca el filtro nuevo de la misma forma hasta que quede firme.",
+                    "Deja correr agua por el dispensador varios minutos para sacar el aire.",
+                    "Reinicia el aviso del filtro, si tu nevera lo tiene."]
+        extra_ld = ({"@context": "https://schema.org", "@type": "HowTo", "name": g["titulo"], "description": g["desc"], "totalTime": "PT10M",
+                     "supply": [{"@type": "HowToSupply", "name": "Filtro de agua de repuesto para nevera Samsung"}],
+                     "step": [{"@type": "HowToStep", "position": i, "name": t.split(":")[0].rstrip("."), "text": t} for i, t in enumerate(pasos_ht, 1)]},)
     pagina(f"/guias/{g['slug']}/", g["titulo"][:64], g["desc"][:158], cuerpo,
-           ({"@context": "https://schema.org", "@type": "Article", "headline": g["titulo"], "dateModified": HOY, "inLanguage": "es-CO", "publisher": {"@type": "Organization", "name": NOM}}, crumbs_ld([("Inicio", "/"), ("Guías", "/guias/"), (g["titulo"], f"/guias/{g['slug']}/")])), "0.7")
+           extra_ld + ({"@context": "https://schema.org", "@type": "Article", "headline": g["titulo"], "dateModified": HOY, "inLanguage": "es-CO", "publisher": {"@type": "Organization", "name": NOM}}, crumbs_ld([("Inicio", "/"), ("Guías", "/guias/"), (g["titulo"], f"/guias/{g['slug']}/")])), "0.7")
 pagina("/guias/", "Guías de filtros de agua para neveras Samsung", "Guías para identificar, cambiar y cuidar el filtro de agua de tu nevera Samsung.",
        bc([("Inicio", "/"), ("Guías", None)]) + '<div class="w tx"><h1>Guías del filtro de agua Samsung</h1><div class="chips">' + "".join(f'<a href="/guias/{g["slug"]}/">{esc(g["titulo"])}</a>' for g in G.GUIAS) + "</div></div>", (), "0.7")
 
@@ -410,9 +443,10 @@ for d in DEPS:
     fq = faq_general(None, d)
     cuerpo = (bc([("Inicio", "/"), ("Envíos", "/envios/"), (d, None)]) + f'<section class="ph-h"><div class="w sp2"><div><span class="kk">{AUT} · Envío gratis</span><h1 style="font-size:clamp(1.8rem,4vw,2.6rem)">Filtro de agua para nevera Samsung en {esc(d)}</h1>'
               f'<p class="lead">Enviamos filtros HAF-CIN, HAF-QIN, Aqua-Pure Plus y externos a los {len(ms)} municipios de {esc(d)}. Envío gratis; la entrega suele tardar cerca de {dm} días hábiles.</p></div><div class="ph"><img src="/img/entrega.webp" alt="Entrega del filtro de agua para nevera Samsung en {esc(d)}" width="1100" height="733"></div></div></section>'
-              f'<div class="w">{grid_prod()}</div><div class="w tx"><h2>Municipios de {esc(d)} con envío</h2><div class="chips">{ch}</div><h2>Preguntas frecuentes</h2>{faq_html(fq)}</div>')
+              f'<div class="w">{grid_prod()}</div><div class="w tx">' + (f'<h2>Filtros más buscados en las ciudades de {esc(d)}</h2><div class="chips">' + "".join(f'<a href="{pc_url(m_, p_)}">{esc(p_["corto"])} en {esc(m_["c"])}</a>' for m_ in MAIN_POR_DEP.get(d, [])[:6] for p_ in PROD.values()) + '</div>' if MAIN_POR_DEP.get(d) else "") +
+              f'<h2>Municipios de {esc(d)} con envío</h2><div class="chips">{ch}</div><h2>Preguntas frecuentes</h2>{faq_html(fq)}</div>')
     pagina(f"/{slug(d)}/", f"Filtro de agua nevera Samsung en {d} | Envío gratis"[:64], f"Filtros de agua para neveras Samsung con envío gratis a los {len(ms)} municipios de {d}. HAF-CIN, HAF-QIN, Aqua-Pure Plus y externo."[:158],
-           cuerpo, (crumbs_ld([("Inicio", "/"), ("Envíos", "/envios/"), (d, f"/{slug(d)}/")]), faq_ld(fq)), "0.8")
+           cuerpo, (crumbs_ld([("Inicio", "/"), ("Envíos", "/envios/"), (d, f"/{slug(d)}/")]), faq_ld(fq), {"@context": "https://schema.org", "@type": "WebPage", "name": f"Filtro de agua nevera Samsung en {d}", "url": f"{DOM}/{slug(d)}/", "inLanguage": "es-CO", "spatialCoverage": {"@type": "AdministrativeArea", "name": d, "containedInPlace": {"@type": "Country", "name": "Colombia"}}}), "0.8")
 
 INTROS = ["Si tu nevecón Samsung está en {c}, no tienes que salir a buscar el filtro: lo recibes en casa con envío gratis.",
           "Pedir el filtro de la nevera Samsung desde {c} toma unos minutos: buscas tu modelo, pagas y esperas el paquete en tu puerta.",
@@ -432,15 +466,116 @@ for m in MUN:
               f'<div class="w" id="catalogo"><div class="ent"><div><b>Gratis</b><span>Envío a {esc(c)}</span></div><div><b>{dias} días</b><span>hábiles de entrega estimada</span></div><div><b>Wompi o contra entrega</b><span>Tú escoges cómo pagar</span></div></div>{grid_prod()}</div>'
               f'<div class="w tx"><h2>Cómo pedirlo desde {esc(c)}</h2><ol><li>Escribe el modelo de tu nevera en el buscador o elige el filtro de arriba.</li><li>Agrega al carrito y escribe tu dirección en {esc(c)}.</li><li>Paga en línea o elige contra entrega.</li></ol>'
               f'<p>{TXT_REG[D.REGION[d]]}</p><h2>Preguntas frecuentes en {esc(c)}</h2>{faq_html(fq)}'
+              + (f'<h2>Lo que más buscan en {esc(c)}</h2><ul class="bsq">' + "".join(f'<li><a href="{pc_url(m, p_)}">Filtro {esc(p_["corto"])} {esc(p_["ref"])} en {esc(c)}: precio y envío</a></li>' for p_ in PROD.values()) + '</ul>' if m.get("main") else "")
               + (f'<h2>También enviamos a otros municipios de {esc(d)}</h2><div class="chips">{vecs}</div>' if vecs else "") + f'<p><a href="/{slug(d)}/">Ver todos los municipios de {esc(d)}</a></p></div>')
     pagina(CIU_URL[m["slug"]], f"Filtro de agua nevera Samsung en {c} | Envío gratis"[:64], f"Filtro de agua para nevera Samsung en {c}, {d}: HAF-CIN, HAF-QIN, Aqua-Pure Plus y externo. Envío gratis, llega en {dias} días hábiles."[:158],
-           cuerpo, (crumbs_ld([("Inicio", "/"), (d, f"/{slug(d)}/"), (c, CIU_URL[m["slug"]])]), faq_ld(fq)), "0.5")
+           cuerpo, (crumbs_ld([("Inicio", "/"), (d, f"/{slug(d)}/"), (c, CIU_URL[m["slug"]])]), faq_ld(fq),
+            {"@context": "https://schema.org", "@type": "WebPage", "name": f"Filtro de agua para nevera Samsung en {c}", "url": f"{DOM}{CIU_URL[m['slug']]}", "inLanguage": "es-CO",
+             "spatialCoverage": {"@type": "City", "name": m["label"], "containedInPlace": {"@type": "AdministrativeArea", "name": d}}}), "0.5")
+
+# ====================================================================== SEO local ampliado: filtro + ciudad, índices temáticos
+PC_INTRO = {
+    "interno": ["Si tu nevecón Samsung de {c} usa el {n}, aquí lo pides con envío gratis y lo cambias tú mismo en minutos.",
+                "El {n} es el filtro interno que más se pide desde {c}: llega a tu casa en {dias} días hábiles y no necesitas técnico.",
+                "Comprar el {n} en {c} es sencillo: lo agregas al carrito, pagas en línea o contra entrega y lo recibes en tu dirección.",
+                "¿Te salió el aviso de cambiar el filtro en {c}? El {n} es un repuesto nuevo, en su empaque, con envío sin costo."],
+    "externo": ["Si tu nevecón Samsung de {c} no trae filtro interno, el {n} va en la manguera de agua y lo recibes en casa con envío gratis.",
+                "El {n} es el filtro externo para nevecones con dispensador en {c}: se instala en la línea de agua y llega en {dias} días hábiles.",
+                "Pedir el {n} desde {c} toma unos minutos: lo agregas al carrito, pagas como prefieras y esperas el paquete en tu puerta.",
+                "Para un nevecón Samsung en {c} sin filtro interno, el {n} cuida el agua y el hielo; el envío no tiene costo."]}
+IMG_SM = {}
+for p in PROD.values():
+    IMG_SM[f"/{p['slug']}/"] = [p["img"]]
+for m in MAIN:
+    c = nombre_ciudad(m)
+    dias = f"{m['dias']} a {m['dias'] + 1}" if m["dias"] < 8 else "8"
+    for p in PROD.values():
+        key = "ext" if p["ubic"] == "externo" else p["slug"].split("-")[1]
+        h = int(hashlib.md5((m["slug"] + p["pid"]).encode()).hexdigest(), 16)
+        n = f"{p['corto']} {p['ref']}"
+        url = pc_url(m, p)
+        mods = ", ".join(p["modelos"][:6]) + (" y más" if len(p["modelos"]) > 6 else "")
+        fq = [(f"¿Cuánto cuesta el {n} en {c}?", f"El {n} cuesta {cop(p['precio'])} en {c}, con envío gratis. El pack de 2 filtros sale en {cop(p['pack'])}."),
+              (f"¿Cuánto tarda en llegar a {c}?", f"El envío a {c} tarda {dias} días hábiles y no tiene costo."),
+              (f"¿Para qué neveras Samsung sirve el {p['corto']}?", (f"Sirve para modelos como {mods}." if p["modelos"] else "Sirve para nevecones con dispensador que no traen filtro interno.") + " Si dudas, escribe el modelo de tu nevera en el buscador de la tienda."),
+              (f"¿Cómo se instala el {p['corto']}?", PASOS[key] + " Después deja correr agua varios minutos para sacar el aire."),
+              (f"¿Puedo pagar contra entrega en {c}?", "Sí. Puedes pagar en línea con tarjeta, PSE, Nequi o Bancolombia por Wompi, o elegir contra entrega al hacer el pedido.")]
+        otros_p = "".join(f'<a href="{pc_url(m, q)}">{esc(q["corto"])} en {esc(c)}</a>' for q in PROD.values() if q is not p)
+        vec = [x for x in MAIN_POR_DEP.get(m["d"], []) if x is not m][:4]
+        rest = [x for x in MAIN if x is not m and x not in vec]
+        vec += [rest[(h + i * 17) % len(rest)] for i in range(4)] if rest else []
+        vec = list(dict.fromkeys(x["slug"] for x in vec))
+        vecs = "".join(f'<a href="{pc_url(x, p)}">{esc(p["corto"])} en {esc(x["c"])}</a>' for x in MAIN if x["slug"] in vec)
+        cuerpo = (bc([("Inicio", "/"), (m["d"], f"/{slug(m['d'])}/"), (c, CIU_URL[m["slug"]]), (p["corto"], None)]) +
+                  f'<div class="w pg"><div class="gal"><div class="big"><img src="/{p["img"]}" alt="{esc(p["nombre"])} con envío a {esc(c)}" width="{TAM[p["pid"]][0]}" height="{TAM[p["pid"]][1]}"></div></div><div>'
+                  f'<span class="kk">{AUT} · envío a {esc(c)}</span><h1 style="font-size:clamp(1.6rem,3.4vw,2.3rem)">Filtro {esc(p["corto"])} {esc(p["ref"])} en {esc(c)}</h1><p class="lead">{PC_INTRO[p["ubic"] == "externo" and "externo" or "interno"][h % 4].format(c=esc(c), n=esc(n), dias=dias)}</p>'
+                  f'<div class="bx"><div class="pr">{cop(p["precio"])} <small>COP</small></div><div class="ok">Envío gratis a {esc(c)} · {dias} días hábiles</div>'
+                  f'<div class="row"><button class="btn" type="button" data-add="{p["pid"]}" data-ir="1">Comprar ahora</button><button class="btn o" type="button" data-add="{p["pid"]}">Agregar al carrito</button></div>'
+                  f'<div class="mini"><div><b>Paga como quieras</b>Tarjeta, PSE, Nequi o contra entrega</div><div><b>5 días de retracto</b>Producto sin usar</div><div><b>Compra segura</b>Pagos con Wompi</div><div><b>Te asesoramos</b>Por WhatsApp</div></div></div></div></div>'
+                  f'<section class="bl alt"><div class="w tx"><h2>Cómo es el {esc(p["corto"])}</h2><p>{PASOS[key]}</p><p>{TXT_REG[D.REGION[m["d"]]]}</p>'
+                  + (f'<h3>Neveras Samsung compatibles</h3><div class="chips">{"".join(f"<a href=/nevera-samsung/{slug(x)}/>{esc(x)}</a>" for x in p["modelos"])}</div>' if p["modelos"] else f'<h3>Cuándo elegir el externo</h3><p>{esc(p["nota"])}</p>') +
+                  f'<p><a href="/{p["slug"]}/">Ver la ficha completa del {esc(p["corto"])}</a> · <a href="{CIU_URL[m["slug"]]}">Todos los filtros para {esc(c)}</a></p></div></section>'
+                  f'<section class="bl"><div class="w tx"><h2>Preguntas frecuentes en {esc(c)}</h2>{faq_html(fq)}<h2>Otros filtros en {esc(c)}</h2><div class="chips">{otros_p}</div>'
+                  f'<h2>El {esc(p["corto"])} también llega a</h2><div class="chips">{vecs}</div></div></section>')
+        pj = producto_ld(p)
+        pj["offers"] = dict(pj["offers"], url=f"{DOM}{url}", areaServed={"@type": "City", "name": m["label"]})
+        pagina(url, f"{p['corto']} {p['ref']} en {c} | Envío gratis"[:64],
+               f"Compra el filtro {p['corto']} {p['ref']} en {c}, {m['d']}: {cop(p['precio'])}, envío gratis en {dias} días hábiles, pago en línea o contra entrega."[:158],
+               cuerpo, (pj, crumbs_ld([("Inicio", "/"), (m["d"], f"/{slug(m['d'])}/"), (c, CIU_URL[m["slug"]]), (p["corto"], url)]), faq_ld(fq)), "0.6", og=p["img"])
+        IMG_SM[url] = [p["img"]]
+
+# --- índices temáticos
+def hub(ruta, titulo, h1, desc, lead, prods, extra_fq):
+    gr = '<div class="grid">' + "".join(tarjeta(p) for p in prods) + "</div>"
+    mods = "".join(f'<a href="/nevera-samsung/{slug(x)}/">{esc(x)}</a>' for p in prods for x in p["modelos"])
+    fq = extra_fq + faq_general()[:3]
+    pagina(ruta, titulo[:64], desc[:158], bc([("Inicio", "/"), ("Filtros", "/#catalogo"), (h1, None)]) +
+           f'<div class="w tx"><h1>{esc(h1)}</h1><p class="lead">{esc(lead)}</p></div><div class="w">{gr}</div>'
+           f'<div class="w tx">' + (f'<h2>Neveras Samsung compatibles</h2><div class="chips">{mods}</div>' if mods else "") + f'<h2>Preguntas frecuentes</h2>{faq_html(fq)}'
+           f'<p><a href="/guias/filtro-externo-o-interno-nevera-samsung/">Guía: filtro externo o interno</a> · <a href="/referencias/">Referencias equivalentes</a> · <a href="/compatibilidad-filtros-samsung/">Tabla de compatibilidad</a></p></div>',
+           (crumbs_ld([("Inicio", "/"), (h1, ruta)]), faq_ld(fq), {"@context": "https://schema.org", "@type": "ItemList", "name": h1, "itemListElement": [{"@type": "ListItem", "position": i, "url": f"{DOM}/{p['slug']}/", "name": p["nombre"]} for i, p in enumerate(prods, 1)]}), "0.8")
+
+internos = [p for p in PROD.values() if p["ubic"] != "externo"]
+externos = [p for p in PROD.values() if p["ubic"] == "externo"]
+hub("/filtros-internos/", "Filtros de agua internos para neveras Samsung", "Filtros internos para nevera Samsung",
+    "Filtros internos HAF-CIN, HAF-QIN y Aqua-Pure Plus para neveras Samsung. Envío gratis a todo Colombia, pago en línea o contra entrega.",
+    "Los filtros internos van dentro de la nevera y se cambian cada 6 meses. Elige según la forma: redondo, cuadrado o el modelo Aqua-Pure Plus.", internos,
+    [("¿Qué es un filtro interno?", "Es el que va dentro del compartimento de la nevera Samsung. Se saca y se coloca sin herramientas, girando (HAF-CIN) o con un empuje recto (HAF-QIN).")])
+hub("/filtros-externos/", "Filtro de agua externo para nevera Samsung", "Filtro externo para nevera Samsung",
+    "Filtro externo DA29-10105J para nevecones Samsung con dispensador sin filtro interno. Envío gratis a todo Colombia y pago seguro.",
+    "El filtro externo se instala en la manguera de agua, por fuera del nevecón, y sirve cuando tu equipo no trae filtro interno.", externos,
+    [("¿Cuándo necesito un filtro externo?", "Cuando tu nevecón Samsung con dispensador no trae un compartimento de filtro interno. Se conecta en la línea de agua y se purga el aire al terminar.")])
+
+filas_r = "".join(f'<tr><th scope="row"><a href="/referencia/{slug(a)}/">{esc(a)}</a></th><td><a href="/{p["slug"]}/">{esc(p["corto"])} {esc(p["ref"])}</a></td><td>{cop(p["precio"])}</td></tr>' for p in PROD.values() for a in p["alias"])
+fq_r = [("¿Por qué un mismo filtro tiene varios códigos?", "Samsung y los fabricantes de repuestos le dan nombres distintos a un mismo filtro según el mercado. Esta tabla agrupa los códigos que corresponden a cada referencia de nuestro catálogo."),
+        ("¿Cómo confirmo que mi filtro es el correcto?", "Compara el código impreso en tu filtro viejo con esta lista, o escribe el modelo de tu nevera en el buscador de la tienda.")]
+pagina("/referencias/", "Referencias equivalentes de filtros de agua Samsung", "Tabla de referencias y códigos equivalentes de filtros de agua Samsung: DA29-00020A, HAF-CIN, DA97-08006C, HAFCU1, HAFEX, WSF-100 y más.",
+       bc([("Inicio", "/"), ("Referencias", None)]) + f'<div class="w tx"><h1>Referencias equivalentes de filtros Samsung</h1><p class="lead">Un mismo filtro aparece con varios códigos. Busca el tuyo y mira a cuál filtro de nuestro catálogo corresponde.</p></div>'
+       f'<div class="w"><div class="sc"><table class="cmp"><thead><tr><th>Código</th><th>Filtro</th><th>Precio</th></tr></thead><tbody>{filas_r}</tbody></table></div></div><div class="w tx"><h2>Preguntas frecuentes</h2>{faq_html(fq_r)}</div>',
+       (crumbs_ld([("Inicio", "/"), ("Referencias", "/referencias/")]), faq_ld(fq_r)), "0.7")
+
+orden_m = sorted(((m, p) for p in PROD.values() for m in p["modelos"]), key=lambda t: t[0])
+filas_m = "".join(f'<tr><th scope="row"><a href="/nevera-samsung/{slug(m)}/">{esc(m)}</a></th><td><a href="/{p["slug"]}/">{esc(p["corto"])} {esc(p["ref"])}</a></td><td>{cop(p["precio"])}</td></tr>' for m, p in orden_m)
+pagina("/neveras-samsung/", "Neveras Samsung y su filtro de agua | Lista de modelos", "Lista de neveras Samsung con el filtro de agua que lleva cada una: RF28HMEDBSR, RF28HFEDBSR y más modelos, con referencia y precio.",
+       bc([("Inicio", "/"), ("Neveras Samsung", None)]) + f'<div class="w tx"><h1>Neveras Samsung y su filtro de agua</h1><p class="lead">Busca el modelo de tu nevera y entra a su página para ver qué filtro lleva.</p></div>'
+       f'<div class="w"><div class="sc"><table class="cmp"><thead><tr><th>Modelo de nevera</th><th>Filtro</th><th>Precio</th></tr></thead><tbody>{filas_m}</tbody></table></div></div>'
+       f'<div class="w tx"><p>¿Tu modelo no está? Usa el <a href="/herramientas/que-filtro-necesito/">buscador de filtro por forma</a> o escríbenos por WhatsApp.</p></div>',
+       (crumbs_ld([("Inicio", "/"), ("Neveras Samsung", "/neveras-samsung/")]),), "0.7")
+
+INDEXNOW = hashlib.md5(DOM.encode()).hexdigest()
+w(f"{INDEXNOW}.txt", INDEXNOW)
 
 # ====================================================================== 404, mapa, robots, llms, buscador
 w("404.html", f'<!doctype html><html lang="es-CO"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Página no encontrada | {esc(NOM)}</title><meta name="robots" content="noindex"><link rel="stylesheet" href="/sb.css"></head><body>{cabeza_html()}<main class="w tx" style="padding:50px 16px"><h1>No encontramos esa página</h1><p>Busca el filtro de tu nevera Samsung por su modelo.</p><a class="btn" href="/#buscador">Buscar mi modelo</a></main></body></html>')
 partes = [PAGS[i:i + 40000] for i in range(0, len(PAGS), 40000)]
-sm = lambda L: '<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<url><loc>{DOM}{u}</loc><lastmod>{HOY}</lastmod><priority>{pr}</priority></url>\n" for u, pr in L) + "</urlset>\n"
-ciu_set = {CIU_URL[m["slug"]] for m in MUN}
+def sm(L):
+    ns = ' xmlns:image="http://www.google.com/schemas/sitemap-image/1.1"'
+    out = ['<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9"' + ns + '>\n']
+    for u, pr in L:
+        im = "".join(f"<image:image><image:loc>{DOM}/{i}</image:loc></image:image>" for i in IMG_SM.get(u, []))
+        out.append(f"<url><loc>{DOM}{u}</loc><lastmod>{HOY}</lastmod><priority>{pr}</priority>{im}</url>\n")
+    return "".join(out) + "</urlset>\n"
+ciu_set = {CIU_URL[m["slug"]] for m in MUN} | {pc_url(m, p) for m in MAIN for p in PROD.values()}
 w("sitemap-tienda.xml", sm([x for x in PAGS if x[0] not in ciu_set]))
 w("sitemap-municipios.xml", sm([x for x in PAGS if x[0] in ciu_set]))
 w("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<sitemap><loc>{DOM}/{n}</loc><lastmod>{HOY}</lastmod></sitemap>\n" for n in ("sitemap-tienda.xml", "sitemap-municipios.xml")) + "</sitemapindex>\n")
