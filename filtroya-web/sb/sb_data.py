@@ -22,7 +22,6 @@ GSC = os.environ.get("SB_GSC", "")
 
 # ---- precios (COP): tienda B más cara que las otras dos, como pidió el dueño. Se cambian SOLO aquí ----
 P_INTERNO = 139900          # HAF-CIN y HAF-QIN
-P_CU1 = 139900              # Aqua-Pure Plus
 P_EXTERNO = 79900
 PACK_DESC = 0.95            # pack de 2 filtros (cambio de todo el año): 5 % menos que comprarlos sueltos
 ENVIO = 0                   # envío gratis
@@ -51,7 +50,9 @@ def productos():
     out = {}
     corto = {"sam-cin-o": ("HAF-CIN", "cin"), "sam-qin-o": ("HAF-QIN", "qin"), "sam-cu1-o": ("Aqua-Pure Plus", "cu1"), "sam-ex-o": ("Externo", "ext")}
     for k, p in json.loads(txt).items():
-        precio = P_EXTERNO if p["ubic"] == "externo" else P_CU1 if k == "sam-cu1-o" else P_INTERNO
+        if k == "sam-cu1-o":      # Aqua-Pure Plus DA29-00003G: el dueño pidió quitarlo de la tienda
+            continue
+        precio = P_EXTERNO if p["ubic"] == "externo" else P_INTERNO
         c, s = corto[k]
         sl = f"filtro-{s}-{slug(p['ref'])}" if s != "ext" else f"filtro-externo-{slug(p['ref'])}"
         out[k] = dict(pid=k, corto=c, nombre=f"Filtro de agua para nevera Samsung {c} {p['ref']}" if s != "ext" else f"Filtro de agua externo para nevera Samsung {p['ref']}",

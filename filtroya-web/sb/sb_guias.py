@@ -35,4 +35,4 @@ GUIAS = [
 ]
 FAQ_EXTRA = [("¿Cuánto cuesta el filtro de agua Samsung?", "Los filtros internos cuestan $139.900 y el externo $79.900, con envío gratis. En cada ficha ves el valor exacto."),
              ("¿Los filtros vienen nuevos?", "Sí, son productos nuevos y llegan en su empaque."),
-             ("¿Puedo comprar sin tarjeta?", "Sí. Puedes pagar con PSE, Nequi o Bancolombia en Wompi, o elegir contra entrega.")]
+             ("¿Puedo comprar sin tarjeta?", "Sí. En Wompi puedes pagar con PSE, Nequi o Bancolombia, sin necesidad de tarjeta.")]
