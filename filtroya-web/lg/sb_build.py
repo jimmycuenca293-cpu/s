@@ -204,6 +204,14 @@ def tienda_strip(cuerpo, ruta):
             + grid_prod() + '</div></section>')
 
 
+def tit(base, *sufijos, tope=60):
+    """Título que cabe en Google sin cortarse a media palabra: el primer sufijo que quepa; si ninguno, solo la base."""
+    for suf in sufijos:
+        if len(base) + len(suf) <= tope:
+            return base + suf
+    return base
+
+
 def pagina(ruta, title, desc, cuerpo, ld=(), prio="0.6", og=None, index=True, barra="", pre=""):
     og = og or PROD["lg-1000-o"]["img"]
     ldh = "".join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False, separators=(",", ":"))}</script>' for x in ld)
@@ -660,7 +668,7 @@ for p in PROD.values():
                   f'<h2>Otros modelos que usan el mismo filtro</h2><div class="chips">{otros}</div>'
                   f'<h2>Preguntas frecuentes sobre la {esc(m)}</h2>{faq_html(fq)}'
                   f'<h2>Búsquedas relacionadas</h2><div class="chips">' + "".join(f'<a href="{u_}">{esc(t_)}</a>' for t_, u_ in busq) + '</div></div>')
-        pagina(f"/nevera-lg/{ms}/", f"Filtro de agua nevera LG {m} | Envío gratis"[:64], f"Filtro de agua para la nevera LG {m}: referencia {p['ref']} ({p['corto']}). {cop(p['precio'])}, envío gratis a todo Colombia y cómo cambiarlo."[:158],
+        pagina(f"/nevera-lg/{ms}/", tit(f"Filtro de agua nevera LG {m}", " | Envío gratis"), f"Filtro de agua para la nevera LG {m}: referencia {p['ref']} ({p['corto']}). {cop(p['precio'])}, envío gratis a todo Colombia y cómo cambiarlo."[:158],
                cuerpo, (crumbs_ld([("Inicio", "/"), (m, f"/nevera-lg/{ms}/")]), faq_ld(fq)), "0.7", og=p["img"])
     for a in p["alias"]:
         sa = slug(a)
@@ -727,9 +735,9 @@ for d in DEPS:
     cuerpo = (bc([("Inicio", "/"), ("Envíos", "/envios/"), (d, None)]) + f'<section class="ph-h"><div class="w sp2"><div><span class="kk">{AUT} · Envío gratis</span><h1 style="font-size:clamp(1.8rem,4vw,2.6rem)">Filtro de agua para nevera LG en {esc(d)}</h1>'
               f'<p class="lead">Enviamos filtros de agua LG a los {len(ms)} municipios de {esc(d)}. Envío gratis; la entrega suele tardar cerca de {dm} días hábiles.</p></div><div class="ph"><img src="/img/entrega.webp" alt="Entrega del filtro de agua para nevera LG en {esc(d)}" width="1100" height="733"></div></div></section>'
               f'<div class="w">{grid_prod()}</div><div class="w tx">' + (f'<h2>Filtros más buscados en las ciudades de {esc(d)}</h2><div class="chips">' + "".join(f'<a href="{pc_url(m_, p_)}">{esc(p_["corto"])} en {esc(m_["c"])}</a>' for m_ in MAIN_POR_DEP.get(d, [])[:6] for p_ in PROD.values()) + '</div>' if MAIN_POR_DEP.get(d) else "") +
-              f'<h2>Lo que más buscan en {esc(d)}</h2>' + terminos(d, d) + f'<h2>Municipios de {esc(d)} con envío</h2><div class="chips">{ch}</div><h2>Preguntas frecuentes</h2>{faq_html(fq)}</div>')
-    pagina(f"/{slug(d)}/", f"Filtro de agua nevera LG en {d} | Envío gratis"[:64], f"Filtros de agua para neveras LG con envío gratis a los {len(ms)} municipios de {d}. LT1000P, LT700P, LT800P y más."[:158],
-           cuerpo, (crumbs_ld([("Inicio", "/"), ("Envíos", "/envios/"), (d, f"/{slug(d)}/")]), faq_ld(fq), {"@context": "https://schema.org", "@type": "WebPage", "name": f"Filtro de agua nevera LG en {d}", "url": f"{DOM}/{slug(d)}/", "inLanguage": "es-CO", "spatialCoverage": {"@type": "AdministrativeArea", "name": d, "containedInPlace": {"@type": "Country", "name": "Colombia"}}}), "0.8")
+              f'<h2>Lo que más buscan en {esc(d)}</h2>' + terminos(d, d) + f'<h2>Ciudades de {esc(d)} con envío</h2><div class="chips">{ch}</div><h2>Preguntas frecuentes</h2>{faq_html(fq)}</div>')
+    pagina(f"/{slug(d)}/", tit(f"Filtro de agua nevera LG en {d}", " | Envío gratis", " | Envío"), f"Filtros de agua para neveras LG con envío gratis a {len(ms)} ciudades de {d}. LT1000P, LT700P, LT800P y más."[:158],
+           cuerpo, (crumbs_ld([("Inicio", "/"), ("Envíos", "/envios/"), (d, f"/{slug(d)}/")]), faq_ld(fq), {"@context": "https://schema.org", "@type": "ItemList", "name": f"Ciudades de {d} con envío de filtros de agua LG", "numberOfItems": len(ms), "itemListElement": [{"@type": "ListItem", "position": i, "url": DOM + CIU_URL[m["slug"]], "name": f"Filtro de agua LG en {m['label']}"} for i, m in enumerate(ms, 1)]}, {"@context": "https://schema.org", "@type": "WebPage", "name": f"Filtro de agua nevera LG en {d}", "url": f"{DOM}/{slug(d)}/", "inLanguage": "es-CO", "spatialCoverage": {"@type": "AdministrativeArea", "name": d, "containedInPlace": {"@type": "Country", "name": "Colombia"}}}), "0.8")
 
 import sb_local as LOC  # noqa: E402
 CAP = LOC.preparar(MUN)
@@ -788,8 +796,8 @@ for m in MUN:
               f'<div class="w tx"><h2>Cómo pedirlo desde {esc(c)}</h2><ol><li>Escribe el modelo de tu nevera en el buscador o elige el filtro de arriba.</li><li>Agrega al carrito y escribe tu dirección en {esc(c)}.</li><li>Paga en línea con Wompi.</li></ol>'
               f'<p>{TXT_REG[D.REGION[d]]}</p>' + LOCAL_HTML + city_rico(m, c, d, dias, h) + f'<h2>Preguntas frecuentes en {esc(c)}</h2>{faq_html(fq)}'
               + f'<h2>Lo que más buscan en {esc(c)}</h2>' + terminos(c, d, m)
-              + (f'<h2>También enviamos a otros municipios de {esc(d)}</h2><div class="chips">{vecs}</div>' if vecs else "") + f'<p><a href="/{slug(d)}/">Ver todos los municipios de {esc(d)}</a></p></div>')
-    pagina(CIU_URL[m["slug"]], f"Filtro de agua LG en {c} | Nevera, envío gratis"[:64], f"Filtro de agua para nevera LG en {c}, {d}: LT1000P, LT700P y más. Envío gratis, llega en {dias} días hábiles."[:158],
+              + (f'<h2>También enviamos a otras ciudades de {esc(d)}</h2><div class="chips">{vecs}</div>' if vecs else "") + f'<p><a href="/{slug(d)}/">Ver todas las ciudades de {esc(d)}</a></p>' + (f'<p>Guía local: <a href="{CITY_POST_URL[m["slug"]]}">filtro de agua para nevera LG en {esc(c)}</a>.</p>' if m["slug"] in CITY_POST_URL else "") + '</div>')
+    pagina(CIU_URL[m["slug"]], tit(f"Filtro de agua LG en {c}", " | Nevera, envío gratis", " | Envío gratis"), f"Filtro de agua para nevera LG en {c}, {d}: LT1000P, LT700P y más. Envío gratis, llega en {dias} días hábiles."[:158],
            cuerpo, (crumbs_ld([("Inicio", "/"), (d, f"/{slug(d)}/"), (c, CIU_URL[m["slug"]])]), faq_ld(fq),
             {"@context": "https://schema.org", "@type": "WebPage", "name": f"Filtro de agua para nevera LG en {c}", "url": f"{DOM}{CIU_URL[m['slug']]}", "inLanguage": "es-CO",
              "spatialCoverage": {"@type": "City", "name": m["label"], "containedInPlace": {"@type": "AdministrativeArea", "name": d}}, **({"areaServed": LOCAL_LD} if LOCAL_LD else {})}), "0.5")
@@ -802,7 +810,7 @@ for d in DEPS:
     _sec.append(f'<h2><a href="/{slug(d)}/">Filtro de agua LG en {esc(d)}</a></h2><div class="chips">' + "".join(f'<a href="{CIU_URL[m["slug"]]}">Filtro de agua LG en {esc(m["label"])}</a>' for m in ms) + "</div>")
 pagina("/ciudades/", "Filtro de agua LG en todas las ciudades de Colombia", f"Filtro de agua para nevera LG en {len(MUN)} ciudades de los {len(DEPS)} departamentos de Colombia, con envío gratis. Elige tu ciudad.",
        bc([("Inicio", "/"), ("Ciudades", None)]) + f'<div class="w tx"><h1>Filtro de agua LG en todas las ciudades de Colombia</h1><p class="lead">Envío gratis a {len(MUN)} ciudades. Elige la tuya para ver cuánto tarda y qué filtro necesitas.</p>' + "".join(_sec) + '</div>',
-       (crumbs_ld([("Inicio", "/"), ("Ciudades", "/ciudades/")]),), "0.8")
+       (crumbs_ld([("Inicio", "/"), ("Ciudades", "/ciudades/")]), {"@context": "https://schema.org", "@type": "ItemList", "name": "Departamentos de Colombia con envío de filtros de agua LG", "numberOfItems": len(DEPS), "itemListElement": [{"@type": "ListItem", "position": i, "url": f"{DOM}/{slug(d)}/", "name": f"Filtro de agua LG en {d}"} for i, d in enumerate(DEPS, 1)]}), "0.8")
 
 # ====================================================================== páginas de términos de búsqueda (/busquedas/)
 _p1, _pr, _pe, _pk = cop(PROD["lg-1000-o"]["precio"]), cop(PROD["lg-700-o"]["precio"]), cop(PROD["lg-ex-o"]["precio"]), cop(PROD["lg-1000-o"]["pack"])
@@ -873,7 +881,7 @@ for m in MAIN:
                   f'<h2>Búsquedas relacionadas en {esc(c)}</h2><div class="chips">' + "".join(f'<a href="{u_}">{esc(t_)}</a>' for t_, u_ in [(f"Precio del {p['corto']} en {c}", bu("cuanto-cuesta-filtro-agua-nevera-lg-colombia")), (f"{p['ref']} en {c}", f"/{p['slug']}/"), (f"{p['corto']} pago en línea en {c}", bu("pagar-filtro-nevera-lg-con-wompi")), (f"Cuánto demora el envío a {c}", bu("cuanto-demora-envio-filtro-nevera-lg-colombia")), (f"Guía completa del {p['ref']}", bu(REF_POST[p['pid']]))] + [(f"Filtro {a_} en {c}", f"/referencia/{slug(a_)}/") for a_ in p["alias"][:2]]) + '</div></div></section>')
         pj = producto_ld(p)
         pj["offers"] = dict(pj["offers"], url=f"{DOM}{url}", areaServed={"@type": "City", "name": m["label"]})
-        pagina(url, f"{p['corto']} {p['ref']} en {c} | Envío gratis"[:64],
+        pagina(url, tit(f"{p['corto']} {p['ref']} en {c}", " | Envío gratis"),
                f"Compra el filtro {p['corto']} {p['ref']} en {c}, {m['d']}: {cop(p['precio'])}, envío gratis en {dias} días hábiles, pago seguro en línea con Wompi."[:158],
                cuerpo, (pj, crumbs_ld([("Inicio", "/"), (m["d"], f"/{slug(m['d'])}/"), (c, CIU_URL[m["slug"]]), (p["corto"], url)]), faq_ld(fq)), "0.6", og=p["img"])
         IMG_SM[url] = [p["img"]]
@@ -974,10 +982,14 @@ for sl, m in CITY_POSTS.items():
              f'<h2>Un consejo para {esc(d)}</h2><p>{TXT_REG[D.REGION[d]]}</p>'
              f'<h2>Lo que más buscan en {esc(c)}</h2>{terminos(c, d, m)}'
              f'<h2>Cerca de {esc(c)}</h2><div class="chips">{vecs}</div>')
+    _otras = [x for x in CITY_POSTS.values() if x is not m]
+    _mis = [x for x in _otras if x["d"] == d][:2]
+    _res = [x for x in _otras if x not in _mis]
+    rel_c = [(CITY_POST_URL[x["slug"]], f"Filtro de agua para nevera LG en {nombre_ciudad(x)}", f"Precio, referencias y envío a {nombre_ciudad(x)}.", "Guía por ciudad") for x in (_mis + [_res[(h + i * 7) % len(_res)] for i in range(4 - len(_mis))])]
     tt = f"Filtro de agua nevera LG en {c}: guía de compra"
     desc = f"Guía para comprar el filtro de agua de tu nevera LG en {c}: referencias, LT1000P a {cop(PROD['lg-1000-o']['precio'])} y los demás filtros a {cop(PROD['lg-700-o']['precio'])}, envío gratis en {dias} días hábiles y pago seguro con Wompi."
     h1 = f"Filtro de agua para nevera LG en {c}: qué comprar, cuánto demora y cómo cambiarlo"
-    pagina(u, tt[:64], desc[:158], post_cuerpo(h1, "Guía por ciudad", f"Todo lo que necesitas saber para comprar y cambiar el filtro de tu nevera LG en {c}.", html_, [], fq, [], u, c), post_ld(u, h1, desc, fq, [("Inicio", "/"), ("Blog", "/blog/"), (c, u)]), "0.6")
+    pagina(u, tt[:64], desc[:158], post_cuerpo(h1, "Guía por ciudad", f"Todo lo que necesitas saber para comprar y cambiar el filtro de tu nevera LG en {c}.", html_, [], fq, rel_c, u, c), post_ld(u, h1, desc, fq, [("Inicio", "/"), ("Blog", "/blog/"), (c, u)]), "0.6")
 
 # portada del blog
 sec = ""
