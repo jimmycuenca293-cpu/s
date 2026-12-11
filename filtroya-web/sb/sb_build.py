@@ -3,6 +3,7 @@
 Uso: SB_DOM=https://tudominio.com SB_WA=57300xxxxxxx SB_TEL="300 xxx xxxx" python3 sb_build.py <carpeta_de_salida>"""
 import datetime
 import hashlib
+import re
 import html
 import json
 import pathlib
@@ -108,6 +109,8 @@ TOP5 = ["bogota", "medellin", "cali", "barranquilla", "cartagena", "bucaramanga"
 CIU_URL = {m["slug"]: f"/{slug(m['d'])}/{m['slug']}/" for m in MUN}
 
 from sb_resenas import RESENAS  # noqa: E402
+import sb_busq as BQ  # noqa: E402
+FUENTES_EXT = [("Samsung Colombia", "https://www.samsung.com/co/"), ("Soporte Samsung Colombia", "https://www.samsung.com/co/support/"), ("Superintendencia de Industria y Comercio", "https://www.sic.gov.co/"), ("Wompi, pagos en línea", "https://wompi.com/"), ("Ministerio de Salud y Protección Social", "https://www.minsalud.gov.co/"), ("OMS: agua potable", "https://www.who.int/health-topics/drinking-water")]
 
 
 def corta(t, n):
@@ -174,6 +177,8 @@ def pie_html_():
             f'<div><b>Tienda</b>' + "".join(f'<a href="/{p["slug"]}/">{esc(p["corto"])} {esc(p["ref"])}</a>' for p in PROD.values()) + '<a href="/opiniones/">Opiniones de clientes</a><a href="/herramientas/">Herramientas</a><a href="/compatibilidad-filtros-samsung/">Tabla de compatibilidad</a><a href="/filtros-de-agua-para-nevera-samsung/">Todos los filtros</a><a href="/filtros-internos/">Filtros internos</a><a href="/filtros-externos/">Filtros externos</a><a href="/referencias/">Referencias equivalentes</a><a href="/neveras-samsung/">Neveras compatibles</a><a href="/guias/">Guías</a><a href="/blog/">Blog</a></div>'
             f'<div><b>Ayuda</b><a href="/envios/">Envíos y entregas</a><a href="/preguntas-frecuentes/">Preguntas frecuentes</a><a href="/contacto/">Contacto</a><a href="/carrito.php">Mi carrito</a><a href="/terminos.php">Términos</a><a href="/garantia-y-retracto.php">Garantía y retracto</a><a href="/privacidad.php">Privacidad</a></div>'
             f'<div><b>Envíos a ciudades principales</b>{deps}<a href="/envios/"><u>Buscar mi ciudad</u></a></div></div>'
+            f'<div class="fbq"><b>Búsquedas populares</b><div>' + "".join(f'<a href="/busquedas/{t["slug"]}/">{esc(t["h1"])}</a>' for t in BQ.T) + '<a href="/busquedas/"><u>Ver todas las búsquedas</u></a></div></div>'
+            f'<div class="fbq fex"><b>Fuentes y ayuda externa</b><div>' + "".join(f'<a href="{u}" target="_blank" rel="noopener noreferrer">{esc(n)}</a>' for n, u in FUENTES_EXT) + '</div></div>'
             f'<div class="cp"><span>© {datetime.date.today().year} {esc(NOM)} · Colombia</span><div class="pay"><span>Tarjeta</span><span>PSE</span><span>Nequi</span><span>Bancolombia</span><span>Wompi</span></div></div></div></footer>'
             f'<a class="wa" href="https://wa.me/{WA}?text=Hola%2C%20necesito%20ayuda%20con%20el%20filtro%20de%20mi%20nevera%20Samsung" rel="noopener" aria-label="Escribir por WhatsApp">WhatsApp</a>')
 
@@ -667,6 +672,40 @@ for d in DEPS:
 import sb_local as LOC  # noqa: E402
 CAP = LOC.preparar(MUN)
 
+def city_rico(m, c, d, dias, h):
+    reg = D.REGION[d]
+    cer = LOC.cercanos(m, MUN, 4)
+    nom_cer = ", ".join(x["label"] for k, x in cer[:3])
+    bs = LOC.BARRIOS.get(m["slug"])
+    filas = "".join(f'<tr><td><a href="/{p["slug"]}/">{esc(p["corto"])}</a></td><td>{esc(p["ref"])}</td><td>{"Externo (manguera)" if p["ubic"] == "externo" else "Interno"}</td><td>{cop(p["precio"])}</td></tr>' for p in PROD.values())
+    tabla = f'<table class="sp"><tr><th>Filtro</th><th>Referencia</th><th>Tipo</th><th>Precio</th></tr>{filas}</table>'
+    cierre = ["Los tres llegan a {c} en {dias} días hábiles y con envío gratis.", "Para {c}, el envío de cualquiera de los tres no tiene costo y tarda {dias} días hábiles.", "El envío a {c} es gratis para los tres filtros y llega en {dias} días hábiles."][h % 3].format(c=esc(c), dias=dias)
+    p1 = [f"En {esc(c)}, {esc(d)}, el filtro de la nevera Samsung se cambia igual que en cualquier otra ciudad del país: cada seis meses o antes si el agua cambia de sabor.",
+          f"Quienes viven en {esc(c)} piden el filtro en línea y lo reciben sin salir de casa; así evitan buscarlo en tiendas que a veces no tienen la referencia exacta.",
+          f"Si tu nevecón Samsung está en {esc(c)}, la mejor forma de no quedarte sin el repuesto es pedirlo cuando se enciende el aviso del filtro."][h % 3]
+    p2 = (f" {esc(c)} está en la región {esc(reg)}." + (f" Entre los municipios cercanos están {esc(nom_cer)}." if nom_cer else "") + (f" Entregamos en sectores como {esc(', '.join(bs[:4]))}." if bs else ""))
+    mods = [v for v in MODELOS.values()][:10]
+    chips = "".join(f'<a href="{v["mu"]}">{esc(v["m"])}</a>' for v in mods)
+    inc = ("<li>Filtro nuevo en su empaque y con la referencia que elegiste.</li><li>Envío gratis a " + esc(c) + ".</li><li>Pago seguro en línea con Wompi: tarjeta, PSE, Nequi o Bancolombia.</li>"
+           "<li>Ayuda por WhatsApp para confirmar tu referencia antes de pagar.</li><li>5 días de retracto desde que lo recibes.</li>")
+    sen = "<li>El indicador del filtro se enciende en el panel.</li><li>El agua o el hielo tienen sabor u olor raro.</li><li>El chorro del dispensador sale más débil.</li><li>Pasaron seis meses desde el último cambio.</li>"
+    ts = BQ.T
+    terms = "".join(f'<a href="/busquedas/{ts[(h + i * 5) % len(ts)]["slug"]}/">{esc(ts[(h + i * 5) % len(ts)]["h1"])}</a>' for i in range(8))
+    terms = "".join(dict.fromkeys(re.findall(r"<a .*?</a>", terms)))
+    return (f"<h2>Filtros de agua Samsung disponibles en {esc(c)}</h2><p>{p1}{p2}</p>{tabla}<p>{cierre}</p>"
+            f"<h2>Modelos de nevera Samsung con filtro</h2><p>Estos son algunos de los modelos que usan los filtros de la tienda. Toca el tuyo para ver qué filtro lleva:</p><div class=\"chips\">{chips}</div>"
+            f"<h2>Qué incluye tu pedido a {esc(c)}</h2><ul>{inc}</ul><h2>Cuándo cambiar el filtro de tu nevera en {esc(c)}</h2><ul>{sen}</ul>"
+            f"<h2>Búsquedas relacionadas desde {esc(c)}</h2><div class=\"chips\">{terms}</div>")
+
+
+def faq_ciudad(c, d, dias, m):
+    return [(f"¿Entregan en la zona rural de {m['label']}?", f"Sí, llegamos a los municipios del país. Escribe tu dirección completa con barrio o vereda al hacer el pedido."),
+            (f"¿Qué filtro necesito para mi nevera Samsung en {c}?", "Depende del modelo: HAF-CIN (redondo), HAF-QIN (cuadrado) o el externo DA29-10105J. Escribe tu modelo en el buscador y te lo mostramos."),
+            (f"¿Cuánto cuesta el filtro de nevera Samsung en {c}?", f"Los filtros internos cuestan {cop(PROD['sam-cin-o']['precio'])} y el externo {cop(PROD['sam-ex-o']['precio'])}, con envío gratis a {c}."),
+            (f"¿Necesito un técnico en {c} para instalarlo?", "No. Se cambia en pocos minutos sin herramientas. En el blog hay guías con el paso a paso de cada filtro."),
+            (f"¿Tienen tienda física en {c}?", f"Somos una tienda en línea. Enviamos a {c} y a todos los municipios de Colombia.")]
+
+
 INTROS = ["Si tu nevecón Samsung está en {c}, no tienes que salir a buscar el filtro: lo recibes en casa con envío gratis.",
           "Pedir el filtro de la nevera Samsung desde {c} toma unos minutos: buscas tu modelo, pagas y esperas el paquete en tu puerta.",
           "En {c} ({d}) puedes comprar el filtro de agua de tu nevera Samsung sin pagar envío y pagar seguro en línea con Wompi.",
@@ -680,18 +719,39 @@ for m in MUN:
     vec = list(dict.fromkeys(x["slug"] for x in vec))
     vecs = "".join(f'<a href="{CIU_URL[s]}">{esc(next(x["label"] for x in POR_DEP[d] if x["slug"] == s))}</a>' for s in vec)
     dias = f"{m['dias']} a {m['dias'] + 1}" if m["dias"] < 8 else "8"
-    fq = faq_general(dias, c)
+    fq = faq_general(dias, c) + faq_ciudad(c, d, dias, m)
     LOCAL_HTML, LOCAL_LD = LOC.bloque(m, c, d, dias, D.REGION[d], MUN, CAP, CIU_URL, slug, slug(d))
     cuerpo = (bc([("Inicio", "/"), (d, f"/{slug(d)}/"), (c, None)]) + f'<section class="ph-h"><div class="w sp2"><div><span class="kk">{AUT} · Envío gratis</span><h1 style="font-size:clamp(1.8rem,4vw,2.6rem)">Filtro de agua para nevera Samsung en {esc(c)}</h1><p class="lead">{INTROS[h % 4].format(c=esc(c), d=esc(d))}</p><a class="btn" href="#catalogo">Ver los filtros</a></div>' + f'<div class="ph"><img src="/img/{["entrega","portada","cambio"][h % 3]}.webp" alt="Entrega a domicilio del filtro de agua de la nevera Samsung en {esc(c)}" width="1100" height="733"></div></div></section>'
               f'<div class="w" id="catalogo"><div class="ent"><div><b>Gratis</b><span>Envío a {esc(c)}</span></div><div><b>{dias} días</b><span>hábiles de entrega estimada</span></div><div><b>Pago con Wompi</b><span>Tarjeta, PSE o Nequi</span></div></div>{grid_prod()}</div>'
               f'<div class="w tx"><h2>Cómo pedirlo desde {esc(c)}</h2><ol><li>Escribe el modelo de tu nevera en el buscador o elige el filtro de arriba.</li><li>Agrega al carrito y escribe tu dirección en {esc(c)}.</li><li>Paga en línea con Wompi.</li></ol>'
-              f'<p>{TXT_REG[D.REGION[d]]}</p>' + LOCAL_HTML + f'<h2>Preguntas frecuentes en {esc(c)}</h2>{faq_html(fq)}'
+              f'<p>{TXT_REG[D.REGION[d]]}</p>' + LOCAL_HTML + city_rico(m, c, d, dias, h) + f'<h2>Preguntas frecuentes en {esc(c)}</h2>{faq_html(fq)}'
               + f'<h2>Lo que más buscan en {esc(c)}</h2>' + terminos(c, d, m)
               + (f'<h2>También enviamos a otros municipios de {esc(d)}</h2><div class="chips">{vecs}</div>' if vecs else "") + f'<p><a href="/{slug(d)}/">Ver todos los municipios de {esc(d)}</a></p></div>')
     pagina(CIU_URL[m["slug"]], f"Filtro de agua nevera Samsung en {c} | Envío gratis"[:64], f"Filtro de agua para nevera Samsung en {c}, {d}: HAF-CIN, HAF-QIN y externo. Envío gratis, llega en {dias} días hábiles."[:158],
            cuerpo, (crumbs_ld([("Inicio", "/"), (d, f"/{slug(d)}/"), (c, CIU_URL[m["slug"]])]), faq_ld(fq),
             {"@context": "https://schema.org", "@type": "WebPage", "name": f"Filtro de agua para nevera Samsung en {c}", "url": f"{DOM}{CIU_URL[m['slug']]}", "inLanguage": "es-CO",
              "spatialCoverage": {"@type": "City", "name": m["label"], "containedInPlace": {"@type": "AdministrativeArea", "name": d}}, **({"areaServed": LOCAL_LD} if LOCAL_LD else {})}), "0.5")
+
+# ====================================================================== páginas de términos de búsqueda (/busquedas/)
+_pi, _pe, _pk = cop(PROD["sam-cin-o"]["precio"]), cop(PROD["sam-ex-o"]["precio"]), cop(PROD["sam-cin-o"]["pack"])
+_tk = lambda s: s.replace("{pi}", _pi).replace("{pe}", _pe).replace("{pk}", _pk)
+_PK = {"cin": ["sam-cin-o"], "qin": ["sam-qin-o"], "ext": ["sam-ex-o"], "todos": list(PROD)}
+for t in BQ.T:
+    fq = [(_tk(q), _tk(a)) for q, a in t["faq"]]
+    sec = "".join(f"<h2>{esc(_tk(h))}</h2>" + "".join(f"<p>{esc(_tk(x))}</p>" for x in ps) for h, ps in t["secs"])
+    prods = _PK.get(t["prod"]) if t["prod"] else None
+    cta = (f'<div class="w"><h2 class="cth">Pide tu filtro con envío gratis</h2><div class="grid">' + "".join(tarjeta(PROD[k]) for k in prods) + '</div></div>') if prods else ""
+    rel = "".join(f'<a href="/busquedas/{s}/">{esc(BQ.BYSLUG[s]["h1"])}</a>' for s in t["rel"])
+    ext = ('<h2>Para saber más (fuentes externas)</h2><ul class="ext">' + "".join(f'<li><a href="{u}" target="_blank" rel="noopener noreferrer">{esc(n)}</a></li>' for n, u in t["ext"]) + '</ul>') if t["ext"] else ""
+    cuerpo = (bc([("Inicio", "/"), ("Búsquedas", "/busquedas/"), (t["h1"], None)]) + f'<section class="ph-h"><div class="w tx"><span class="kk">Guía de búsqueda</span><h1 style="font-size:clamp(1.8rem,4vw,2.6rem)">{esc(t["h1"])}</h1>'
+              f'<div class="resp"><b>Respuesta rápida</b><p>{esc(_tk(t["resp"]))}</p></div></div></section><div class="w tx">{sec}<h2>Preguntas frecuentes</h2>{faq_html(fq)}' + ext + f'<h2>Otras búsquedas relacionadas</h2><div class="chips">{rel}</div></div>' + cta)
+    pagina(f"/busquedas/{t['slug']}/", _tk(t["title"])[:64], _tk(t["desc"])[:158], cuerpo,
+           (crumbs_ld([("Inicio", "/"), ("Búsquedas", "/busquedas/"), (t["h1"], f"/busquedas/{t['slug']}/")]), faq_ld(fq),
+            {"@context": "https://schema.org", "@type": "WebPage", "name": t["h1"], "url": f"{DOM}/busquedas/{t['slug']}/", "inLanguage": "es-CO"}), "0.7")
+pagina("/busquedas/", "Búsquedas sobre el filtro de agua de la nevera Samsung", "Respuestas a las búsquedas más comunes sobre el filtro de agua de la nevera Samsung en Colombia: precio, referencias, cambio, luz roja y envío.",
+       bc([("Inicio", "/"), ("Búsquedas", None)]) + '<div class="w tx"><h1>Búsquedas sobre el filtro de agua Samsung</h1><p class="lead">Lo que más pregunta la gente al comprar o cambiar el filtro de su nevera Samsung, con respuestas cortas y enlaces a la guía completa.</p></div>'
+       '<div class="w"><div class="pcg">' + "".join(f'<a class="pcd" href="/busquedas/{t["slug"]}/"><span class="kk">Búsqueda</span><b>{esc(t["h1"])}</b><span>{esc(corta(_tk(t["resp"]), 130))}</span><em>Leer →</em></a>' for t in BQ.T) + '</div></div>',
+       (crumbs_ld([("Inicio", "/"), ("Búsquedas", "/busquedas/")]),), "0.7")
 
 # ====================================================================== SEO local ampliado: filtro + ciudad, índices temáticos
 PC_INTRO = {
