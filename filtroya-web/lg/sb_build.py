@@ -212,8 +212,37 @@ def tit(base, *sufijos, tope=60):
     return base
 
 
+def ajusta_desc(d):
+    """Meta descripción de 120 a 160 caracteres: si es corta, suma frases que no repitan lo ya dicho; si es larga, corta en palabra completa."""
+    d = " ".join(d.split())
+    extras = (("envío gratis", " Envío gratis a todo Colombia."), ("wompi", " Pago seguro con Wompi."), ("whatsapp", " Te asesoramos por WhatsApp."))
+    for clave, extra in extras:
+        if len(d) < 120 and clave not in d.lower() and len(d) + len(extra) <= 160:
+            d = d.rstrip(".") + "." + extra
+    if len(d) > 160:
+        d = d[:160].rsplit(" ", 1)[0].rstrip(",;:.")
+        d += "."
+    return d
+
+
+def ordena_titulos(cuerpo):
+    """Evita saltos de nivel (h1 -> h3): si la primera cuadrícula de filtros no tiene un h2 antes, se lo pone."""
+    i = cuerpo.find('<div class="grid">')
+    if i > 0 and not re.search(r"<h2[ >]", cuerpo[:i]) and "<h3" in cuerpo[i:i + 600]:
+        return cuerpo[:i] + '<h2 class="gh">Filtros de agua LG disponibles</h2>' + cuerpo[i:]
+    j3 = cuerpo.find("<h3")
+    if j3 > 0:
+        j2 = cuerpo.find("<h2")
+        corte = j2 if j2 > 0 else len(cuerpo)
+        if j3 < corte and "<h1" in cuerpo[:j3]:
+            return cuerpo[:j3] + cuerpo[j3:corte].replace("<h3", "<h2").replace("</h3>", "</h2>") + cuerpo[corte:]
+    return cuerpo
+
+
 def pagina(ruta, title, desc, cuerpo, ld=(), prio="0.6", og=None, index=True, barra="", pre=""):
     og = og or PROD["lg-1000-o"]["img"]
+    desc = ajusta_desc(desc)
+    cuerpo = ordena_titulos(cuerpo)
     ldh = "".join(f'<script type="application/ld+json">{json.dumps(x, ensure_ascii=False, separators=(",", ":"))}</script>' for x in ld)
     gsc = f'<meta name="google-site-verification" content="{D.GSC}">' if D.GSC else ""
     h = (f'<!doctype html><html lang="es-CO"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">'
@@ -473,7 +502,7 @@ cuerpo = (f'<section class="hero"><div class="w hg"><div><span class="ey">{AUT} 
 org = {"@context": "https://schema.org", "@type": "OnlineStore", "name": NOM, "url": DOM + "/", "logo": f"{DOM}/img/favicon.png", "areaServed": {"@type": "Country", "name": "Colombia"}, "currenciesAccepted": "COP", "paymentAccepted": "Tarjeta, PSE, Nequi, Bancolombia"}
 if D.TEL_REAL:
     org["contactPoint"] = {"@type": "ContactPoint", "telephone": "+" + WA, "contactType": "customer service", "areaServed": "CO", "availableLanguage": "es"}
-pagina("/", "Filtro de Agua LG Colombia | Neveras, Envío Gratis", "Filtro de agua LG en Colombia para tu nevera: LT1000P, LT700P, LT800P, LT500P, LT600P y externo. Envío gratis a todas las ciudades de Colombia, pago seguro con Wompi.",
+pagina("/", "Filtro de Agua LG Colombia | Neveras, Envío Gratis", "Filtro de agua LG en Colombia para tu nevera: LT1000P, LT700P, LT800P, LT500P, LT600P y externo. Envío gratis a todas las ciudades y pago con Wompi.",
        cuerpo, (org, {"@context": "https://schema.org", "@type": "WebSite", "name": NOM, "url": DOM + "/"}, faq_ld(FAQ_HOME),
         {"@context": "https://schema.org", "@type": "ItemList", "name": "Filtros de agua para neveras LG", "itemListElement": [{"@type": "ListItem", "position": i, "url": f"{DOM}/{p['slug']}/", "name": p["nombre"]} for i, p in enumerate(PROD.values(), 1)]}),
        "1.0", og="img/portada.webp", pre='<link rel="preload" as="image" href="/img/portada.webp" fetchpriority="high">')
@@ -643,8 +672,9 @@ for p in PROD.values():
               f'<h2>Búsquedas relacionadas</h2><div class="chips">{rel_chips}</div><h2>Con envío a las principales ciudades</h2><div class="chips">{ciu_chips}</div></div></section>'
               f'<section class="bl alt"><div class="w"><h2>Otros filtros LG</h2>{"<div class=grid>" + "".join(tarjeta(q) for q in PROD.values() if q is not p) + "</div>"}</div></section>')
     _al = " ".join([a for a in p["alias"] if "/" not in a and a != p["corto"]][:1])
-    _tt = f"Filtro {'externo' if p['ubic'] == 'externo' else 'interno'} nevecón LG {p['ref']} {_al}".strip()
-    pagina(f"/{p['slug']}/", _tt[:64], f"{p['corto']} {p['ref']} para neveras LG: {cop(p['precio'])}, envío gratis a todo Colombia, pago seguro en línea con Wompi. Producto nuevo."[:158],
+    _base = f"Filtro externo LG {p['ref']}" if p["ubic"] == "externo" else f"Filtro LG {p['corto']} {p['ref']}"
+    _tt = tit(_base, f" | {cop(p['precio'])} | Envío gratis", f" | {cop(p['precio'])}")
+    pagina(f"/{p['slug']}/", _tt, f"{p['corto']} {p['ref']} para neveras LG: {cop(p['precio'])}, envío gratis a todo Colombia, pago seguro en línea con Wompi. Producto nuevo."[:158],
            cuerpo, (producto_ld(p), crumbs_ld([("Inicio", "/"), (p["nombre"], f"/{p['slug']}/")]), faq_ld(fq), howto_ld(p, key)), "0.9", og=p["img"], barra=barra)
 
 for p in PROD.values():
@@ -707,7 +737,7 @@ for g in G.GUIAS:
     pagina(f"/guias/{g['slug']}/", g["titulo"][:64], g["desc"][:158], cuerpo,
            extra_ld + ({"@context": "https://schema.org", "@type": "Article", "headline": g["titulo"], "dateModified": HOY, "inLanguage": "es-CO", "publisher": {"@type": "Organization", "name": NOM}}, crumbs_ld([("Inicio", "/"), ("Guías", "/guias/"), (g["titulo"], f"/guias/{g['slug']}/")])), "0.7")
 pagina("/guias/", "Guías de filtros de agua para neveras LG", "Guías para identificar, cambiar y cuidar el filtro de agua de tu nevera LG.",
-       bc([("Inicio", "/"), ("Guías", None)]) + '<div class="w tx"><h1>Guías del filtro de agua LG</h1><div class="chips">' + "".join(f'<a href="/guias/{g["slug"]}/">{esc(g["titulo"])}</a>' for g in G.GUIAS) + "</div></div>", (), "0.7")
+       bc([("Inicio", "/"), ("Guías", None)]) + '<div class="w tx"><h1>Guías del filtro de agua LG</h1><p class="lead">Aprende a identificar, cambiar y cuidar el filtro de agua de tu nevera LG, paso a paso.</p><h2>Todas las guías</h2><div class="chips">' + "".join(f'<a href="/guias/{g["slug"]}/">{esc(g["titulo"])}</a>' for g in G.GUIAS) + "</div></div>", (), "0.7")
 
 FQ_PF = faq_general() + FAQ_INST + G.FAQ_EXTRA
 GLOSARIO = [
@@ -733,15 +763,15 @@ pagina("/glosario/", "Glosario del filtro de agua de la nevera LG", "Qué signif
        (crumbs_ld([("Inicio", "/"), ("Glosario", "/glosario/")]), {"@context": "https://schema.org", "@type": "DefinedTermSet", "name": "Glosario del filtro de agua de la nevera LG", "url": f"{DOM}/glosario/", "inLanguage": "es-CO", "hasDefinedTerm": [{"@type": "DefinedTerm", "name": t, "description": dd} for t, dd in GLOSARIO]}), "0.5")
 
 pagina("/preguntas-frecuentes/", "Preguntas frecuentes del filtro de agua LG", "Respuestas sobre modelos, cambio, envíos, pagos y retracto de los filtros de agua para neveras LG.",
-       bc([("Inicio", "/"), ("Preguntas", None)]) + f'<div class="w tx"><h1>Preguntas frecuentes</h1>{faq_html(FQ_PF)}</div>', (faq_ld(FQ_PF),), "0.6")
+       bc([("Inicio", "/"), ("Preguntas", None)]) + f'<div class="w tx"><h1>Preguntas frecuentes</h1><h2>Compra, envío, pago e instalación del filtro</h2>{faq_html(FQ_PF)}</div>', (faq_ld(FQ_PF),), "0.6")
 pagina("/contacto/", f"Contacto | {NOM}", "Escríbenos por WhatsApp o llámanos para escoger el filtro de tu nevera LG.",
-       bc([("Inicio", "/"), ("Contacto", None)]) + f'<div class="w tx"><h1>Contacto</h1><p>Atención por WhatsApp y teléfono: <b>{esc(TEL)}</b>.</p><p>Horario: lunes a sábado, de 8:00 a. m. a 6:00 p. m.</p>'
+       bc([("Inicio", "/"), ("Contacto", None)]) + f'<div class="w tx"><h1>Contacto</h1><h2>Escríbenos o llámanos</h2><p>Atención por WhatsApp y teléfono: <b>{esc(TEL)}</b>.</p><h2>Horario de atención</h2><p>Lunes a sábado, de 8:00 a. m. a 6:00 p. m.</p>'
        f'<p><a class="btn g" href="https://wa.me/{WA}">Escribir por WhatsApp</a></p></div>', (), "0.4")
 
 # ====================================================================== envíos: departamentos y municipios
 filas = "".join(f'<a href="/{slug(d)}/">{esc(d)} ({len(POR_DEP[d])})</a>' for d in DEPS)
-pagina("/envios/", "Envíos de filtros de agua LG a todo Colombia", "Enviamos filtros de agua para neveras LG a los 32 departamentos y 1.100 municipios de Colombia, con envío gratis.",
-       bc([("Inicio", "/"), ("Envíos", None)]) + f'<div class="w tx"><h1>Envíos a todo Colombia</h1><p class="lead">Enviamos a los 32 departamentos. El envío no tiene costo y el tiempo va de 1 a 8 días hábiles según el municipio.</p><div class="chips">{filas}</div></div>', (), "0.8")
+pagina("/envios/", "Envíos de filtros de agua LG a todo Colombia", "Enviamos filtros de agua para neveras LG a los 32 departamentos y a más de 1.100 ciudades de Colombia, con envío gratis y pago seguro.",
+       bc([("Inicio", "/"), ("Envíos", None)]) + f'<div class="w tx"><h1>Envíos de filtros de agua LG a todo Colombia</h1><p class="lead">Enviamos a los 32 departamentos. El envío no tiene costo y el tiempo va de 1 a 8 días hábiles según la ciudad.</p><h2>Cuánto tarda el envío</h2><p>En las ciudades principales llega en 2 a 3 días hábiles y en las zonas más alejadas puede tardar hasta 8. En la página de cada ciudad ves el tiempo estimado.</p><h2>Envíos por departamento</h2><div class="chips">{filas}</div></div>', (), "0.8")
 
 DEP_SLUGS = {slug(x) for x in DEPS}
 TXT_REG = {"Caribe": "En clima cálido y húmedo la nevera trabaja más y el filtro se usa con más intensidad, así que conviene no estirar el cambio más de 6 meses.",
