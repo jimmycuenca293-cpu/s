@@ -170,6 +170,24 @@ def cabeza_html():
             f'<a class="ct" href="/carrito.php" aria-label="Ver carrito">Carrito<i data-cart-n hidden>0</i></a></div></header>')
 
 
+import unicodedata as _ud
+
+
+def _sin(t):
+    return "".join(ch for ch in _ud.normalize("NFD", t.lower()) if _ud.category(ch) != "Mn")
+
+
+def _foot_ubic():
+    ms = sorted((m for m in MUN if m["main"]), key=lambda m: (m["d"], m["label"]))
+    ciu = "".join(f'<a href="{CIU_URL[m["slug"]]}">filtro de agua samsung en {esc(_sin(m["label"]))}</a>' for m in ms)
+    dep = "".join(f'<a href="/{slug(d)}/">filtro de agua samsung {esc(_sin(d))}</a>' for d in DEPS)
+    return (f'<div class="fbq"><b>Búsquedas por ubicación: filtro de agua Samsung en las ciudades de Colombia</b><div>{ciu}</div></div>'
+            f'<div class="fbq"><b>Por departamento</b><div>{dep}<a href="/ciudades/"><u>Ver los {len(MUN)} municipios de Colombia</u></a></div></div>')
+
+
+FOOT_UBIC = _foot_ubic()
+
+
 def pie_html_():
     deps = "".join(f'<a href="{CIU_URL[s]}">{esc(next(m["c"] for m in MUN if m["slug"] == s))}</a>' for s in TOP5[:8] if s in CIU_URL)
     return (f'<footer class="ft"><div class="w"><div class="cols"><div><span class="lgf"><img src="/img/samsung-oval-blanco.png" alt="Samsung" width="120" height="40" loading="lazy"></span><p>{AUT} de filtros de agua para neveras y nevecones Samsung. Enviamos a todos los municipios de Colombia.</p>'
@@ -178,6 +196,7 @@ def pie_html_():
             f'<div><b>Ayuda</b><a href="/envios/">Envíos y entregas</a><a href="/preguntas-frecuentes/">Preguntas frecuentes</a><a href="/contacto/">Contacto</a><a href="/carrito.php">Mi carrito</a><a href="/terminos.php">Términos</a><a href="/garantia-y-retracto.php">Garantía y retracto</a><a href="/privacidad.php">Privacidad</a></div>'
             f'<div><b>Envíos a ciudades principales</b>{deps}<a href="/envios/"><u>Buscar mi ciudad</u></a></div></div>'
             f'<div class="fbq"><b>Búsquedas populares</b><div>' + "".join(f'<a href="/busquedas/{t["slug"]}/">{esc(t["h1"])}</a>' for t in BQ.T) + '<a href="/busquedas/"><u>Ver todas las búsquedas</u></a></div></div>'
+            + FOOT_UBIC +
             f'<div class="fbq fex"><b>Fuentes y ayuda externa</b><div>' + "".join(f'<a href="{u}" target="_blank" rel="noopener noreferrer">{esc(n)}</a>' for n, u in FUENTES_EXT) + '</div></div>'
             f'<div class="cp"><span>© {datetime.date.today().year} {esc(NOM)} · Colombia</span><div class="pay"><span>Tarjeta</span><span>PSE</span><span>Nequi</span><span>Bancolombia</span><span>Wompi</span></div></div></div></footer>'
             f'<a class="wa" href="https://wa.me/{WA}?text=Hola%2C%20necesito%20ayuda%20con%20el%20filtro%20de%20mi%20nevera%20Samsung" rel="noopener" aria-label="Escribir por WhatsApp">WhatsApp</a>')
@@ -730,6 +749,16 @@ for m in MUN:
            cuerpo, (crumbs_ld([("Inicio", "/"), (d, f"/{slug(d)}/"), (c, CIU_URL[m["slug"]])]), faq_ld(fq),
             {"@context": "https://schema.org", "@type": "WebPage", "name": f"Filtro de agua para nevera Samsung en {c}", "url": f"{DOM}{CIU_URL[m['slug']]}", "inLanguage": "es-CO",
              "spatialCoverage": {"@type": "City", "name": m["label"], "containedInPlace": {"@type": "AdministrativeArea", "name": d}}, **({"areaServed": LOCAL_LD} if LOCAL_LD else {})}), "0.5")
+
+
+# ====================================================================== /ciudades/: todos los municipios
+_sec = []
+for d in DEPS:
+    ms = sorted(POR_DEP[d], key=lambda m: (not m["main"], m["label"]))
+    _sec.append(f'<h2><a href="/{slug(d)}/">Filtro de agua Samsung en {esc(d)}</a></h2><div class="chips">' + "".join(f'<a href="{CIU_URL[m["slug"]]}">filtro de agua samsung en {esc(_sin(m["label"]))}</a>' for m in ms) + "</div>")
+pagina("/ciudades/", "Filtro de agua Samsung en todas las ciudades de Colombia", f"Filtro de agua para nevera Samsung en los {len(MUN)} municipios de los {len(DEPS)} departamentos de Colombia, con envío gratis. Elige tu ciudad.",
+       bc([("Inicio", "/"), ("Ciudades", None)]) + f'<div class="w tx"><h1>Filtro de agua Samsung en todas las ciudades de Colombia</h1><p class="lead">Envío gratis a {len(MUN)} municipios. Elige el tuyo para ver cuánto tarda y qué filtro necesitas.</p>' + "".join(_sec) + '</div>',
+       (crumbs_ld([("Inicio", "/"), ("Ciudades", "/ciudades/")]),), "0.8")
 
 # ====================================================================== páginas de términos de búsqueda (/busquedas/)
 _pi, _pe, _pk = cop(PROD["sam-cin-o"]["precio"]), cop(PROD["sam-ex-o"]["precio"]), cop(PROD["sam-cin-o"]["pack"])
