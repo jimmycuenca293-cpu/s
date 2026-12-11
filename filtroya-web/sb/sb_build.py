@@ -455,24 +455,19 @@ INST_POST = {"cin": "como-instalar-filtro-haf-cin-da29-00020b", "qin": "como-ins
 def terminos(c, d, m=None):
     main = bool(m and m.get("main"))
     pu = lambda pid: pc_url(m, PROD[pid]) if main else f"/{PROD[pid]['slug']}/"
-    it = [(f"Filtro HAF-CIN en {c}", pu("sam-cin-o")), (f"Filtro HAF-QIN en {c}", pu("sam-qin-o")), (f"Filtro externo para nevera Samsung en {c}", pu("sam-ex-o")),
-          (f"Precio del filtro de nevera Samsung en {c}", bu("cuanto-cuesta-filtro-agua-nevera-samsung-colombia")),
-          (f"Dónde comprar filtro de agua para nevera Samsung en {c}", bu("como-comprar-filtro-nevera-samsung-por-internet")),
-          (f"Pagar el filtro de nevera Samsung en línea en {c}", bu("pagar-filtro-nevera-samsung-con-wompi")),
-          (f"Cuánto demora el envío del filtro a {c}", bu("cuanto-demora-envio-filtro-nevera-samsung-colombia")),
-          (f"Cambiar el filtro de la nevera Samsung en {c}", _G + "como-cambiar-el-filtro-de-agua-de-la-nevera-samsung/"),
-          (f"Cómo instalar el filtro HAF-CIN en {c}", bu(INST_POST["cin"])), (f"Cómo instalar el filtro HAF-QIN en {c}", bu(INST_POST["qin"])),
-          (f"Luz del filtro de la nevera Samsung encendida en {c}", bu("luz-roja-naranja-filtro-nevera-samsung")),
-          (f"Mi nevera Samsung no dispensa agua en {c}", bu("nevera-samsung-no-dispensa-agua-que-revisar")),
-          (f"Poca agua en el dispensador de la nevera Samsung en {c}", bu("poca-agua-dispensador-nevera-samsung")),
-          (f"Agua de la nevera Samsung con mal sabor en {c}", _G + "agua-de-la-nevera-samsung-sabe-mal/"),
-          (f"Hielo de la nevera Samsung con mal olor en {c}", bu("hielo-nevera-samsung-sabe-o-huele-mal")),
-          (f"Qué filtro lleva mi nevera Samsung en {c}", "/herramientas/que-filtro-necesito/"),
-          (f"Referencias equivalentes del filtro Samsung en {c}", "/referencias/"),
-          (f"Filtro de agua para nevecón Samsung en {c}", "/filtros-de-agua-para-nevera-samsung/"),
-          (f"Filtro interno para nevera Samsung en {c}", "/filtros-internos/")]
+    q = lambda s: f"/busquedas/{s}/"
+    cl = c.lower()
+    it = [(f"filtro nevera samsung {cl}", q("filtro-de-agua-para-nevera-samsung")), (f"filtro haf-cin {cl}", pu("sam-cin-o")), (f"filtro haf-qin {cl}", pu("sam-qin-o")),
+          (f"filtro externo samsung {cl}", pu("sam-ex-o")), (f"filtro da29-00020b {cl}", q("filtro-samsung-da29-00020b-haf-cin")), (f"filtro da97-17376b {cl}", q("filtro-samsung-da97-17376b-haf-qin")),
+          (f"precio filtro agua samsung {cl}", q("filtro-nevera-samsung-precio-colombia")), (f"comprar filtro nevera samsung {cl}", q("comprar-filtro-nevera-samsung")),
+          (f"repuesto filtro nevecón samsung {cl}", q("repuesto-filtro-nevera-samsung")), (f"filtro agua samsung envío gratis {cl}", q("filtro-nevera-samsung-envio-gratis")),
+          (f"pagar filtro samsung pse nequi {cl}", q("pagar-filtro-nevera-samsung-pse-nequi")), (f"cambiar filtro nevera samsung {cl}", q("cambiar-filtro-agua-nevera-samsung")),
+          (f"luz roja filtro samsung {cl}", q("luz-roja-filtro-nevera-samsung")), (f"reiniciar filtro samsung {cl}", q("reiniciar-indicador-filtro-samsung")),
+          (f"nevera samsung no dispensa agua {cl}", q("dispensador-nevera-samsung-no-sale-agua")), (f"agua nevera samsung mal sabor {cl}", q("agua-nevera-samsung-mal-sabor")),
+          (f"hielo nevera samsung mal olor {cl}", q("hielo-nevera-samsung-opaco")), (f"filtro nevera samsung por modelo {cl}", q("filtro-nevera-samsung-por-modelo")),
+          (f"filtro nevecón samsung {cl}", q("filtro-nevecon-samsung")), (f"pack 2 filtros samsung {cl}", q("pack-de-2-filtros-nevera-samsung"))]
     if m and m["slug"] in CITY_POST_URL:
-        it.insert(0, (f"Guía para comprar filtros de nevera Samsung en {c}", CITY_POST_URL[m["slug"]]))
+        it.insert(0, (f"comprar filtro nevera samsung {cl} guía", CITY_POST_URL[m["slug"]]))
     return '<ul class="bsq">' + "".join(f'<li><a href="{u}">{esc(t)}</a></li>' for t, u in it) + "</ul>"
 
 # ===== ficha de producto: pestañas, características, reseñas y giro 360 =====

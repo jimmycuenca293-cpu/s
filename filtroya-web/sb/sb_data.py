@@ -15,9 +15,9 @@ import fa_data as FD  # noqa: E402  (municipios de Colombia con días de entrega
 
 DOM = os.environ.get("SB_DOM", "https://filtrodeaguaneverasamsung.com").rstrip("/")
 NOMBRE = os.environ.get("SB_NOMBRE", "Filtro Nevera Samsung")
-TEL = os.environ.get("SB_TEL", "300 000 0000")          # PLACEHOLDER: poner el real
-WA = os.environ.get("SB_WA", "573000000000")            # PLACEHOLDER: poner el real, con 57
-TEL_REAL = "SB_WA" in os.environ
+TEL = os.environ.get("SB_TEL", "323 391 0828")
+WA = os.environ.get("SB_WA", "573233910828")
+TEL_REAL = True
 GSC = os.environ.get("SB_GSC", "")
 
 # ---- precios (COP): tienda B más cara que las otras dos, como pidió el dueño. Se cambian SOLO aquí ----
