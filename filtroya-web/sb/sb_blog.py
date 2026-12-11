@@ -160,3 +160,38 @@ dict(slug="pagar-filtro-nevera-samsung-con-wompi", cat="comprar", tt="Cómo paga
   html="<ol><li><b>«Se puede lavar».</b> No. El cartucho se cambia.</li><li><b>«Dura un año».</b> Lo habitual es 6 meses.</li><li><b>«Sirve cualquiera».</b> No. Cada nevera usa su referencia.</li><li><b>«Si no sale agua es la válvula».</b> Muchas veces es el filtro.</li><li><b>«Sin filtro la nevera se daña».</b> No de inmediato, pero el agua ya no se filtra.</li><li><b>«Los filtros caros son mejores».</b> Importa la referencia correcta y el vendedor.</li><li><b>«El agua de la nevera ya viene limpia».</b> El filtro es lo que cuida su sabor.</li></ol>",
   faq=[("¿Dónde veo qué filtro lleva mi nevera?", "En el buscador de modelo de la tienda."), ("¿Cuándo debo cambiarlo?", "Cada 6 meses o cuando el aviso lo pida.")]),
 ]
+
+
+# ---- Guías de instalación (generadas a partir de sb_instalar.py para que el texto sea el mismo que en la ficha) ----
+from sb_instalar import INST as _I  # noqa: E402
+
+
+def _html_inst(k, extra=""):
+    I = _I[k]
+    return ("<h2>Respuesta rápida</h2><p>" + I["rapida"] + "</p><h2>Qué necesitas</h2><ul><li>" + I["herr"] + "</li><li>Tiempo: " + I["tiempo_txt"] + ".</li></ul>"
+            "<h2>Paso a paso</h2><ol>" + "".join("<li><b>" + t + ".</b> " + d + "</li>" for t, d in I["pasos"]) + "</ol>"
+            "<h2>Errores comunes</h2><ul>" + "".join("<li>" + e + "</li>" for e in I["errores"]) + "</ul>" + extra)
+
+
+POSTS += [
+    dict(slug="como-instalar-filtro-haf-cin-da29-00020b", cat="refs", tt="Cómo instalar el filtro HAF-CIN DA29-00020B paso a paso",
+         h1="Cómo instalar el filtro HAF-CIN DA29-00020B en tu nevera Samsung",
+         desc="Paso a paso para cambiar el filtro de agua HAF-CIN DA29-00020B: cómo sacarlo, colocarlo, purgar el aire y reiniciar la luz del filtro.",
+         lead="El HAF-CIN es el filtro redondo: se saca y se coloca girándolo. Así se cambia, sin técnico y en pocos minutos.",
+         q=["cómo instalar filtro HAF-CIN", "cómo cambiar filtro DA29-00020B", "cómo sacar el filtro de la nevera Samsung", "filtro nevera Samsung se gira o se empuja", "reiniciar luz filtro nevera Samsung"],
+         html=_html_inst("cin", "<h2>Precio</h2><p>@P_CIN@ con envío gratis.</p>"), faq=_I["cin"]["faq"]),
+    dict(slug="como-instalar-filtro-haf-qin-da97-17376b", cat="refs", tt="Cómo instalar el filtro HAF-QIN DA97-17376B paso a paso",
+         h1="Cómo instalar el filtro HAF-QIN DA97-17376B en tu nevera Samsung",
+         desc="Paso a paso para cambiar el filtro de agua HAF-QIN DA97-17376B: cómo sacarlo, empujarlo recto, purgar el aire y reiniciar el aviso.",
+         lead="El HAF-QIN es el filtro cuadrado: se coloca con un empuje recto, sin girar. Así se cambia, paso a paso.",
+         q=["cómo instalar filtro HAF-QIN", "cómo cambiar filtro DA97-17376B", "filtro cuadrado nevera Samsung cómo se pone", "filtro nevera Samsung gotea", "reiniciar luz filtro nevera Samsung"],
+         html=_html_inst("qin", "<h2>Precio</h2><p>@P_QIN@ con envío gratis.</p>"), faq=_I["qin"]["faq"]),
+]
+for _x in POSTS:
+    if _x["slug"] == "filtro-externo-da29-10105j-como-instalarlo":
+        _x["tt"] = "Cómo instalar el filtro externo DA29-10105J paso a paso"
+        _x["h1"] = "Cómo instalar el filtro externo DA29-10105J en tu nevecón Samsung"
+        _x["desc"] = "Paso a paso para instalar el filtro externo DA29-10105J en la manguera de agua del nevecón Samsung: flecha del flujo, fugas y purga del aire."
+        _x["html"] = _html_inst("ext", "<h2>Cuándo se usa</h2><p>En nevecones con dispensador que no traen filtro interno. Se conecta a la línea de agua por fuera.</p><h2>Otras formas de nombrarlo</h2><p>HAFEX, HAFEX/EXP y WSF-100.</p><h2>Precio</h2><p>@P_EXT@ con envío gratis.</p>")
+        _x["faq"] = _I["ext"]["faq"]
+        _x["q"] = list(dict.fromkeys(_x["q"] + ["cómo instalar filtro externo nevera Samsung", "filtro DA29-10105J cómo se conecta"]))
