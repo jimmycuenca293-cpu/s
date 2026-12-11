@@ -199,7 +199,6 @@ T = [
   faq=[("¿Se daña la nevera sin filtro?", "No suele dañarse, pero conviene reponerlo."), ("¿Hay tapón?", "En algunos modelos, según el manual."), ("¿Cuánto cuesta un filtro?", "Desde {pe}.")],
   rel=["luz-roja-filtro-nevera-samsung", "filtro-de-agua-para-nevera-samsung", "como-cambiar-filtro-agua-nevera-samsung"], ext=[SAMSUNG_LUZ]),
 ]
-BYSLUG = {t["slug"]: t for t in T}
 
 
 # ---- términos tal como los escribe la gente en Google (palabras clave, no preguntas)
@@ -208,7 +207,7 @@ _N = {  # slug viejo: (slug nuevo, h1, título)
  "filtro-nevera-samsung-precio-colombia": (None, "Precio filtro nevera Samsung Colombia", "Precio filtro nevera Samsung Colombia | Envío gratis"),
  "donde-comprar-filtro-nevera-samsung": ("comprar-filtro-nevera-samsung", "Comprar filtro de nevera Samsung", "Comprar filtro nevera Samsung en Colombia | Envío gratis"),
  "filtro-samsung-da29-00020b-haf-cin": (None, "Filtro Samsung DA29-00020B HAF-CIN", "Filtro Samsung DA29-00020B HAF-CIN | Precio y envío"),
- "filtro-samsung-da97-17376b-haf-qin": (None, "Filtro Samsung DA97-17376B HAF-QIN", "Filtro Samsung DA97-17376B HAF-QIN | Precio y envío"),
+ "filtro-samsung-da97-17376b-haf-qin": (None, "Filtro Samsung HAF-QIN/EXP DA97-17376B", "Filtro Samsung HAF-QIN/EXP DA97-17376B | Precio y envío"),
  "filtro-externo-samsung-da29-10105j": (None, "Filtro externo Samsung DA29-10105J HAFEX", "Filtro externo Samsung DA29-10105J HAFEX | Precio"),
  "como-cambiar-filtro-agua-nevera-samsung": ("cambiar-filtro-agua-nevera-samsung", "Cambiar filtro de agua nevera Samsung", "Cambiar filtro de agua nevera Samsung paso a paso"),
  "luz-roja-filtro-nevera-samsung": (None, "Luz roja filtro nevera Samsung", "Luz roja filtro nevera Samsung | Solución"),
@@ -217,7 +216,7 @@ _N = {  # slug viejo: (slug nuevo, h1, título)
  "agua-nevera-samsung-sabe-mal": ("agua-nevera-samsung-mal-sabor", "Agua de nevera Samsung con mal sabor", "Agua de nevera Samsung con mal sabor | Solución"),
  "hielo-nevera-samsung-sabe-feo": ("hielo-nevera-samsung-opaco", "Hielo de nevera Samsung opaco o con mal sabor", "Hielo nevera Samsung opaco o con mal sabor"),
  "nevera-samsung-no-sale-agua-dispensador": ("dispensador-nevera-samsung-no-sale-agua", "Dispensador nevera Samsung no sale agua", "Dispensador nevera Samsung no sale agua | Causas"),
- "filtro-nevera-samsung-original-o-compatible": ("filtro-samsung-original-vs-compatible", "Filtro Samsung original vs compatible", "Filtro Samsung original vs compatible | Garantía"),
+ "filtro-nevera-samsung-original-o-compatible": ("filtro-nevera-samsung-original", "Filtro nevera Samsung original", "Filtro nevera Samsung original | Garantía y compatible"),
  "que-filtro-lleva-mi-nevera-samsung": ("filtro-nevera-samsung-por-modelo", "Filtro nevera Samsung por modelo", "Filtro nevera Samsung por modelo | Tabla"),
  "haf-cin-o-haf-qin-diferencias": ("haf-cin-vs-haf-qin", "HAF-CIN vs HAF-QIN", "HAF-CIN vs HAF-QIN | Diferencias filtro Samsung"),
  "filtro-nevera-samsung-envio-gratis": (None, "Filtro nevera Samsung envío gratis Colombia", "Filtro nevera Samsung envío gratis Colombia"),
@@ -225,7 +224,7 @@ _N = {  # slug viejo: (slug nuevo, h1, título)
  "filtro-nevera-samsung-garantia-y-devolucion": ("garantia-filtro-nevera-samsung", "Garantía y devolución filtro nevera Samsung", "Garantía y devolución filtro nevera Samsung"),
  "pack-de-2-filtros-nevera-samsung": (None, "Pack 2 filtros nevera Samsung", "Pack 2 filtros nevera Samsung | 5 % descuento"),
  "filtro-agua-nevera-samsung-side-by-side": (None, "Filtro agua nevera Samsung side by side", "Filtro agua nevera Samsung side by side"),
- "filtro-nevecon-samsung": (None, "Filtro nevecón Samsung", "Filtro nevecón Samsung | HAF-CIN y HAF-QIN"),
+ "filtro-nevecon-samsung": (None, "Filtro nevecón Samsung", "Filtro nevecón Samsung precio | HAF-CIN y HAF-QIN"),
  "mantenimiento-dispensador-agua-nevera-samsung": (None, "Mantenimiento dispensador agua nevera Samsung", "Mantenimiento dispensador agua nevera Samsung"),
  "filtro-nevera-samsung-cerca-de-mi": (None, "Filtro nevera Samsung cerca de mí", "Filtro nevera Samsung cerca de mí | Envío a tu ciudad"),
  "filtro-agua-samsung-rf28hmedbsr": ("filtro-samsung-rf28hmedbsr", "Filtro Samsung RF28HMEDBSR", "Filtro Samsung RF28HMEDBSR | Referencia y precio"),
@@ -247,4 +246,26 @@ T.append(dict(slug="repuesto-filtro-nevera-samsung", h1="Repuesto filtro nevera 
         ("Cómo elegir el repuesto correcto", ["Busca el modelo en la etiqueta interna de la nevera y compáralo con la tabla de compatibilidad, o mira el código impreso en el filtro viejo."])],
   faq=[("¿El repuesto trae instrucciones?", "El paso a paso está en el blog de la tienda para cada filtro."), ("¿Hay repuesto para todas las neveras?", "Para los modelos de la tabla de compatibilidad; si el tuyo no sale, escríbenos."), ("¿Hay stock inmediato?", "Escríbenos por WhatsApp para confirmar disponibilidad antes de pagar.")],
   rel=["filtro-nevera-samsung-por-modelo", "filtro-nevera-samsung-precio-colombia", "comprar-filtro-nevera-samsung"], ext=[]))
+
+T.append(dict(slug="filtro-nevera-samsung-bespoke", h1="Filtro nevera Samsung Bespoke", title="Filtro nevera Samsung Bespoke | Qué filtro lleva", prod="todos",
+  desc="Qué filtro de agua usa una nevera Samsung Bespoke: HAF-CIN o HAF-QIN según el modelo. Cómo confirmarlo y comprarlo con envío gratis.",
+  resp="Las neveras Bespoke de Samsung usan un filtro interno que depende del modelo exacto. Samsung lista el HAF-CIN para algunos modelos de puertas francesas y side by side, y el HAF-QIN para algunos de puertas francesas. Confirma tu modelo antes de comprar.",
+  secs=[("Cómo saber cuál lleva tu Bespoke", ["Busca la etiqueta con el modelo dentro de la nevera, escríbelo en el buscador de la tienda o mándanos una foto por WhatsApp. No asumimos una referencia por la línea: el modelo manda."]),
+        ("Dónde está y cuándo cambiarlo", ["El filtro está dentro del compartimento de alimentos en la mayoría de los modelos. Se recomienda cambiarlo cada seis meses o cuando el panel lo indique."])],
+  faq=[("¿Todas las Bespoke usan el mismo filtro?", "No. Depende del modelo exacto."), ("¿Cómo lo confirmo?", "Con la etiqueta interior o con una foto por WhatsApp."), ("¿Hay envío gratis?", "Sí, a todo Colombia.")],
+  rel=["filtro-nevera-samsung-por-modelo", "haf-cin-vs-haf-qin", "filtro-nevera-samsung-twin-cooling"], ext=[SAMSUNG_CAMBIO]))
+T.append(dict(slug="filtro-nevera-samsung-twin-cooling", h1="Filtro nevera Samsung Twin Cooling", title="Filtro nevera Samsung Twin Cooling | Qué filtro lleva", prod="todos",
+  desc="Filtro de agua para nevera Samsung Twin Cooling: cómo saber si lleva HAF-CIN o HAF-QIN según el modelo y cómo pedirlo con envío gratis.",
+  resp="Twin Cooling es una tecnología de enfriamiento y no define el filtro: el filtro depende del modelo exacto de la nevera. Revisa la etiqueta interior y confirma si es HAF-CIN (redondo) o HAF-QIN (cuadrado).",
+  secs=[("Qué mirar", ["El modelo en la etiqueta, la forma del filtro que ya tienes puesto y la referencia impresa en él (DA29 o DA97)."]),
+        ("Si dudas", ["Escríbenos por WhatsApp con la foto de la etiqueta y te decimos qué filtro corresponde."])],
+  faq=[("¿Twin Cooling cambia el filtro?", "No. Lo define el modelo."), ("¿Puedo usar cualquiera?", "No. HAF-CIN y HAF-QIN no son intercambiables."), ("¿Cuánto cuesta?", "{pi} los internos.")],
+  rel=["filtro-nevera-samsung-bespoke", "filtro-nevera-samsung-por-modelo", "haf-cin-vs-haf-qin"], ext=[]))
+T.append(dict(slug="filtro-samsung-rs22t5200-rs27t5200-rf56k9041sr", h1="Filtro Samsung RS22T5200, RS27T5200 y RF56K9041SR", title="Filtro Samsung RS22T5200, RS27T5200 y RF56K9041SR", prod="todos",
+  desc="Filtro de agua para los nevecones Samsung RS22T5200, RS27T5200 y RF56K9041SR: cómo confirmar cuál lleva tu modelo y dónde comprarlo con envío gratis.",
+  resp="Para las series RS22T5200, RS27T5200 y RF56K9041SR confirma el modelo completo en la etiqueta: el sufijo (por ejemplo B1, S9 o SR) puede cambiar el filtro. Samsung indica el HAF-QIN para el RS27T5200SR. En otros sufijos, confírmalo antes de comprar.",
+  secs=[("Qué sabemos", ["El filtro HAF-QIN (DA97-17376B) está listado por Samsung como compatible con el RS27T5200SR. Para RS22T5200B1, RS27T5200S9 y RF56K9041SR no hemos confirmado una referencia, y no la vamos a suponer."]),
+        ("Cómo confirmarlo gratis", ["Mándanos por WhatsApp la foto de la etiqueta del interior de tu nevera. Te decimos qué filtro corresponde antes de que pagues."])],
+  faq=[("¿Mi RS22T5200B1 usa el HAF-QIN?", "Es probable que use un filtro interno de la misma familia, pero confirma con la etiqueta antes de comprar."), ("¿Y el RF56K9041SR?", "También debes confirmarlo por etiqueta."), ("¿Puedo devolverlo si no ajusta?", "Sí, dentro del plazo de retracto y con el filtro sin usar.")],
+  rel=["filtro-nevera-samsung-por-modelo", "filtro-samsung-da97-17376b-haf-qin", "filtro-nevera-samsung-bespoke"], ext=[]))
 BYSLUG = {t["slug"]: t for t in T}

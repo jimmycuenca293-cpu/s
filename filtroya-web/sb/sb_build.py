@@ -465,7 +465,9 @@ def terminos(c, d, m=None):
           (f"luz roja filtro samsung {cl}", q("luz-roja-filtro-nevera-samsung")), (f"reiniciar filtro samsung {cl}", q("reiniciar-indicador-filtro-samsung")),
           (f"nevera samsung no dispensa agua {cl}", q("dispensador-nevera-samsung-no-sale-agua")), (f"agua nevera samsung mal sabor {cl}", q("agua-nevera-samsung-mal-sabor")),
           (f"hielo nevera samsung mal olor {cl}", q("hielo-nevera-samsung-opaco")), (f"filtro nevera samsung por modelo {cl}", q("filtro-nevera-samsung-por-modelo")),
-          (f"filtro nevecón samsung {cl}", q("filtro-nevecon-samsung")), (f"pack 2 filtros samsung {cl}", q("pack-de-2-filtros-nevera-samsung"))]
+          (f"filtro nevecón samsung {cl}", q("filtro-nevecon-samsung")), (f"filtro nevecón samsung precio {cl}", q("filtro-nevecon-samsung")),
+          (f"filtro haf-qin/exp {cl}", q("filtro-samsung-da97-17376b-haf-qin")), (f"filtro nevera samsung original {cl}", q("filtro-nevera-samsung-original")),
+          (f"filtro nevera samsung bespoke {cl}", q("filtro-nevera-samsung-bespoke")), (f"pack 2 filtros samsung {cl}", q("pack-de-2-filtros-nevera-samsung"))]
     if m and m["slug"] in CITY_POST_URL:
         it.insert(0, (f"comprar filtro nevera samsung {cl} guía", CITY_POST_URL[m["slug"]]))
     return '<ul class="bsq">' + "".join(f'<li><a href="{u}">{esc(t)}</a></li>' for t, u in it) + "</ul>"
@@ -722,7 +724,7 @@ for m in MUN:
               f'<p>{TXT_REG[D.REGION[d]]}</p>' + LOCAL_HTML + city_rico(m, c, d, dias, h) + f'<h2>Preguntas frecuentes en {esc(c)}</h2>{faq_html(fq)}'
               + f'<h2>Lo que más buscan en {esc(c)}</h2>' + terminos(c, d, m)
               + (f'<h2>También enviamos a otros municipios de {esc(d)}</h2><div class="chips">{vecs}</div>' if vecs else "") + f'<p><a href="/{slug(d)}/">Ver todos los municipios de {esc(d)}</a></p></div>')
-    pagina(CIU_URL[m["slug"]], f"Filtro de agua nevera Samsung en {c} | Envío gratis"[:64], f"Filtro de agua para nevera Samsung en {c}, {d}: HAF-CIN, HAF-QIN y externo. Envío gratis, llega en {dias} días hábiles."[:158],
+    pagina(CIU_URL[m["slug"]], f"Filtro de agua Samsung en {c} | Nevera, envío gratis"[:64], f"Filtro de agua para nevera Samsung en {c}, {d}: HAF-CIN, HAF-QIN y externo. Envío gratis, llega en {dias} días hábiles."[:158],
            cuerpo, (crumbs_ld([("Inicio", "/"), (d, f"/{slug(d)}/"), (c, CIU_URL[m["slug"]])]), faq_ld(fq),
             {"@context": "https://schema.org", "@type": "WebPage", "name": f"Filtro de agua para nevera Samsung en {c}", "url": f"{DOM}{CIU_URL[m['slug']]}", "inLanguage": "es-CO",
              "spatialCoverage": {"@type": "City", "name": m["label"], "containedInPlace": {"@type": "AdministrativeArea", "name": d}}, **({"areaServed": LOCAL_LD} if LOCAL_LD else {})}), "0.5")
