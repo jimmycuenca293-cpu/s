@@ -652,6 +652,9 @@ for d in DEPS:
     pagina(f"/{slug(d)}/", f"Filtro de agua nevera Samsung en {d} | Envío gratis"[:64], f"Filtros de agua para neveras Samsung con envío gratis a los {len(ms)} municipios de {d}. HAF-CIN, HAF-QIN y externo."[:158],
            cuerpo, (crumbs_ld([("Inicio", "/"), ("Envíos", "/envios/"), (d, f"/{slug(d)}/")]), faq_ld(fq), {"@context": "https://schema.org", "@type": "WebPage", "name": f"Filtro de agua nevera Samsung en {d}", "url": f"{DOM}/{slug(d)}/", "inLanguage": "es-CO", "spatialCoverage": {"@type": "AdministrativeArea", "name": d, "containedInPlace": {"@type": "Country", "name": "Colombia"}}}), "0.8")
 
+import sb_local as LOC  # noqa: E402
+CAP = LOC.preparar(MUN)
+
 INTROS = ["Si tu nevecón Samsung está en {c}, no tienes que salir a buscar el filtro: lo recibes en casa con envío gratis.",
           "Pedir el filtro de la nevera Samsung desde {c} toma unos minutos: buscas tu modelo, pagas y esperas el paquete en tu puerta.",
           "En {c} ({d}) puedes comprar el filtro de agua de tu nevera Samsung sin pagar envío y pagar seguro en línea con Wompi.",
@@ -666,16 +669,17 @@ for m in MUN:
     vecs = "".join(f'<a href="{CIU_URL[s]}">{esc(next(x["label"] for x in POR_DEP[d] if x["slug"] == s))}</a>' for s in vec)
     dias = f"{m['dias']} a {m['dias'] + 1}" if m["dias"] < 8 else "8"
     fq = faq_general(dias, c)
+    LOCAL_HTML, LOCAL_LD = LOC.bloque(m, c, d, dias, D.REGION[d], MUN, CAP, CIU_URL, slug, slug(d))
     cuerpo = (bc([("Inicio", "/"), (d, f"/{slug(d)}/"), (c, None)]) + f'<section class="ph-h"><div class="w sp2"><div><span class="kk">{AUT} · Envío gratis</span><h1 style="font-size:clamp(1.8rem,4vw,2.6rem)">Filtro de agua para nevera Samsung en {esc(c)}</h1><p class="lead">{INTROS[h % 4].format(c=esc(c), d=esc(d))}</p><a class="btn" href="#catalogo">Ver los filtros</a></div>' + f'<div class="ph"><img src="/img/{["entrega","portada","cambio"][h % 3]}.webp" alt="Entrega a domicilio del filtro de agua de la nevera Samsung en {esc(c)}" width="1100" height="733"></div></div></section>'
               f'<div class="w" id="catalogo"><div class="ent"><div><b>Gratis</b><span>Envío a {esc(c)}</span></div><div><b>{dias} días</b><span>hábiles de entrega estimada</span></div><div><b>Pago con Wompi</b><span>Tarjeta, PSE o Nequi</span></div></div>{grid_prod()}</div>'
               f'<div class="w tx"><h2>Cómo pedirlo desde {esc(c)}</h2><ol><li>Escribe el modelo de tu nevera en el buscador o elige el filtro de arriba.</li><li>Agrega al carrito y escribe tu dirección en {esc(c)}.</li><li>Paga en línea con Wompi.</li></ol>'
-              f'<p>{TXT_REG[D.REGION[d]]}</p><h2>Preguntas frecuentes en {esc(c)}</h2>{faq_html(fq)}'
+              f'<p>{TXT_REG[D.REGION[d]]}</p>' + LOCAL_HTML + f'<h2>Preguntas frecuentes en {esc(c)}</h2>{faq_html(fq)}'
               + f'<h2>Lo que más buscan en {esc(c)}</h2>' + terminos(c, d, m)
               + (f'<h2>También enviamos a otros municipios de {esc(d)}</h2><div class="chips">{vecs}</div>' if vecs else "") + f'<p><a href="/{slug(d)}/">Ver todos los municipios de {esc(d)}</a></p></div>')
     pagina(CIU_URL[m["slug"]], f"Filtro de agua nevera Samsung en {c} | Envío gratis"[:64], f"Filtro de agua para nevera Samsung en {c}, {d}: HAF-CIN, HAF-QIN y externo. Envío gratis, llega en {dias} días hábiles."[:158],
            cuerpo, (crumbs_ld([("Inicio", "/"), (d, f"/{slug(d)}/"), (c, CIU_URL[m["slug"]])]), faq_ld(fq),
             {"@context": "https://schema.org", "@type": "WebPage", "name": f"Filtro de agua para nevera Samsung en {c}", "url": f"{DOM}{CIU_URL[m['slug']]}", "inLanguage": "es-CO",
-             "spatialCoverage": {"@type": "City", "name": m["label"], "containedInPlace": {"@type": "AdministrativeArea", "name": d}}}), "0.5")
+             "spatialCoverage": {"@type": "City", "name": m["label"], "containedInPlace": {"@type": "AdministrativeArea", "name": d}}, **({"areaServed": LOCAL_LD} if LOCAL_LD else {})}), "0.5")
 
 # ====================================================================== SEO local ampliado: filtro + ciudad, índices temáticos
 PC_INTRO = {
@@ -863,7 +867,7 @@ for _k, _pk in (("cin", "sam-cin-o"), ("qin", "sam-qin-o"), ("ext", "sam-ex-o"))
     _ll += f"\n### {_p['corto']} {_p['ref']}\n{INST[_k]['rapida']}\nTiempo: {INST[_k]['tiempo_txt']}. Guía completa: {DOM}{POST_URL[INST_POST[_k]]}\n"
 _ll += "\n## Preguntas frecuentes sobre instalación\n" + "".join(f"\n**{q}**\n{a}\n" for q, a in FAQ_INST)
 w("llms.txt", _ll)
-w("sb-envios.json", json.dumps([{"t": f"{m['label']}, {m['d']}", "u": CIU_URL[m["slug"]], "d": (f"{m['dias']} a {m['dias'] + 1}" if m["dias"] < 8 else "8")} for m in MUN] + [{"t": f"Todo {d}", "u": f"/{slug(d)}/", "d": ""} for d in DEPS], ensure_ascii=False, separators=(",", ":")))
+w("sb-envios.json", json.dumps([{"t": f"{m['label']}, {m['d']}", "u": CIU_URL[m["slug"]], "d": (f"{m['dias']} a {m['dias'] + 1}" if m["dias"] < 8 else "8"), "p": 1 if m["main"] else 0} for m in MUN] + [{"t": f"Todo {d}", "u": f"/{slug(d)}/", "d": ""} for d in DEPS], ensure_ascii=False, separators=(",", ":")))
 w("sb-buscar.json", json.dumps(BUS_CAT, ensure_ascii=False, separators=(",", ":")))
 dom_host = DOM.split("//")[1]
 w(".htaccess", f"RewriteEngine On\nRewriteCond %{{HTTPS}} !=on\nRewriteCond %{{HTTP:X-Forwarded-Proto}} !https\nRewriteCond %{{HTTP_HOST}} !^$\nRewriteRule ^ https://{dom_host}%{{REQUEST_URI}} [L,R=301]\nRewriteCond %{{HTTP_HOST}} ^www\\. [NC]\nRewriteRule ^ https://{dom_host}%{{REQUEST_URI}} [L,R=301]\nErrorDocument 404 /404.html\nOptions -Indexes\nDirectoryIndex index.html index.php\n"

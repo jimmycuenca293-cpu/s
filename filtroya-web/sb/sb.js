@@ -24,7 +24,8 @@ sp.addEventListener("pointermove",e=>{if(x0===null)return;const d=Math.trunc((e.
 const norm=s=>s.toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^a-z0-9]+/g," ").trim();
 async function cargar(){if(D)return D;try{D=await(await fetch("/sb-envios.json")).json();D.forEach(x=>x.n=norm(x.t))}catch(e){D=[]}return D}
 q.addEventListener("focus",cargar);q.addEventListener("input",async()=>{const v=norm(q.value);if(v.length<2){r.hidden=true;return}await cargar();
-const m=D.filter(x=>x.n.startsWith(v)||x.n.includes(" "+v)||x.n.includes(v)).slice(0,8);
+const sc=x=>{const nm=x.n.split(" ").length&&norm(x.t.split(",")[0]);return nm===v?0:nm.startsWith(v)?1:x.n.includes(" "+v)?2:3};
+const m=D.filter(x=>x.n.includes(v)).sort((a,b)=>sc(a)-sc(b)||(b.p||0)-(a.p||0)).slice(0,8);
 r.innerHTML=m.length?m.map(x=>`<a href="${x.u}"><span>${x.t}</span><small>${x.d?x.d+" días hábiles":""}</small></a>`).join(""):`<a href="/envios/"><span>No lo encontramos: escríbenos por WhatsApp</span></a>`;r.hidden=false});
 document.addEventListener("click",e=>{if(!e.target.closest("#ciudad"))r.hidden=true})})();
 document.querySelectorAll(".rcar").forEach(c=>{const t=c.querySelector(".rtrack"),m=()=>(t.querySelector(".rvw")?.offsetWidth||360)+16;
