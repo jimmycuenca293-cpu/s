@@ -180,7 +180,7 @@ def _foot_ubic():
 FOOT_UBIC = _foot_ubic()
 
 
-def pie_html_():
+def pie_html_(todas=False):
     deps = "".join(f'<a href="{CIU_URL[s]}">{esc(next(m["c"] for m in MUN if m["slug"] == s))}</a>' for s in TOP5[:8] if s in CIU_URL)
     return (f'<footer class="ft"><div class="w"><div class="cols"><div><span class="lgf"><img src="/img/logo-lg-blanco.png" alt="LG" width="108" height="48"><b>Filtro de agua</b></span><p>Filtros de agua de repuesto para neveras y nevecones LG. Enviamos a todos los municipios de Colombia.</p>'
             f'<small>LG y su logo son marcas registradas de LG Electronics Co., Ltd. Esta es una tienda en línea independiente de filtros de agua de repuesto; no es el sitio oficial de LG.</small></div>'
@@ -189,7 +189,7 @@ def pie_html_():
             f'<div><b>Envíos a ciudades principales</b>{deps}<a href="/envios/"><u>Buscar mi ciudad</u></a></div></div>'
             f'<div class="fbq"><b>Búsquedas populares</b><div>' + "".join(f'<a href="/busquedas/{sl}/">{esc(ph)}</a>' for ph, sl in BQ.VERBATIM) + '</div></div>'
             f'<div class="fbq"><b>Guías y respuestas</b><div>' + "".join(f'<a href="/busquedas/{t["slug"]}/">{esc(t["h1"])}</a>' for t in BQ.T) + '<a href="/busquedas/"><u>Ver todas las búsquedas</u></a></div></div>'
-            + FOOT_UBIC +
+            + (FOOT_UBIC if not todas else COBERTURA_HTML) +
             f'<div class="fbq fex"><b>Fuentes y ayuda externa</b><div>' + "".join(f'<a href="{u}" target="_blank" rel="noopener noreferrer">{esc(n)}</a>' for n, u in FUENTES_EXT) + '</div></div>'
             f'<div class="cp"><span>© {datetime.date.today().year} {esc(NOM)} · Colombia</span><div class="pay"><span>Tarjeta</span><span>PSE</span><span>Nequi</span><span>Bancolombia</span><span>Wompi</span></div></div></div></footer>'
             f'<a class="wa" href="https://wa.me/{WA}?text=Hola%2C%20necesito%20ayuda%20con%20el%20filtro%20de%20mi%20nevera%20LG" rel="noopener" aria-label="Escribir por WhatsApp">WhatsApp</a>')
@@ -214,7 +214,7 @@ def pagina(ruta, title, desc, cuerpo, ld=(), prio="0.6", og=None, index=True, ba
          f'<meta name="theme-color" content="#a50034"><meta property="og:type" content="website"><meta property="og:locale" content="es_CO"><meta property="og:site_name" content="{esc(NOM)}">'
          f'<meta property="og:title" content="{esc(title)}"><meta property="og:description" content="{esc(desc)}"><meta property="og:url" content="{DOM}{ruta}"><meta property="og:image" content="{DOM}/{og}">'
          f'<meta name="twitter:card" content="summary_large_image"><link rel="icon" href="/img/favicon.png" type="image/png">{gsc}{FUENTES}<link rel="stylesheet" href="/sb.css">{ldh}</head>'
-         f'<body>{cabeza_html()}<main>{cuerpo}{tienda_strip(cuerpo, ruta)}</main>{pie_html_()}{barra}<script src="/carrito.js" defer></script><script src="/sb.js" defer></script></body></html>')
+         f'<body>{cabeza_html()}<main>{cuerpo}{tienda_strip(cuerpo, ruta)}</main>{pie_html_(ruta == "/")}{barra}<script src="/carrito.js" defer></script><script src="/sb.js" defer></script></body></html>')
     w(ruta.lstrip("/") + "index.html" if ruta.endswith("/") else ruta.lstrip("/"), h)
     if index:
         PAGS.append((ruta, prio))
@@ -422,18 +422,13 @@ PAGO_SEGURO_HTML = (
 ).replace("{WA}", WA).replace("{TEL}", esc(TEL))
 
 def _cobertura():
-    ppal = [m for m in MUN if m["main"]]
-    ppal.sort(key=lambda m: m["label"])
-    top = "".join(f'<a href="{CIU_URL[m["slug"]]}">Filtro de agua LG en {esc(m["label"])}</a>' for m in ppal)
     out = []
     for d in DEPS:
         ms = sorted(POR_DEP[d], key=lambda m: (not m["main"], m["label"]))
         lis = "".join(f'<a href="{CIU_URL[m["slug"]]}">Filtro de agua LG en {esc(m["label"])}</a>' for m in ms)
-        out.append(f'<div class="dq"><h3><a href="/{slug(d)}/">Filtro de agua LG en {esc(d)}</a></h3><div class="dql">{lis}</div></div>')
-    return (f'<section class="bl alt" id="cobertura"><div class="w"><div class="sh"><div><span class="kk">Cobertura</span><h2>Filtro de agua LG en todas las ciudades de Colombia</h2>'
-            f'<p>Enviamos filtros de agua LG con envío gratis a {len(MUN)} ciudades y pueblos de los {len(DEPS)} departamentos. Elige la tuya.</p></div></div>'
-            f'<h3 class="dqt">Ciudades principales</h3><div class="dql dqp">{top}</div>'
-            f'<h3 class="dqt">Todas las ciudades, por departamento</h3><div class="dqs">' + "".join(out) + '</div></div></section>')
+        out.append(f'<div class="fdq"><a class="fdh" href="/{slug(d)}/">Filtro de agua LG en {esc(d)}</a><div>{lis}</div></div>')
+    return (f'<div class="fbq fciu" id="cobertura"><b>Filtro de agua LG en todas las ciudades de Colombia</b>'
+            f'<p>Envío gratis a {len(MUN)} ciudades y pueblos de los {len(DEPS)} departamentos.</p><div class="fdqs">' + "".join(out) + '</div></div>')
 
 
 COBERTURA_HTML = _cobertura()
@@ -459,15 +454,14 @@ cuerpo = (f'<section class="hero"><div class="w hg"><div><span class="ey">{AUT} 
           f'<div><span class="kk">Mantenimiento</span><h2>¿Te salió el aviso de cambiar el filtro?</h2><p>Lo habitual es cambiarlo cada 6 meses. Si el aviso se encendió o el agua y el hielo cambiaron de sabor, ya es hora.</p>'
           f'<div class="steps" style="grid-template-columns:1fr"><div><b>Pide tu filtro</b>Busca tu modelo y paga seguro en línea con Wompi.</div><div><b>Cámbialo en minutos</b>No necesitas técnico ni herramientas.</div><div><b>Disfruta agua limpia</b>Deja correr agua unos minutos y listo.</div></div></div></div></section>'
           f'<section class="bl"><div class="w">' +
-          f'<div class="sp2"><div><span class="kk">Envíos</span><h2>Llega a tu puerta, estés donde estés</h2><p>Enviamos filtros LG a todo Colombia sin costo. Escribe tu ciudad y mira cuánto tarda.</p><form class="fnd" id="ciudad" onsubmit="return false" style="margin:14px 0"><label for="ce">¿A qué ciudad o municipio?</label><input id="ce" type="search" placeholder="Ej.: Medellín, Soacha, Valledupar" autocomplete="off"><div class="fr" id="cr" hidden></div></form><div class="chips">{top_chips}</div></div>'
+          f'<div class="sp2"><div><span class="kk">Tu ubicación</span><h2>Elige tu ubicación</h2><p>Escribe el nombre de tu ciudad y te llevamos a su página: cuánto tarda el envío, qué filtro necesitas y cómo pedirlo. Enviamos gratis a todo Colombia.</p><form class="fnd" id="ciudad" onsubmit="return false" style="margin:14px 0"><label for="ce">Escribe tu ciudad</label><input id="ce" type="search" placeholder="Ej.: Cali, Medellín, Soacha, Valledupar" autocomplete="off"><div class="fr" id="cr" hidden></div></form><div class="chips">{top_chips}</div></div>'
           f'<div class="ph"><img src="/img/entrega.webp" alt="Mensajero entregando a una clienta, en la puerta de su casa, la caja con el filtro de agua de su nevera" width="{FOTOS["entrega"][0]}" height="{FOTOS["entrega"][1]}" loading="lazy"></div></div>'
           f'</div></section>'
           f'<div class="w"><div class="band"><div><h2>Pack de 2 filtros: agua limpia todo el año</h2><p>El pack de 2 LT1000P cuesta {cop(p0["pack"])}: tienes el cambio de los próximos 12 meses listo.</p></div><a class="btn w2" href="/{p0["slug"]}/">Ver el pack</a></div></div>'
           f'<section class="bl"><div class="w"><div class="sh"><div><span class="kk">Herramientas gratis</span><h2>Resuelve tus dudas en segundos</h2><p>Encuentra tu filtro, calcula tu ahorro y programa el próximo cambio.</p></div><a class="btn o" href="/herramientas/">Ver todas</a></div>{HERR_HTML}</div></section>'
           f'<section class="bl"><div class="w"><div class="sh"><div><span class="kk">Blog</span><h2>Lo que más se pregunta sobre el filtro de la nevera</h2></div><a class="btn o" href="/blog/">Ver el blog</a></div><div class="pcg">{HOME_BLOG}</div></div></section>'
           + f'<section class="bl"><div class="w tx"><h2>Lo que más buscan los clientes</h2><div class="chips">' + "".join(f'<a href="/busquedas/{sl}/">{esc(ph)}</a>' for ph, sl in BQ.VERBATIM) + '<a href="/cundinamarca/bogota/">filtro de agua lg en bogota</a><a href="/bolivar/cartagena/">filtro de agua lg en cartagena</a></div></div></section>'
-          f'<section class="bl alt"><div class="w tx"><h2>Preguntas frecuentes</h2>{faq_html(FAQ_HOME)}</div></section>'
-          + COBERTURA_HTML)
+          f'<section class="bl alt"><div class="w tx"><h2>Preguntas frecuentes</h2>{faq_html(FAQ_HOME)}</div></section>')
 org = {"@context": "https://schema.org", "@type": "OnlineStore", "name": NOM, "url": DOM + "/", "logo": f"{DOM}/img/favicon.png", "areaServed": {"@type": "Country", "name": "Colombia"}, "currenciesAccepted": "COP", "paymentAccepted": "Tarjeta, PSE, Nequi, Bancolombia"}
 if D.TEL_REAL:
     org["contactPoint"] = {"@type": "ContactPoint", "telephone": "+" + WA, "contactType": "customer service", "areaServed": "CO", "availableLanguage": "es"}
