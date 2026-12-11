@@ -100,7 +100,7 @@ AUT = "Distribuidor autorizado"
 def cabeza_html():
     return (f'<div class="mn"><div class="w"><span>{AUT} de filtros de agua para neveras Samsung</span><span>Envío gratis a toda Colombia</span><a href="https://wa.me/{WA}">WhatsApp {esc(TEL)}</a></div></div>'
             f'<header class="hd"><div class="w hr"><a class="lg" href="/" aria-label="Samsung, filtros de agua: inicio"><img src="/img/samsung-oval.png" alt="Samsung" width="104" height="35"><span><b>Filtros de agua</b><small>{AUT.upper()}</small></span></a>'
-            f'<nav class="nvl" aria-label="Principal"><a href="/#catalogo">Filtros</a><a href="/#buscador">Buscar mi modelo</a><a href="/guias/">Guías</a><a href="/envios/">Envíos</a><a href="/preguntas-frecuentes/">Preguntas</a></nav>'
+            f'<nav class="nvl" aria-label="Principal"><a href="/#catalogo">Filtros</a><a href="/#buscador">Buscar mi modelo</a><a href="/herramientas/">Herramientas</a><a href="/guias/">Guías</a><a href="/envios/">Envíos</a></nav>'
             f'<a class="ct" href="/carrito.php" aria-label="Ver carrito">Carrito<i data-cart-n hidden>0</i></a></div></header>')
 
 
@@ -108,7 +108,7 @@ def pie_html_():
     deps = "".join(f'<a href="/{slug(d)}/">{esc(d)}</a>' for d in DEPS[:12])
     return (f'<footer class="ft"><div class="w"><div class="cols"><div><span class="lgf"><img src="/img/samsung-oval.png" alt="Samsung" width="110" height="37" loading="lazy"></span><p>{AUT} de filtros de agua para neveras y nevecones Samsung. Enviamos a todos los municipios de Colombia.</p>'
             f'<small>Samsung y su logo son marcas registradas de Samsung Electronics Co., Ltd. Esta es la tienda en línea de un distribuidor autorizado de filtros de agua; no es el sitio oficial de Samsung.</small></div>'
-            f'<div><b>Tienda</b>' + "".join(f'<a href="/{p["slug"]}/">{esc(p["corto"])} {esc(p["ref"])}</a>' for p in PROD.values()) + '<a href="/guias/">Guías</a></div>'
+            f'<div><b>Tienda</b>' + "".join(f'<a href="/{p["slug"]}/">{esc(p["corto"])} {esc(p["ref"])}</a>' for p in PROD.values()) + '<a href="/herramientas/">Herramientas</a><a href="/compatibilidad-filtros-samsung/">Tabla de compatibilidad</a><a href="/guias/">Guías</a></div>'
             f'<div><b>Ayuda</b><a href="/envios/">Envíos y entregas</a><a href="/preguntas-frecuentes/">Preguntas frecuentes</a><a href="/contacto/">Contacto</a><a href="/carrito.php">Mi carrito</a><a href="/terminos.php">Términos</a><a href="/garantia-y-retracto.php">Garantía y retracto</a><a href="/privacidad.php">Privacidad</a></div>'
             f'<div><b>Envíos por departamento</b>{deps}<a href="/envios/"><u>Ver todos</u></a></div></div>'
             f'<div class="cp"><span>© {datetime.date.today().year} {esc(NOM)} · Colombia</span><div class="pay"><span>Tarjeta</span><span>PSE</span><span>Nequi</span><span>Bancolombia</span><span>Contra entrega</span><span>Wompi</span></div></div></div></footer>'
@@ -184,6 +184,94 @@ def faq_general(dias=None, lugar="Colombia"):
     ]
 
 
+# ====================================================================== herramientas interactivas y datos abiertos (activos que atraen enlaces)
+MODELOS = {}
+for p in PROD.values():
+    for m in p["modelos"]:
+        MODELOS[m.lower()] = dict(m=m, n=f"{p['corto']} {p['ref']}", u=f"/{p['slug']}/", p=p["precio"], mu=f"/nevera-samsung/{slug(m)}/")
+FORMAS = {"redondo": ("sam-cin-o", "Redondo, se gira"), "cuadrado": ("sam-qin-o", "Cuadrado, se empuja"), "manguera": ("sam-ex-o", "Externo, en la manguera")}
+
+
+def app_ld(nombre, desc, ruta):
+    return {"@context": "https://schema.org", "@type": "WebApplication", "name": nombre, "description": desc, "url": DOM + ruta, "applicationCategory": "UtilitiesApplication", "operatingSystem": "Web",
+            "inLanguage": "es-CO", "offers": {"@type": "Offer", "price": 0, "priceCurrency": "COP"}}
+
+
+def herramienta(ruta, titulo, h1, desc, lead, cuerpo, script, aprende):
+    html_ = (bc([("Inicio", "/"), ("Herramientas", "/herramientas/"), (h1, None)]) + f'<section class="ph-h"><div class="w tx"><span class="kk">Herramienta gratis</span><h1 style="font-size:clamp(1.8rem,4vw,2.6rem)">{esc(h1)}</h1><p class="lead">{esc(lead)}</p></div></section>'
+             f'<div class="w tx"><div class="fnd tool">{cuerpo}</div></div><script>{script}</script>')
+    pagina(ruta, titulo[:64], desc[:158], html_, (app_ld(h1, desc, ruta), crumbs_ld([("Inicio", "/"), ("Herramientas", "/herramientas/"), (h1, ruta)])), "0.8")
+
+
+# 1) ¿Qué filtro necesito? (modelo exacto o forma del filtro)
+mod_json = json.dumps(MODELOS, ensure_ascii=False)
+formas_json = json.dumps({k: dict(n=PROD[v[0]]["corto"] + " " + PROD[v[0]]["ref"], u="/" + PROD[v[0]]["slug"] + "/", p=PROD[v[0]]["precio"], d=v[1]) for k, v in FORMAS.items()}, ensure_ascii=False)
+herramienta("/herramientas/que-filtro-necesito/", "¿Qué filtro necesita mi nevera Samsung? Herramienta", "¿Qué filtro necesita mi nevera Samsung?",
+            "Escribe el modelo de tu nevera Samsung o elige la forma del filtro y te decimos qué referencia comprar.", "Dos formas de averiguarlo en 10 segundos: por el modelo de la nevera o por la forma del filtro viejo.",
+            '<label for="qm">1. Escribe el modelo de tu nevera (empieza por RF o RS)</label><input id="qm" placeholder="Ej.: RF28HMEDBSR" autocomplete="off"><div id="qr" class="res"></div>'
+            '<p style="margin:18px 0 6px"><b>2. ¿No sabes el modelo? Mira el filtro viejo:</b></p><div class="opt"><button type="button" data-f="redondo">Es redondo y se gira</button><button type="button" data-f="cuadrado">Es de forma cuadrada</button><button type="button" data-f="manguera">Va en la manguera, por fuera</button></div><div id="qf" class="res"></div>',
+            "const M=" + mod_json + ",F=" + formas_json + ';const $=s=>document.querySelector(s),c=n=>"$"+n.toLocaleString("es-CO");'
+            'const card=(x,t)=>`<div class="rs"><b>${x.n}</b><span>${t}</span><span>${c(x.p)} · envío gratis</span><a class="btn" href="${x.u}">Ver este filtro</a></div>`;'
+            '$("#qm").addEventListener("input",e=>{const v=e.target.value.trim().toLowerCase().replace(/[^a-z0-9]/g,""),r=$("#qr");if(v.length<5){r.innerHTML="";return}'
+            'const k=Object.keys(M).find(k=>k.replace(/[^a-z0-9]/g,"")===v)||Object.keys(M).find(k=>k.replace(/[^a-z0-9]/g,"").startsWith(v));'
+            'r.innerHTML=k?card(M[k],"Tu nevera "+M[k].m+" usa este filtro."):`<div class="rs"><b>No tenemos ese modelo en la lista</b><span>Escríbenos con una foto de la etiqueta y te lo confirmamos.</span><a class="btn g" href="https://wa.me/' + WA + '">WhatsApp</a></div>`});'
+            'document.querySelectorAll("[data-f]").forEach(b=>b.addEventListener("click",()=>{const x=F[b.dataset.f];$("#qf").innerHTML=card(x,x.d)}));',
+            "<b>Qué se aprende de esta página (SEO):</b> responde una pregunta que la gente busca en Google (“qué filtro lleva mi nevera Samsung”), se queda dentro de tu sitio mucho más tiempo que una página de texto y termina en la compra.")
+
+# 2) Calculadora de ahorro: lo que gastas hoy vs. el filtro (el cliente pone sus datos; no inventamos precios)
+sel = "".join(f'<option value="{p["precio"]}">{esc(p["corto"])} {esc(p["ref"])} · {cop(p["precio"])}</option>' for p in PROD.values())
+herramienta("/herramientas/calculadora-ahorro-agua-filtrada/", "Calculadora: cuánto ahorras con el filtro de tu nevera", "Calculadora de ahorro del filtro de agua",
+            "Calcula cuánto gastas al año en agua embotellada o en botellones y cuánto ahorrarías usando el filtro de tu nevera Samsung.", "Pon lo que gastas hoy en agua y compáralo con dos filtros al año. Los números los pones tú.",
+            f'<label for="cn">¿Cuántos botellones, bolsas o botellas compras por semana?</label><input id="cn" type="number" min="0" step="1" inputmode="numeric" placeholder="Ej.: 2">'
+            f'<label for="cp" style="margin-top:12px">¿Cuánto pagas por cada uno? (pesos)</label><input id="cp" type="number" min="0" step="100" inputmode="numeric" placeholder="Ej.: 8000">'
+            f'<label for="cf" style="margin-top:12px">¿Qué filtro usarías?</label><select id="cf">{sel}</select><div id="cr" class="res"></div>',
+            'const $=s=>document.querySelector(s),c=n=>"$"+Math.round(n).toLocaleString("es-CO");function calc(){const n=+$("#cn").value,p=+$("#cp").value,f=+$("#cf").value,r=$("#cr");if(!n||!p){r.innerHTML="";return}'
+            'const a=n*52*p,fl=f*2,s=a-fl;r.innerHTML=`<div class="rs"><b>Hoy gastas ${c(a)} al año</b><span>${n} × 52 semanas × ${c(p)}</span><span>Con el filtro: ${c(fl)} al año (2 filtros × ${c(f)})</span>`+(s>0?`<b style="color:#0b7a4b">Ahorrarías ${c(s)} al año</b>`:`<b>Con esos datos hoy gastas menos que con el filtro.</b>`)+`<a class="btn" href="/#catalogo">Ver los filtros</a></div>`}'
+            '["#cn","#cp","#cf"].forEach(i=>$(i).addEventListener("input",calc));',
+            "<b>Qué se aprende de esta página (SEO):</b> las calculadoras son “activos enlazables”: otros sitios las citan y las comparten. Además, la cuenta se hace con los datos de cada visitante, así que no prometemos un ahorro inventado.")
+
+# 3) Recordatorio de cambio (archivo de calendario .ics + Google Calendar)
+herramienta("/herramientas/recordatorio-cambio-filtro-nevera/", "Recordatorio para cambiar el filtro de la nevera Samsung", "Recordatorio de cambio de filtro",
+            "Crea un recordatorio en tu calendario para cambiar el filtro de agua de tu nevera Samsung cada 6 meses.", "Pon la fecha en que instalaste el filtro y descarga el recordatorio para tu celular.",
+            '<label for="rd">¿Cuándo instalaste el filtro?</label><input id="rd" type="date"><div class="opt" style="margin-top:12px"><button type="button" id="ics">Descargar recordatorio (.ics)</button><a class="btn o" id="gc" href="#" target="_blank" rel="noopener">Agregar a Google Calendar</a></div><div id="rr" class="res"></div>',
+            'const $=s=>document.querySelector(s),p2=n=>String(n).padStart(2,"0"),f=d=>d.getFullYear()+p2(d.getMonth()+1)+p2(d.getDate());'
+            'const hoy=new Date();$("#rd").value=hoy.getFullYear()+"-"+p2(hoy.getMonth()+1)+"-"+p2(hoy.getDate());'
+            'function fecha(){const v=$("#rd").value;if(!v)return null;const d=new Date(v+"T12:00:00");d.setMonth(d.getMonth()+6);return d}'
+            'function act(){const d=fecha();if(!d){$("#rr").innerHTML="";return}const e=new Date(d);e.setDate(e.getDate()+1);'
+            '$("#rr").innerHTML=`<div class="rs"><b>Próximo cambio: ${d.toLocaleDateString("es-CO",{day:"numeric",month:"long",year:"numeric"})}</b><span>Te avisamos una semana antes y se repite cada 6 meses.</span></div>`;'
+            '$("#gc").href="https://calendar.google.com/calendar/render?action=TEMPLATE&text="+encodeURIComponent("Cambiar el filtro de agua de la nevera Samsung")+"&dates="+f(d)+"/"+f(e)+"&recur="+encodeURIComponent("RRULE:FREQ=MONTHLY;INTERVAL=6")}'
+            '$("#rd").addEventListener("input",act);act();'
+            '$("#ics").addEventListener("click",()=>{const d=fecha();if(!d)return;const e=new Date(d);e.setDate(e.getDate()+1);'
+            'const t=["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//Filtro Nevera Samsung//ES","BEGIN:VEVENT","UID:filtro-"+Date.now()+"@recordatorio","DTSTAMP:"+f(new Date())+"T120000Z","DTSTART;VALUE=DATE:"+f(d),"DTEND;VALUE=DATE:"+f(e),"RRULE:FREQ=MONTHLY;INTERVAL=6","SUMMARY:Cambiar el filtro de agua de la nevera Samsung","DESCRIPTION:Ya pasaron 6 meses. Pide tu filtro en ' + DOM + '","BEGIN:VALARM","TRIGGER:-P7D","ACTION:DISPLAY","DESCRIPTION:En una semana toca cambiar el filtro","END:VALARM","END:VEVENT","END:VCALENDAR"].join("\\r\\n");'
+            'const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([t],{type:"text/calendar"}));a.download="cambio-filtro-nevera-samsung.ics";a.click()});',
+            "<b>Qué se aprende de esta página (SEO):</b> trae de vuelta al cliente cada 6 meses sin pagar publicidad. Es un hábito de recompra: el SEO no termina en la primera venta.")
+
+# 4) Datos abiertos: tabla de compatibilidad (la cita Google y las IA) + JSON
+filas = []
+for p in PROD.values():
+    for m in p["modelos"]:
+        filas.append((m, p))
+tabla = "".join(f'<tr><th scope="row"><a href="/nevera-samsung/{slug(m)}/">{esc(m)}</a></th><td><a href="/{p["slug"]}/">{esc(p["corto"])}</a></td><td>{esc(p["ref"])}</td><td>{esc(", ".join(p["alias"]))}</td></tr>' for m, p in filas)
+datos = {"nombre": "Compatibilidad de filtros de agua para neveras Samsung", "actualizado": HOY, "moneda": "COP", "filtros": [dict(referencia=p["ref"], nombre=p["corto"], tipo=p["ubic"], equivalencias=p["alias"], modelos_nevera=p["modelos"], precio=p["precio"], url=f"{DOM}/{p['slug']}/") for p in PROD.values()]}
+w("datos/filtros-samsung.json", json.dumps(datos, ensure_ascii=False, indent=1))
+cu = (bc([("Inicio", "/"), ("Herramientas", "/herramientas/"), ("Tabla de compatibilidad", None)]) + f'<section class="ph-h"><div class="w tx"><span class="kk">Datos abiertos</span><h1 style="font-size:clamp(1.8rem,4vw,2.6rem)">Compatibilidad de filtros de agua Samsung por modelo de nevera</h1>'
+      f'<p class="lead">{len(filas)} modelos de nevera Samsung y el filtro que usa cada uno, con sus referencias equivalentes. Actualizada el {HOY}.</p></div></section>'
+      f'<div class="w"><div class="sc"><table class="cmp"><thead><tr><th>Modelo de nevera</th><th>Filtro</th><th>Referencia</th><th>Equivalentes</th></tr></thead><tbody>{tabla}</tbody></table></div>'
+      f'<p style="margin-top:14px">Descarga los datos: <a href="/datos/filtros-samsung.json">filtros-samsung.json</a>. Si tu modelo no está, <a href="https://wa.me/{WA}">escríbenos</a>.</p></div>')
+pagina("/compatibilidad-filtros-samsung/", "Tabla de compatibilidad de filtros de agua Samsung", f"Qué filtro lleva cada nevera Samsung: {len(filas)} modelos con su referencia (HAF-CIN, HAF-QIN, Aqua-Pure Plus) y datos descargables.", cu,
+       ({"@context": "https://schema.org", "@type": "Dataset", "name": datos["nombre"], "description": "Modelos de nevera Samsung y el filtro de agua compatible, con referencias equivalentes.", "url": DOM + "/compatibilidad-filtros-samsung/",
+         "dateModified": HOY, "inLanguage": "es-CO", "creator": {"@type": "Organization", "name": NOM}, "distribution": [{"@type": "DataDownload", "encodingFormat": "application/json", "contentUrl": DOM + "/datos/filtros-samsung.json"}]},
+        crumbs_ld([("Inicio", "/"), ("Herramientas", "/herramientas/"), ("Compatibilidad", "/compatibilidad-filtros-samsung/")])), "0.8")
+
+# Portal de herramientas
+HERR = [("/herramientas/que-filtro-necesito/", "¿Qué filtro necesita mi nevera?", "Escribe el modelo o elige la forma y te decimos la referencia."),
+        ("/herramientas/calculadora-ahorro-agua-filtrada/", "Calculadora de ahorro", "Compara lo que gastas en agua embotellada con el filtro de tu nevera."),
+        ("/herramientas/recordatorio-cambio-filtro-nevera/", "Recordatorio de cambio", "Descarga un aviso para tu calendario cada 6 meses."),
+        ("/compatibilidad-filtros-samsung/", "Tabla de compatibilidad", f"{len(filas)} modelos de nevera Samsung y su filtro, con datos descargables.")]
+HERR_HTML = '<div class="gc hr2">' + "".join(f'<a href="{u}"><span><b>{esc(t)}</b><br><small>{esc(d)}</small></span></a>' for u, t, d in HERR) + "</div>"
+pagina("/herramientas/", "Herramientas gratis para el filtro de tu nevera Samsung", "Herramientas gratis: encuentra tu filtro, calcula cuánto ahorras, crea un recordatorio de cambio y consulta la tabla de compatibilidad Samsung.",
+       bc([("Inicio", "/"), ("Herramientas", None)]) + f'<div class="w"><div class="tx"><h1>Herramientas gratis</h1><p class="lead">Utilidades para cuidar el agua de tu nevera Samsung.</p></div>{HERR_HTML}</div>', (crumbs_ld([("Inicio", "/"), ("Herramientas", "/herramientas/")]),), "0.7")
+
 # ====================================================================== portada
 BUS_CAT = []
 for p in PROD.values():
@@ -228,6 +316,7 @@ cuerpo = (f'<section class="hero"><div class="w hg"><div><span class="ey">{AUT} 
           f'<div class="ph"><img src="/img/entrega.webp" alt="Transportadora entregando a una clienta la caja del filtro de agua de su nevera" width="{FOTOS["entrega"][0]}" height="{FOTOS["entrega"][1]}" loading="lazy"></div></div>'
           f'<h3 style="margin-top:26px">Todos los departamentos</h3><div class="chips">{dep_chips}</div></div></section>'
           f'<div class="w"><div class="band"><div><h2>Pack de 2 filtros: agua limpia todo el año</h2><p>El HAF-CIN en pack cuesta {cop(p0["pack"])}: tienes el cambio de los próximos 12 meses listo.</p></div><a class="btn w2" href="/{p0["slug"]}/">Ver el pack</a></div></div>'
+          f'<section class="bl"><div class="w"><div class="sh"><div><span class="kk">Herramientas gratis</span><h2>Resuelve tus dudas en segundos</h2><p>Encuentra tu filtro, calcula tu ahorro y programa el próximo cambio.</p></div><a class="btn o" href="/herramientas/">Ver todas</a></div>{HERR_HTML}</div></section>'
           f'<section class="bl"><div class="w"><div class="sh"><div><span class="kk">Guías</span><h2>Cuida el agua de tu nevera</h2></div></div><div class="gc">{guias_cards}</div></div></section>'
           f'<section class="bl alt"><div class="w tx"><h2>Preguntas frecuentes</h2>{faq_html(FAQ_HOME)}</div></section>')
 org = {"@context": "https://schema.org", "@type": "OnlineStore", "name": NOM, "url": DOM + "/", "logo": f"{DOM}/img/samsung-oval.png", "areaServed": {"@type": "Country", "name": "Colombia"}, "currenciesAccepted": "COP", "paymentAccepted": "Tarjeta, PSE, Nequi, contra entrega"}
@@ -356,7 +445,7 @@ w("sitemap-tienda.xml", sm([x for x in PAGS if x[0] not in ciu_set]))
 w("sitemap-municipios.xml", sm([x for x in PAGS if x[0] in ciu_set]))
 w("sitemap.xml", '<?xml version="1.0" encoding="UTF-8"?>\n<sitemapindex xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n' + "".join(f"<sitemap><loc>{DOM}/{n}</loc><lastmod>{HOY}</lastmod></sitemap>\n" for n in ("sitemap-tienda.xml", "sitemap-municipios.xml")) + "</sitemapindex>\n")
 w("robots.txt", f"User-agent: *\nAllow: /\nDisallow: /api/\nDisallow: /admin.php\nDisallow: /carrito.php\nDisallow: /gracias.php\nSitemap: {DOM}/sitemap.xml\n")
-w("llms.txt", f"# {NOM}\n> Tienda en línea de filtros de agua para neveras y nevecones Samsung en Colombia. Envío gratis a todo el país, pago con Wompi o contra entrega.\n\n## Filtros\n" + "".join(f"- [{p['nombre']}]({DOM}/{p['slug']}/): {cop(p['precio'])}\n" for p in PROD.values()) + f"\n## Ayuda\n- [Guías]({DOM}/guias/)\n- [Envíos]({DOM}/envios/)\n- [Preguntas frecuentes]({DOM}/preguntas-frecuentes/)\n")
+w("llms.txt", f"# {NOM}\n> Tienda en línea de filtros de agua para neveras y nevecones Samsung en Colombia. Envío gratis a todo el país, pago con Wompi o contra entrega.\n\n## Filtros\n" + "".join(f"- [{p['nombre']}]({DOM}/{p['slug']}/): {cop(p['precio'])}\n" for p in PROD.values()) + f"\n## Datos abiertos\n- [Tabla de compatibilidad]({DOM}/compatibilidad-filtros-samsung/)\n- [JSON]({DOM}/datos/filtros-samsung.json)\n- [Herramientas]({DOM}/herramientas/)\n\n## Ayuda\n- [Guías]({DOM}/guias/)\n- [Envíos]({DOM}/envios/)\n- [Preguntas frecuentes]({DOM}/preguntas-frecuentes/)\n")
 w("sb-buscar.json", json.dumps(BUS_CAT, ensure_ascii=False, separators=(",", ":")))
 dom_host = DOM.split("//")[1]
 w(".htaccess", f"RewriteEngine On\nRewriteCond %{{HTTPS}} !=on\nRewriteCond %{{HTTP:X-Forwarded-Proto}} !https\nRewriteCond %{{HTTP_HOST}} !^$\nRewriteRule ^ https://{dom_host}%{{REQUEST_URI}} [L,R=301]\nRewriteCond %{{HTTP_HOST}} ^www\\. [NC]\nRewriteRule ^ https://{dom_host}%{{REQUEST_URI}} [L,R=301]\nErrorDocument 404 /404.html\nOptions -Indexes\nDirectoryIndex index.html index.php\n"

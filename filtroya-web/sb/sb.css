@@ -81,3 +81,9 @@ details.fq{background:#fff;border:1px solid var(--line);border-radius:12px;margi
 /* Compatibilidad con las páginas de compra (carrito, gracias, legales) */
 :root{--accent:var(--blue);--accent-ink:#fff;--accent-soft:var(--blue-s);--deep:var(--ink);--glow:#9fc0ff;--muted:var(--mute);--panel:#fff;--ok-soft:var(--ok-s)}
 main.wrap{max-width:1040px;margin:0 auto;padding:18px 16px 40px}
+/* herramientas */
+.tool label{display:block;font-weight:700;margin-bottom:6px}.tool input,.tool select{width:100%;border:2px solid var(--line);border-radius:10px;padding:13px 14px;font:inherit;background:var(--mist)}.tool input:focus,.tool select:focus{outline:none;border-color:var(--blue);background:#fff}
+.opt{display:flex;gap:10px;flex-wrap:wrap}.opt button{flex:1 1 180px;border:2px solid var(--line);background:#fff;border-radius:10px;padding:12px;font:600 .95rem var(--f);cursor:pointer}.opt button:hover{border-color:var(--blue);background:var(--blue-s)}
+.rs{background:var(--blue-s);border:1px solid #c9d4f5;border-radius:12px;padding:16px;margin-top:14px;display:flex;flex-direction:column;gap:6px;align-items:flex-start}.rs b{font:800 1.15rem var(--fh)}.rs span{color:var(--ink2)}
+.nota{background:var(--mist);border-left:4px solid var(--blue);border-radius:8px;padding:12px 16px;color:var(--ink2);margin-top:22px;font-size:.92rem}
+.fnd.tool{margin:0;max-width:none}.hr2 a span{padding:20px 18px}.hr2 small{color:var(--mute);font-weight:400}
