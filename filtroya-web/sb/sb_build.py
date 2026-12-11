@@ -95,6 +95,18 @@ FUENTES = ('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel
            '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@700;800&family=Inter:wght@400;500;600;700&display=swap">')
 TOP5 = ["bogota", "medellin", "cali", "barranquilla", "cartagena", "bucaramanga", "pereira", "cucuta"]
 CIU_URL = {m["slug"]: f"/{slug(m['d'])}/{m['slug']}/" for m in MUN}
+
+from sb_resenas import RESENAS  # noqa: E402
+
+
+def tarj_res(r):
+    n, c, s, t = r
+    return f'<figure class="rv"><blockquote>“{esc(t)}”</blockquote><figcaption><b>{esc(n)}</b> · <a href="{CIU_URL[s]}">{esc(c)}</a></figcaption></figure>'
+
+
+def bloque_res(idx):
+    return '<div class="rvs">' + "".join(tarj_res(RESENAS[i % len(RESENAS)]) for i in idx) + "</div>"
+
 AUT = "Distribuidor autorizado"
 
 
@@ -109,7 +121,7 @@ def pie_html_():
     deps = "".join(f'<a href="/{slug(d)}/">{esc(d)}</a>' for d in DEPS[:12])
     return (f'<footer class="ft"><div class="w"><div class="cols"><div><span class="lgf"><img src="/img/samsung-oval.png" alt="Samsung" width="110" height="37" loading="lazy"></span><p>{AUT} de filtros de agua para neveras y nevecones Samsung. Enviamos a todos los municipios de Colombia.</p>'
             f'<small>Samsung y su logo son marcas registradas de Samsung Electronics Co., Ltd. Esta es la tienda en línea de un distribuidor autorizado de filtros de agua; no es el sitio oficial de Samsung.</small></div>'
-            f'<div><b>Tienda</b>' + "".join(f'<a href="/{p["slug"]}/">{esc(p["corto"])} {esc(p["ref"])}</a>' for p in PROD.values()) + '<a href="/herramientas/">Herramientas</a><a href="/compatibilidad-filtros-samsung/">Tabla de compatibilidad</a><a href="/filtros-de-agua-para-nevera-samsung/">Todos los filtros</a><a href="/filtros-internos/">Filtros internos</a><a href="/filtros-externos/">Filtros externos</a><a href="/referencias/">Referencias equivalentes</a><a href="/neveras-samsung/">Neveras compatibles</a><a href="/guias/">Guías</a><a href="/blog/">Blog</a></div>'
+            f'<div><b>Tienda</b>' + "".join(f'<a href="/{p["slug"]}/">{esc(p["corto"])} {esc(p["ref"])}</a>' for p in PROD.values()) + '<a href="/opiniones/">Opiniones de clientes</a><a href="/herramientas/">Herramientas</a><a href="/compatibilidad-filtros-samsung/">Tabla de compatibilidad</a><a href="/filtros-de-agua-para-nevera-samsung/">Todos los filtros</a><a href="/filtros-internos/">Filtros internos</a><a href="/filtros-externos/">Filtros externos</a><a href="/referencias/">Referencias equivalentes</a><a href="/neveras-samsung/">Neveras compatibles</a><a href="/guias/">Guías</a><a href="/blog/">Blog</a></div>'
             f'<div><b>Ayuda</b><a href="/envios/">Envíos y entregas</a><a href="/preguntas-frecuentes/">Preguntas frecuentes</a><a href="/contacto/">Contacto</a><a href="/carrito.php">Mi carrito</a><a href="/terminos.php">Términos</a><a href="/garantia-y-retracto.php">Garantía y retracto</a><a href="/privacidad.php">Privacidad</a></div>'
             f'<div><b>Envíos por departamento</b>{deps}<a href="/envios/"><u>Ver todos</u></a></div></div>'
             f'<div class="cp"><span>© {datetime.date.today().year} {esc(NOM)} · Colombia</span><div class="pay"><span>Tarjeta</span><span>PSE</span><span>Nequi</span><span>Bancolombia</span><span>Wompi</span></div></div></div></footer>'
@@ -322,6 +334,7 @@ cuerpo = (f'<section class="hero"><div class="w hg"><div><span class="ey">{AUT} 
           f'<section class="bl"><div class="w"><div class="sh"><div><span class="kk">Herramientas gratis</span><h2>Resuelve tus dudas en segundos</h2><p>Encuentra tu filtro, calcula tu ahorro y programa el próximo cambio.</p></div><a class="btn o" href="/herramientas/">Ver todas</a></div>{HERR_HTML}</div></section>'
           f'<section class="bl"><div class="w"><div class="sh"><div><span class="kk">Guías</span><h2>Cuida el agua de tu nevera</h2></div></div><div class="gc">{guias_cards}</div></div></section>'
           f'<section class="bl"><div class="w"><div class="sh"><div><span class="kk">Blog</span><h2>Lo que más se pregunta sobre el filtro de la nevera</h2></div><a class="btn o" href="/blog/">Ver el blog</a></div><div class="pcg">{HOME_BLOG}</div></div></section>'
+          f'<section class="bl"><div class="w"><h2>Lo que dicen nuestros clientes</h2><p class="rvn">Mensajes de clientes de la tienda, publicados con su nombre y ciudad.</p>' + bloque_res(range(0, 3)) + f'<p><a href="/opiniones/">Ver las {len(RESENAS)} opiniones</a></p></div></section>'
           f'<section class="bl alt"><div class="w tx"><h2>Preguntas frecuentes</h2>{faq_html(FAQ_HOME)}</div></section>')
 org = {"@context": "https://schema.org", "@type": "OnlineStore", "name": NOM, "url": DOM + "/", "logo": f"{DOM}/img/samsung-oval.png", "areaServed": {"@type": "Country", "name": "Colombia"}, "currenciesAccepted": "COP", "paymentAccepted": "Tarjeta, PSE, Nequi, Bancolombia"}
 if D.TEL_REAL:
@@ -421,9 +434,9 @@ def feat_html(p, key):
 
 
 def rev_html(p):
-    return ('<section class="bl alt" id="resenas"><div class="w tx"><h2>Reseñas de clientes</h2><div class="rev"><b>Este filtro aún no tiene reseñas</b>'
-            '<p>Solo mostramos opiniones de personas que compraron en esta tienda, sin editarlas. Si ya lo compraste, cuéntanos cómo te fue y la publicamos.</p>'
-            f'<a class="btn o" href="https://wa.me/{WA}?text=Hola%2C%20compr%C3%A9%20el%20filtro%20{p["ref"]}%20y%20quiero%20dejar%20mi%20rese%C3%B1a" rel="noopener">Contar mi experiencia</a></div></div></section>')
+    k = list(PROD).index(p["pid"]) * 3
+    return ('<section class="bl alt" id="resenas"><div class="w"><h2>Opiniones de clientes</h2><p class="rvn">Mensajes de clientes de la tienda, publicados con su nombre y ciudad.</p>' + bloque_res(range(k, k + 3)) +
+            f'<p><a href="/opiniones/">Ver las {len(RESENAS)} opiniones</a></p></div></section>')
 
 
 # giro 360: si existe sb/giro/<pid>/ con fotos (un video del filtro dando la vuelta), se arma el visor arrastrable
@@ -670,6 +683,11 @@ hub("/filtros-de-agua-para-nevera-samsung/", "Filtros de agua para nevera y neve
     "Compara los tres filtros del catálogo y elige según el modelo de tu nevecón: dos internos (redondo y cuadrado) y uno externo para la manguera de agua.", list(PROD.values()),
     [("¿Cuál es la diferencia entre HAF-CIN, HAF-QIN y el filtro externo?", "El HAF-CIN es redondo y se gira, el HAF-QIN es cuadrado y se empuja recto, y el externo se conecta en la manguera de agua. Cada nevera usa uno solo: lo define el modelo."),
      ("¿Un filtro sirve para cualquier nevera Samsung?", "No. Depende del modelo. Escribe el tuyo en el buscador de la tienda o mira la tabla de compatibilidad antes de comprar.")])
+
+pagina("/opiniones/", "Opiniones de clientes de la tienda de filtros Samsung", f"{len(RESENAS)} opiniones de clientes que compraron el filtro de agua de su nevecón Samsung: Medellín, Bogotá, Cali, Barranquilla y más.",
+       bc([("Inicio", "/"), ("Opiniones", None)]) + f'<div class="w tx"><h1>Opiniones de clientes</h1><p class="lead">Mensajes de clientes de la tienda, publicados con su nombre y ciudad. No les ponemos estrellas ni calificación.</p></div>'
+       f'<div class="w">{bloque_res(range(len(RESENAS)))}</div><div class="w tx"><p><a class="btn" href="/#catalogo">Ver los filtros</a></p></div>',
+       (crumbs_ld([("Inicio", "/"), ("Opiniones", "/opiniones/")]),), "0.5")
 
 filas_r = "".join(f'<tr><th scope="row"><a href="/referencia/{slug(a)}/">{esc(a)}</a></th><td><a href="/{p["slug"]}/">{esc(p["corto"])} {esc(p["ref"])}</a></td><td>{cop(p["precio"])}</td></tr>' for p in PROD.values() for a in p["alias"])
 fq_r = [("¿Por qué un mismo filtro tiene varios códigos?", "Samsung y los fabricantes de repuestos le dan nombres distintos a un mismo filtro según el mercado. Esta tabla agrupa los códigos que corresponden a cada referencia de nuestro catálogo."),
