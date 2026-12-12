@@ -248,7 +248,7 @@ def pagina(nombre, titulo, desc, kw, miga, cuerpo, preguntas=(), ld_extra=(), pr
         _wa_bloque = qa(_q, esc(_a), [("WhatsApp", wa_vis(pk)), ("Atención", "A domicilio")]).replace('<p class="qa-meta">Información', _lk + '<p class="qa-meta">Información', 1)
         preguntas = list(preguntas) + [(_q, _a)]
     if SOLO and SOLO_CFG[SOLO].get("telefono_vis") and (nombre == R_CIU(CIU[0]) or re.search(r"/(whatsapp|telefono|ubicacion-y-horario|servicio-tecnico-samsung-24-horas)/index\.html$", nombre)):
-        preguntas = list(preguntas) + [(f"¿Cuál es el teléfono del servicio técnico Samsung en {CIU[0]['n']}?", f"El teléfono y WhatsApp del servicio técnico Samsung en {CIU[0]['n']} es {SOLO_CFG[SOLO]['telefono_vis']}. Abierto las 24 horas, con visita a domicilio.")]
+        preguntas = list(preguntas) + [(f"¿Cuál es el teléfono del servicio técnico Samsung en {CIU[0]['n']}?", f"El teléfono y WhatsApp del servicio técnico Samsung en {CIU[0]['n']} es {SOLO_CFG[SOLO]['telefono_vis']}.{" Abierto las 24 horas, con visita a domicilio." if SOLO_CFG[SOLO].get("horas24") else " Atendemos con visita a domicilio; escribe por WhatsApp y coordinamos el horario."}")]
     graf = ld_base(nombre, titulo, desc, miga, pk) + ([ld_faq(list(preguntas))] if preguntas else []) + list(ld_extra)
     if nombre == "index.html":
         graf.append(NEGOCIO_LD)
