@@ -101,7 +101,7 @@ def pie(pk=None):
         paises = "".join(f'<li><a href="{R_PAIS(k)}">{esc(P["nombre"])}</a></li>' for k, P in PAISES.items())
         col2 = f'<div><h5>Países</h5><ul>{paises}</ul></div>'
         ayuda = '<li><a href="index.html#paises">Elegir mi país</a></li>'
-    return ('<footer class="aq-f"><div class="aq-wrap"><div class="brandcol"><span class="logo-w"><img src="img/samsung-oval.png" alt="Samsung" width="90" height="30" loading="lazy"></span>'
+    return ('<footer class="aq-f"><div class="aq-wrap"><div class="brandcol"><span class="logo-w"><img src="img/samsung-oval.png" alt="Samsung" width="140" height="47" style="width:140px;height:auto" loading="lazy"></span>'
             f'<p>{esc(blurb)}Samsung y su logotipo son marcas de Samsung Electronics Co., Ltd., y se usan solo para identificar la marca del equipo que reparamos. Este sitio es un servicio técnico independiente y no pertenece a Samsung Electronics ni es su canal oficial de soporte.</p></div>'
             f'{col2}<div><h5>Ayuda</h5><ul>{ayuda}</ul></div></div>'
             f'<div class="aq-wrap aq-f-pay"><div>© {_d.year} Soporte Técnico Samsung</div></div></footer>'
