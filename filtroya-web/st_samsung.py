@@ -215,3 +215,9 @@ ICO = {"lupa": '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d=
 exec(open(AQUI / "st_base.py", encoding="utf-8").read())
 exec(open(AQUI / "st_motor.py", encoding="utf-8").read())
 exec(open(AQUI / "st_paginas.py", encoding="utf-8").read())
+
+# fotos propias de un sitio de una ciudad: st_img/<ciudad>/*.webp reemplaza la foto del mismo nombre en la salida
+if SOLO and (AQUI / "st_img" / SOLO).is_dir():
+    import shutil as _sh
+    for _f in (AQUI / "st_img" / SOLO).glob("*.webp"):
+        if (OUT / "img").is_dir(): _sh.copy2(_f, OUT / "img" / _f.name)
