@@ -53,6 +53,31 @@ if SOLO and SOLO_CFG[SOLO].get("metro"):
                    [("Inicio", "index.html"), (_P["nombre"], R_PAIS(_pk)), (_nom, R_CIU(_c)), (mn, R_MU(_ms)), (cap(s2), None)], cuerpo, preg,
                    [{"@type": "Service", "name": tit, "provider": {"@id": f"{DOMINIO}/#negocio"}, "areaServed": {"@type": "City", "name": mn}}], prio="0.7", pk=_pk, tipo="ciudades", ctx=_c, compacto=True)
         _ins(R_MU(_ms), seccion(f"Reparación por equipo en {esc(mn)}", '<div class="city-tags">' + "".join(f'<a href="{R_ME(_ms, o)}">Reparación de {esc(pal(_pk, o)[1])} Samsung en {esc(mn)}</a>' for o in SERV_PAIS[_pk]) + "</div>"))
+    # barrio × equipo para los sectores con más demanda: «reparación de nevera samsung cabecera del llano»
+    TOP_B = SOLO_CFG[SOLO].get("barrios_top", [])
+    R_BE = lambda b, sv: f"{_pk}/{_c['d']}/{slug(pal(_pk, sv)[1])}-samsung-{slug(b)}/index.html"
+    for b in TOP_B:
+        for sv in SERV_PAIS[_pk]:
+            s1, s2 = pal(_pk, sv); sd = SERVICIOS[sv]
+            h1 = f"Reparación de {s2} Samsung en {b}"; tit = f"{h1} | {_nom}" if len(f"{h1} | {_nom}") <= 66 else f"{cap(s2)} Samsung en {b} | {_nom}"
+            clave = f"be|{slug(b)}|{sv}"
+            sin = mix(clave + "|sy", sd["sintomas"], 5); rev = mix(clave + "|rv", sd["revisa"], 4)
+            preg = [(f"¿Hay técnico de {s2} Samsung en {b}?", f"Sí. Vamos a {b}, en {_nom}, con visita a domicilio. Escribe al {_wa} con el modelo y la falla."),
+                    (f"¿Qué fallas atienden en {s2} Samsung?", ", ".join(sin).capitalize() + "."),
+                    (f"¿Cuánto cuesta reparar {s1} Samsung en {b}?", "El valor depende de la falla y de la pieza. El técnico revisa el equipo, te dice el costo y solo repara si tú lo apruebas."),
+                    (f"¿Qué necesito para pedir la visita en {b}?", "La dirección o el conjunto, la marca y el modelo del equipo, la falla y, si puedes, una foto de la etiqueta.")]
+            cuerpo = (hero_simple(f"{b} · {cap(s2)} Samsung", h1, f"Técnico a domicilio para tu {s1} Samsung en {b}, {_nom}.", acciones(_pk, f"Hola, necesito reparar mi {s1} Samsung en {b}, {_nom}"))
+                      + qa(f"¿Reparan {s2} Samsung en {b}?", f"Sí. Reparamos {esc(s2)} Samsung en <b>{esc(b)}</b>, {esc(_nom)}, con visita a domicilio. Escribe al {esc(_wa)}; el valor se confirma antes de reparar.", [("Barrio", b), ("Ciudad", _nom), ("Equipo", cap(s2)), ("WhatsApp", _wa)])
+                      + seccion(f"Fallas de {esc(s2)} Samsung que atendemos en {esc(b)}", '<ul class="spec-list">' + "".join(f"<li>Tu {esc(s1)} Samsung {esc(x)}.</li>" for x in sin) + "</ul>")
+                      + seccion("Qué revisa el técnico", '<ul class="spec-list">' + "".join(f"<li>{esc(x)}</li>" for x in rev) + "</ul>", alt=True)
+                      + seccion("Cómo pedir la visita", '<ol class="vl"><li>Escribe por WhatsApp con tu barrio y conjunto o calle.</li><li>Cuéntanos el modelo y la falla.</li><li>Coordinamos el día de la visita.</li><li>El técnico diagnostica y confirma el valor antes de reparar.</li></ol>')
+                      + faq_html(preg, f"Preguntas sobre {s2} Samsung en {b}")
+                      + seccion("Más información", '<div class="city-tags">' + f'<a href="{R_Z(_c, b)}">Servicio técnico Samsung en {esc(b)}</a><a href="{R_CS(_c, sv)}">{esc(cap(s2))} Samsung en {esc(_nom)}</a>' + "".join(f'<a href="{R_BE(b, o)}">{esc(cap(pal(_pk, o)[1]))} en {esc(b)}</a>' for o in SERV_PAIS[_pk] if o != sv) + f'<a href="{R_CIU(_c)}">Todo {esc(_nom)}</a></div>', alt=True))
+            SOLO_EXTRA.append((tit, R_BE(b, sv), "Barrio"))
+            pagina(R_BE(b, sv), tit, f"Reparación de {s2} Samsung a domicilio en {b}, {_nom}: fallas, qué revisa el técnico y cómo pedir la visita. WhatsApp {_wa}.", f"reparacion de {s2} samsung {b.lower()}, tecnico {s1} samsung {b.lower()} {_nom.lower()}, arreglo {s1} samsung {b.lower()}",
+                   [("Inicio", "index.html"), (_P["nombre"], R_PAIS(_pk)), (_nom, R_CIU(_c)), (b, R_Z(_c, b)), (cap(s2), None)], cuerpo, preg,
+                   [{"@type": "Service", "name": tit, "provider": {"@id": f"{DOMINIO}/#negocio"}, "areaServed": {"@type": "Place", "name": b + ", " + _nom}}], prio="0.7", pk=_pk, tipo="zonas", ctx=_c, compacto=True)
+        _ins(R_Z(_c, b), seccion(f"Reparación por equipo en {esc(b)}", '<div class="city-tags">' + "".join(f'<a href="{R_BE(b, o)}">Reparación de {esc(pal(_pk, o)[1])} Samsung en {esc(b)}</a>' for o in SERV_PAIS[_pk]) + "</div>"))
     _mn_list = [m[0] for m in METRO.values()]
     _nm = ", ".join(_mn_list[:-1]) + " y " + _mn_list[-1]
     tit = f"Servicio técnico Samsung en el área metropolitana de {_nom}"
@@ -71,5 +96,6 @@ if SOLO and SOLO_CFG[SOLO].get("metro"):
     # portada: búsquedas frecuentes (frases como las escribe la gente) y enlaces a municipios
     _kw = [(f"servicio técnico samsung {_nom.lower()}", R_CIU(_c)), (f"técnico samsung a domicilio {_nom.lower()}", R_WA(_c)), (f"técnico samsung cerca de mí {_nom.lower()}", R_WA(_c))]
     _kw += [(f"reparación de {pal(_pk, s_)[1]} samsung {_nom.lower()}", R_CS(_c, s_)) for s_ in SERV_PAIS[_pk]]
+    _kw += [(f"reparación de {pal(_pk, SERV_PAIS[_pk][0])[1]} samsung {b.lower()}", R_BE(b, SERV_PAIS[_pk][0])) for b in TOP_B[:6]]
     _kw += [(f"técnico samsung {m2[0].lower()}", R_MU(s2)) for s2, m2 in METRO.items()] + [(f"reparación de {pal(_pk, o)[1]} samsung {m2[0].lower()}", R_ME(s2, o)) for s2, m2 in METRO.items() for o in SERV_PAIS[_pk][:2]] + [("servicio técnico samsung área metropolitana de bucaramanga", R_AM)]
     _ins(R_CIU(_c), seccion(f"Lo que más buscan en {esc(_nom)}", '<div class="city-tags">' + "".join(f'<a href="{u}">{esc(t)}</a>' for t, u in _kw) + "</div>"))
