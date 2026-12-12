@@ -348,6 +348,7 @@ INTL = {"i_panama": ("", ""), "i_cali": ("colombia", "cali"), "i_bogota": ("colo
         "i_costarica": ("costa-rica", ""), "chile": ("chile", ""), "guatemala": ("guatemala", ""), "elsalvador": ("el-salvador", "")}
 RAIZ = os.environ.get("CST_RAIZ", "panama")       # ciudad que vive en la raíz del dominio: panama | cali
 if RAIZ == "cali": INTL["i_cali"] = ("", ""); INTL["i_panama"] = ("panama", "")
+if RAIZ == "bucaramanga": INTL["i_bucaramanga"] = ("", "")          # sitio de una sola ciudad: Bucaramanga en la raíz del dominio
 if RAIZ == "chile": INTL["chile"] = ("", ""); INTL["i_panama"] = ("panama", "")
 MARCA_I = os.environ.get("CST_MARCA", "frigidaire")       # marca del sitio internacional: frigidaire | general-electric
 _MARCAS_I = {"samsung": ("Samsung", "https://serviciotecnicosamsungsantiago.cl"), "lg": ("LG", "https://centrodeserviciotecnicolg.com"), "frigidaire": ("Frigidaire", "https://serviciotecnicofrigidaire.com"), "general-electric": ("General Electric", "https://serviciotecnicogeneralelectric.com"),
@@ -360,6 +361,7 @@ if CENTRO:
 MULTI_PA = bool(os.environ.get("CST_MULTI_PA"))      # servicioreparacionpanama.com: todas las marcas en Ciudad de Panamá, portada = Electrolux
 if MULTI_PA: _MARCAS_I["centro"] = ("Servicio de Reparación Panamá", "https://servicioreparacionpanama.com")
 if RAIZ == "costarica": INTL["i_costarica"] = ("", ""); INTL["i_panama"] = ("panama", "")
+if os.environ.get("CST_DOM"): _MARCAS_I[MARCA_I] = (_MARCAS_I[MARCA_I][0], os.environ["CST_DOM"].rstrip("/"))      # dominio propio de un sitio de una sola ciudad
 NOMBRE_MARCA_I, DOM_INTL = _MARCAS_I[MARCA_I]
 # países publicados en el sitio internacional: (nombre, ruta, ciudad principal). Se usa para el enlazado entre países y la portada.
 INTL_PAISES = [("Panamá", "/panama/" if RAIZ in ("cali", "chile", "costarica") else "/", "Panamá", [], "pa"), ("Costa Rica", "/" if RAIZ == "costarica" else "/costa-rica/", "San José", [], "cr"), ("Guatemala", "/guatemala/", "Ciudad de Guatemala", [], "gt"), ("El Salvador", "/el-salvador/", "San Salvador", [], "sv"),
@@ -373,6 +375,8 @@ if os.environ.get("CST_INTL"):
 
 if os.environ.get("CST_INTL") and CENTRO:
     CFG = {k: v for k, v in CFG.items() if k != "solo_marca"}
+if os.environ.get("CST_INTL") and RAIZ == "bucaramanga":      # tokens de Search Console del sitio de una sola ciudad
+    CFG = dict(CFG, gsc=[x for x in os.environ.get("CST_GSC", "").split(",") if x])
     if SITIO in ("i_costarica", "i_valledupar"): CFG = dict(CFG, mix=True)      # solo aquí se reparan televisores/pantallas
     CFG = dict(CFG, nombre=("Servicio de Reparación Panamá" if MULTI_PA else f"Centro de Reparación {CFG['ciudad']}"), **({"raiz_marca": "electrolux"} if MULTI_PA else {}), fotos_prioridad=set(), fotos_gente_mas=True, excluir_fotos=set(CFG.get("excluir_fotos", ())) | {"tecnico-autorizado-nevera", "tecnico-domicilio-furgon", "tecnico-servicio-nevera", "banner-frigidaire-cocina"})
 if os.environ.get("CST_INTL") and MARCA_I in ("whirlpool", "mabe", "electrolux", "haceb", "samsung") and (MARCA_I != "samsung" or os.environ.get("CST_LATAM")):
