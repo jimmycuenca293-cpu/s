@@ -384,7 +384,7 @@ if os.environ.get("CST_INTL") and MARCA_I in ("whirlpool", "mabe", "electrolux",
     CFG = dict(CFG, fotos_prioridad=set(), excluir_fotos=set(CFG.get("excluir_fotos", ())) | ({"tecnico-autorizado-nevera", "tecnico-domicilio-furgon"} if MARCA_I == "samsung" else set()))
 if os.environ.get("CST_INTL") and MARCA_I == "samsung" and not os.environ.get("CST_LATAM"):      # sitio de Samsung para Santiago de Chile: TVs además de electrodomésticos, las 52 comunas, y solo SUS tokens de Search Console
     CFG = dict(CFG, contenido_extra=True, afilar_fotos=True, fotos_completas=True, mix=False, gsc=[x for x in os.environ.get("CST_GSC", "").split(",") if x], comunas_eq=list(CFG["zonas"].keys()))
-    CFG["excluir_fotos"] = set(CFG.get("excluir_fotos", ())) | {"tecnico-servicio-nevera", "tecnico-domicilio-furgon"}      # estas dos fotos dicen «SERVICIO TÉCNICO AUTORIZADO»: somos independientes
+    CFG["excluir_fotos"] = set(CFG.get("excluir_fotos", ())) | {"tecnico-servicio-nevera", "tecnico-domicilio-furgon", "tecnico-samsung-revisando-nevera-con-la-clienta", "tecnico-samsung-llegando-a-la-puerta-del-cliente", "tecnico-reparando-secadora"}      # estas dos fotos dicen «SERVICIO TÉCNICO AUTORIZADO»: somos independientes
     CFG["fotos_prioridad"] = {"tecnico-saluda-al-cliente-en-su-casa", "tecnico-explicando-diagnostico-con-tablet", "tecnico-samsung-visita-a-domicilio-1", "tecnico-samsung-saluda-en-la-puerta", "asesora-atendiendo-cliente-en-mostrador", "equipo-de-tecnicos-en-taller"}
     CFG["home_meta"] = dict(
         title="Servicio Técnico Samsung Santiago de Chile | A Domicilio",
