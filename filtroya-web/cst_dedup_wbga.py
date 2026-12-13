@@ -17,6 +17,7 @@ GEN = ["tecnico-whirlpool-perfil", "tecnico-whirlpool-diagnostico-cliente", "tec
 TOP = {"nevera": ["tecnico-whirlpool-diagnostico-nevera"], "lavadora": ["tecnico-whirlpool-diagnostico-lavadora-1", "tecnico-whirlpool-diagnostico-lavadora-2", "familia-whirlpool-lavanderia"],
        "secadora": ["tecnico-whirlpool-reparando-secadora"], "centro": ["tecnico-whirlpool-diagnostico-lavadora-1"]}
 IMGRE = re.compile(r'<img\b[^>]*?src="/img/whirlpool/([a-z0-9-]+)\.webp"[^>]*>')
+base = lambda n: re.sub(r"-w\d+$", "", n)  # la versión reducida (-w640) es la misma foto
 def es_tile(t, pos):
     pre = t[max(0, pos - 220):pos]
     return 'class="prd"' in pre or "ti-img" in pre or 'class="tile"' in pre
@@ -35,27 +36,61 @@ for f in sorted(OUT.rglob("index.html")):
     if rel.startswith("whirlpool/galeria"):
         t = f.read_text(encoding="utf-8"); head, body = t.split("</head>", 1)
         # la foto de cabecera repite una de la galería: se quita la de la cabecera
-        m = re.search(r'<img src="/img/whirlpool/tecnico-whirlpool-diagnostico-nevera\.webp"[^>]*>', body)
-        if m and body.count("tecnico-whirlpool-diagnostico-nevera.webp") > 1:
+        m = re.search(r'<img src="/img/whirlpool/tecnico-whirlpool-diagnostico-nevera(?:-w640)?\.webp"[^>]*>', body)
+        if m and len(IMGRE.findall(body)) and sum(base(x) == "tecnico-whirlpool-diagnostico-nevera" for x in IMGRE.findall(body)) > 1:
             body = body[:m.start()] + body[m.end():]; f.write_text(head + "</head>" + body, encoding="utf-8"); cambios += 1
         continue
     t = f.read_text(encoding="utf-8")
     if "</head>" not in t: continue
     head, body = t.split("</head>", 1)
-    for _ in range(6):
-        ms = list(IMGRE.finditer(body)); cnt = {}
-        for m in ms: cnt.setdefault(m.group(1), []).append(m)
+    BG = re.compile(r'--bgi:url\(/img/whirlpool/([a-z0-9-]+)\.webp\)')
+    for _ in range(14):
+        ims = list(IMGRE.finditer(body)); bgs = list(BG.finditer(body)); cnt = {}
+        for m in ims: cnt.setdefault(base(m.group(1)), []).append(("i", m))
+        for m in bgs: cnt.setdefault(base(m.group(1)), []).append(("b", m))
         dup = [(k, v) for k, v in cnt.items() if len(v) > 1]
         if not dup: break
         k, v = dup[0]
-        cand = [m for m in v if not es_tile(body, m.start())]
-        if not cand: sin_resolver.append(rel); break
-        m = cand[-1]
+        fondos = [x for x in v if x[0] == "b"]; fotos = [x for x in v if x[0] == "i" and not es_tile(body, x[1].start())]
+        elegido = fondos[-1] if fondos else (fotos[-1] if fotos else None)
+        if not elegido: sin_resolver.append(rel); break
+        tipo, m = elegido
         usados = set(cnt)
         tema = [n for key, ns in TOP.items() if key in rel for n in ns]
         r = zlib.crc32(rel.encode()) % len(GEN); gen = GEN[r:] + GEN[:r]
-        pool = [n for n in tema + gen + list(ALT) if n not in usados and (IMG / f"{n}.webp").exists()]
-        if not pool: sin_resolver.append(rel); break
+        # fotos con sentido en la página: las del tema y las generales de técnico; los fondos (decorativos) pueden usar cualquiera
+        pool = [n for n in tema + gen if n not in usados and (IMG / f"{n}.webp").exists()]
+        if tipo == "b":
+            pool += [n for n in ALT if n not in usados and n not in pool and (IMG / f"{n}.webp").exists()]
+            nuevo = f"--bgi:url(/img/whirlpool/{pool[0]}.webp)" if pool else "--bgi:none"
+            body = body[:m.start()] + nuevo + body[m.end():]; cambios += 1; continue
+        if not pool:  # no quedan fotos distintas: se quita la repetida (con su <figure> si es lo único que lleva)
+            ini = body.rfind("<figure", 0, m.start()); fin = body.find("</figure>", m.end())
+            if ini != -1 and fin != -1 and "</figure>" not in body[ini:m.start()] and len(IMGRE.findall(body[ini:fin])) == 1:
+                body = body[:ini] + body[fin + 9:]
+            else:
+                body = body[:m.start()] + body[m.end():]
+            cambios += 1; continue
         body = body[:m.start()] + nuevo_tag(m.group(0), pool[0]) + body[m.end():]; cambios += 1
+    # fotos de un equipo en la página de otro equipo (ej. "revisando una nevera" en una página de secadoras)
+    tp = next((k for k in ("nevera", "lavavajillas", "secadora", "lavadora", "cocina") if k in rel), None)
+    if tp:
+        for _ in range(10):
+            ok_para = {"nevera": ("nevera",), "lavadora": ("lavadora", "centro"), "secadora": ("secadora",)}
+            esp = {"tecnico-whirlpool-diagnostico-nevera": ("nevera",), "tecnico-whirlpool-diagnostico-lavadora-1": ("lavadora",),
+                   "tecnico-whirlpool-diagnostico-lavadora-2": ("lavadora",), "tecnico-whirlpool-reparando-secadora": ("secadora",),
+                   "familia-whirlpool-lavanderia": ("lavadora", "secadora")}
+            malas = [m for m in IMGRE.finditer(body) if base(m.group(1)) in esp and tp not in esp[base(m.group(1))] and not es_tile(body, m.start())]
+            if not malas: break
+            m = malas[0]; usados = {base(x.group(1)) for x in IMGRE.finditer(body)} | {base(x.group(1)) for x in re.finditer(r'--bgi:url\(/img/whirlpool/([a-z0-9-]+)\.webp\)', body)}
+            tema = [n for key, ns in TOP.items() if key in rel for n in ns]
+            r = zlib.crc32(rel.encode()) % len(GEN); gen = GEN[r:] + GEN[:r]
+            pool = [n for n in tema + gen if n not in usados and (IMG / f"{n}.webp").exists()]
+            if pool: body = body[:m.start()] + nuevo_tag(m.group(0), pool[0]) + body[m.end():]
+            else:
+                ini = body.rfind("<figure", 0, m.start()); fin = body.find("</figure>", m.end())
+                if ini != -1 and fin != -1 and "</figure>" not in body[ini:m.start()] and len(IMGRE.findall(body[ini:fin])) == 1: body = body[:ini] + body[fin + 9:]
+                else: body = body[:m.start()] + body[m.end():]
+            cambios += 1
     f.write_text(head + "</head>" + body, encoding="utf-8")
 print("dedup: cambios", cambios, "sin resolver", len(sin_resolver), sin_resolver[:5])
