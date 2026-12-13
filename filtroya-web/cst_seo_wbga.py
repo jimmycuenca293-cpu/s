@@ -242,6 +242,74 @@ FALLAS = [
   [("¿Todos los modelos usan los mismos códigos?", "No; los códigos cambian por serie y modelo. Por eso pedimos la foto de la etiqueta."), ("¿Reiniciar la lavadora resuelve el error?", "A veces es un error pasajero; si reaparece, hay una falla real por revisar.")]),
 ]
 for s, eq, h1, lead, resp, checks, tips, faqs in FALLAS: add(s, eq, h1, lead, resp, checks, tips, faqs)
+NUEVAS = [
+ ("nevera-whirlpool-no-congela-bucaramanga", "nev", "Nevera Whirlpool no congela: causas y revisión", "El congelador no llega a la temperatura y los alimentos se descongelan, aunque la parte de abajo enfríe.",
+  "Si el congelador no congela, suele fallar el flujo de aire hacia él, la descongelación o el sensor. El técnico lo comprueba en tu casa y te da el valor por escrito.",
+  ["El ventilador que lleva el aire frío al congelador", "El sistema de descongelación y la escarcha acumulada", "El sensor de temperatura del congelador y el control"],
+  ["No guardes alimentos a punto de descongelarse: pásalos a otra nevera.", "Verifica que el control de temperatura del congelador no esté en el mínimo.", "Revisa que las salidas de aire no estén tapadas por paquetes."],
+  [("¿Por qué la nevera enfría y el congelador no?", "El aire frío llega al congelador primero y se reparte después; si el ventilador, el conducto o la descongelación fallan, el congelador es el primero que lo nota."), ("¿Se pierden los alimentos?", "Si estuvieron descongelados mucho tiempo, conviene no volver a congelarlos; ante la duda, consulta las recomendaciones de conservación de alimentos.")]),
+ ("nevera-whirlpool-gotea-agua-por-dentro-bucaramanga", "nev", "Nevera Whirlpool con agua en el fondo o goteando", "Charcos de agua dentro o debajo de la nevera suelen venir del desagüe de descongelación o de una manguera.",
+  "El agua en el fondo de la nevera casi siempre indica un drenaje de descongelación tapado. Si el agua sale por fuera, puede ser una conexión del dispensador o del filtro.",
+  ["El orificio y el conducto de drenaje de descongelación", "La bandeja de evaporación y las mangueras", "Las conexiones del dispensador y del filtro de agua"],
+  ["Seca el agua para evitar resbalones y humedad.", "Anota si el agua aparece dentro, atrás o frente a la nevera.", "No taponees el drenaje con objetos."],
+  [("¿Por qué se acumula agua bajo los cajones?", "Normalmente el drenaje está obstruido y el agua de la descongelación no sale."), ("¿Es peligroso?", "El agua cerca de la conexión eléctrica es un riesgo: si llega al enchufe, desconecta la nevera con cuidado y avísanos.")]),
+ ("nevera-whirlpool-puerta-no-cierra-bien-bucaramanga", "nev", "Nevera Whirlpool: la puerta no cierra bien o el empaque está dañado", "Una puerta que no sella deja entrar aire caliente, forma escarcha y sube el consumo.",
+  "Si la puerta queda entreabierta o el empaque se ve deformado, la nevera trabaja de más. Muchas veces se resuelve ajustando o cambiando el empaque.",
+  ["El empaque: estado, rigidez y ajuste", "Las bisagras y la nivelación de la nevera", "La alineación de la puerta y los cajones"],
+  ["Limpia el empaque con agua tibia y jabón suave.", "Verifica que nada impida el cierre.", "Comprueba que la nevera esté nivelada."],
+  [("¿Cómo sé si el empaque sella?", "Cierra la puerta sobre una hoja de papel: si sale con facilidad, el sello es débil."), ("¿Afecta el consumo de energía?", "Sí, un mal sello hace que el compresor trabaje más.")]),
+ ("lavadora-whirlpool-se-detiene-a-mitad-del-ciclo-bucaramanga", "lav", "Lavadora Whirlpool se detiene a mitad del ciclo", "La lavadora arranca y se queda quieta con ropa mojada: se revisan tapa, nivel de agua y control.",
+  "Una lavadora que se detiene a mitad del ciclo puede tener un problema de seguro de la tapa, de entrada o desagüe de agua, o un código de protección en el control.",
+  ["El seguro de la tapa o la puerta", "El sensor de nivel y la entrada de agua", "El desagüe, el motor y el control"],
+  ["Anota en qué fase se detiene: llenado, lavado o centrifugado.", "Apunta el código si aparece.", "No fuerces la puerta con agua adentro."],
+  [("¿Por qué se para sola?", "Puede ser protección por desbalance, falta de agua o un seguro que no cierra."), ("¿Puedo reiniciarla?", "Puedes apagar y probar de nuevo, siguiendo el manual; si se repite, hay una falla real.")]),
+ ("lavadora-whirlpool-huele-mal-bucaramanga", "lav", "Lavadora Whirlpool huele mal", "El olor a humedad o moho viene del empaque, del dosificador o del agua estancada.",
+  "El mal olor se acumula con la humedad y los residuos de detergente. Una limpieza a fondo y dejar la tapa entreabierta suele mejorarlo.",
+  ["El empaque de la puerta y el dosificador", "El filtro de desagüe y el agua estancada", "La limpieza del tambor y las mangueras"],
+  ["Deja la puerta o la tapa abierta tras lavar.", "Usa la cantidad de detergente recomendada.", "Limpia el empaque y el dosificador con regularidad."],
+  [("¿Por qué huele a humedad si lavo con agua caliente?", "El olor viene de residuos y moho, no solo de la temperatura."), ("¿Cuándo llamar al técnico?", "Si el olor sigue tras limpiar, o si queda agua estancada en el tambor.")]),
+ ("lavadora-whirlpool-carga-frontal-reparacion-bucaramanga", "lav", "Reparación de lavadora Whirlpool de carga frontal en Bucaramanga", "Las lavadoras de carga frontal tienen puerta con empaque y seguro: revisamos empaque, bomba, amortiguadores y control.",
+  "En una lavadora de carga frontal las fallas típicas son el empaque de la puerta, el filtro y la bomba de desagüe, los amortiguadores y los rodamientos.",
+  ["El empaque de la puerta y el seguro", "El filtro, la bomba y la manguera de desagüe", "Los amortiguadores, el contrapeso y los rodamientos"],
+  ["Limpia el empaque después del lavado.", "No sobrecargues el tambor.", "Nivela la lavadora para reducir la vibración."],
+  [("¿Se cambia el empaque en la casa?", "Sí, normalmente es una reparación en el sitio."), ("¿Por qué vibra más al centrifugar?", "Por desbalance de carga, mala nivelación o amortiguadores desgastados.")]),
+ ("lavadora-whirlpool-carga-superior-reparacion-bucaramanga", "lav", "Reparación de lavadora Whirlpool de carga superior en Bucaramanga", "En las lavadoras con tapa arriba revisamos el agitador, la transmisión, el seguro de la tapa y el desagüe.",
+  "Las lavadoras de carga superior fallan con frecuencia en el agitador, el acople del motor, el interruptor de la tapa y el desagüe.",
+  ["El agitador, el acople y la transmisión", "El interruptor o seguro de la tapa", "La bomba y la manguera de desagüe"],
+  ["Revisa que la tapa cierre bien.", "Reparte la ropa en el tambor.", "No uses cantidades excesivas de detergente."],
+  [("¿El agitador no se mueve, qué puede ser?", "Puede ser el acople del agitador o la transmisión; el técnico lo comprueba."), ("¿Vale la pena repararla?", "Depende de la falla y de la edad del equipo; el técnico te orienta con el valor por escrito.")]),
+ ("secadora-whirlpool-hace-ruido-bucaramanga", "sec", "Secadora Whirlpool hace ruido", "Chirridos, golpes o raspado al girar suelen venir de rodillos, correa o piezas sueltas.",
+  "El ruido al girar casi siempre es desgaste de rodillos o de la polea, o un objeto atrapado entre el tambor y la carcasa.",
+  ["Los rodillos del tambor y la polea tensora", "La correa y el motor", "Objetos atrapados y piezas flojas"],
+  ["Revisa los bolsillos antes de secar: monedas y llaves hacen ruido.", "No uses la secadora si el ruido es metálico y fuerte.", "Anota cuándo suena: al arrancar o todo el tiempo."],
+  [("¿Es normal que chirríe?", "Un chirrido constante indica desgaste; conviene revisarlo antes de que dañe otra pieza."), ("¿Cuánto tarda la revisión?", "Depende del modelo; el técnico te indica al llegar.")]),
+ ("secadora-whirlpool-se-apaga-sola-bucaramanga", "sec", "Secadora Whirlpool se apaga sola", "Se detiene a los pocos minutos con la ropa húmeda: se revisa el ducto, el termostato y el control.",
+  "Una secadora que se apaga sola suele estar protegiéndose de un sobrecalentamiento por ducto obstruido o por un termostato con falla.",
+  ["El ducto de salida y el filtro de pelusa", "Los termostatos y el fusible térmico", "El control y el interruptor de la puerta"],
+  ["Limpia el filtro de pelusa.", "Revisa que el ducto no esté aplastado.", "Deja enfriar la secadora antes de reintentar."],
+  [("¿Por qué se apaga y luego enciende?", "Puede ser la protección térmica que actúa por exceso de calor."), ("¿Es un riesgo?", "Un ducto obstruido puede sobrecalentar el equipo; conviene limpiarlo y revisarlo.")]),
+ ("estufa-whirlpool-huele-a-gas-bucaramanga", "coc", "Estufa Whirlpool huele a gas: qué hacer", "Si hueles gas, la seguridad va primero: cierra la llave, ventila y no uses llama ni interruptores.",
+  "Un olor a gas en la cocina nunca se ignora. Cierra la llave de paso, abre las ventanas y llama al servicio de emergencia de gas de tu proveedor antes de cualquier reparación.",
+  ["Las conexiones y mangueras de gas, con las precauciones del caso", "Las válvulas y los quemadores", "El estado general de la estufa y el sitio de instalación"],
+  ["Cierra la llave de paso del gas y ventila el lugar.", "No uses llama, encendedores ni interruptores eléctricos.", "Llama al servicio de emergencia de gas de tu proveedor."],
+  [("¿Puedo seguir usando la estufa?", "No hasta que se revise: con olor a gas no se debe usar."), ("¿Quién revisa una fuga?", "El proveedor de gas atiende la emergencia; luego un técnico revisa la estufa. Sigue siempre las normas de seguridad vigentes.")]),
+ ("horno-whirlpool-no-enciende-bucaramanga", "coc", "Horno Whirlpool no enciende", "El horno no responde o no muestra encendido: se revisa la alimentación, el control y la resistencia.",
+  "Si el horno no enciende, puede ser un problema de alimentación, del control electrónico o de la resistencia, según el modelo.",
+  ["La alimentación eléctrica o de gas del horno", "El control electrónico y los interruptores", "La resistencia o el encendedor del horno"],
+  ["Comprueba que el automático de la casa esté arriba.", "Verifica que la puerta cierre bien.", "En hornos a gas, confirma que la llave esté abierta."],
+  [("¿Puede ser el automático?", "Sí, revísalo primero; si salta de nuevo, no lo fuerces y avísanos."), ("¿Es seguro intentar encenderlo varias veces?", "Con hornos a gas, no insistas si hueles gas; ventila y llama al técnico.")]),
+ ("lavavajillas-whirlpool-gotea-bucaramanga", "lvv", "Lavavajillas Whirlpool gotea o pierde agua", "Agua en el piso bajo el lavavajillas: se revisa el empaque de la puerta y las mangueras.",
+  "Las fugas del lavavajillas suelen venir del empaque de la puerta, de una manguera suelta o de un exceso de espuma.",
+  ["El empaque y el cierre de la puerta", "Las mangueras de entrada y de desagüe", "La bomba y las conexiones internas"],
+  ["Cierra la llave de agua si ves una fuga.", "Usa solo detergente para lavavajillas.", "Seca el piso para evitar accidentes."],
+  [("¿Por qué sale espuma?", "Por usar jabón de platos a mano en lugar de detergente para lavavajillas."), ("¿Se repara en casa?", "Sí, normalmente es una revisión en el sitio.")]),
+ ("centro-de-lavado-whirlpool-reparacion-bucaramanga", "lav", "Reparación de centro de lavado Whirlpool en Bucaramanga", "El centro de lavado junta lavadora y secadora en una columna: revisamos las dos partes.",
+  "En un centro de lavado se atienden la lavadora y la secadora, con acceso más limitado. El técnico confirma el modelo y revisa cada parte por separado.",
+  ["La lavadora: desagüe, entrada de agua y control", "La secadora: ducto, calefacción y termostatos", "La estructura y la ventilación de la columna"],
+  ["Anota qué parte falla: la inferior, la superior o ambas.", "Despeja el espacio frente al equipo.", "Ten a mano el modelo de la etiqueta."],
+  [("¿Reparan lavadora y secadora en una visita?", "Sí, el técnico revisa ambas partes si hace falta."), ("¿Se puede mover la columna?", "Es pesada; deja que lo haga el técnico para evitar daños.")]),
+]
+for s, eq, h1, lead, resp, checks, tips, faqs in NUEVAS: add(s, eq, h1, lead, resp, checks, tips, faqs)
 
 TERM_ORDER = list(P)  # servicio primero, fallas después
 # etiquetas cortas para enlaces
@@ -314,6 +382,8 @@ for i, slug in enumerate(TERM_ORDER):
     faqs = d["faqs"] + GEN_FAQ
     rel = [s for s in TERM_ORDER if s != slug and P[s]["eq"] == d["eq"]][:5]
     if len(rel) < 5: rel += [s for s in TERM_ORDER if s != slug and s not in rel][: 5 - len(rel)]
+    himg2 = heros_rot[(i + 3) % len(heros_rot)]
+    fig2 = '<figure style="margin:0 0 16px">' + img(himg2, HALT[himg2], st="aspect-ratio:auto;max-height:340px;width:auto;max-width:100%;border-radius:14px;display:block") + "</figure>"
     main = (hero(d["h1"], d["lead"], himg, HALT[himg]) +
             f'<div class="w bc"><a href="/">Servicio técnico Whirlpool en Bucaramanga</a> › <a href="{HUB}">Búsquedas</a> › {esc(d["h1"])}</div>'
             f'<section class="s"><div class="w"><h2>Respuesta rápida</h2><p>{esc(d["resp"])}</p>'
@@ -321,7 +391,7 @@ for i, slug in enumerate(TERM_ORDER):
             f'<section class="s alt"><div class="w"><h2>Qué revisa el técnico</h2><ul>' + "".join(f"<li>{esc(c)}</li>" for c in allchecks) + "</ul>"
             f'<figure style="margin:16px 0 0">{img(e["prod"], e["prod_alt"] + " en Bucaramanga", st="aspect-ratio:auto;max-height:360px;width:auto;max-width:100%;margin:0 auto;display:block")}</figure></div></section>'
             f'<section class="s"><div class="w"><h2>Qué puedes hacer antes de la visita</h2><ul>' + "".join(f"<li>{esc(t)}</li>" for t in d["tips"]) + "</ul></div></section>"
-            f'<section class="s alt"><div class="w"><h2>Cómo pedir la visita en Bucaramanga</h2><ol><li>Escríbenos por WhatsApp al {TEL_VIS} con el equipo, la falla y tu barrio.</li>'
+            f'<section class="s alt"><div class="w"><h2>Cómo pedir la visita en Bucaramanga</h2>{fig2}<ol><li>Escríbenos por WhatsApp al {TEL_VIS} con el equipo, la falla y tu barrio.</li>'
             "<li>Coordinamos el día y la franja que te sirvan en tu zona.</li><li>El técnico revisa el equipo, te explica la falla y te da el valor por escrito antes de reparar.</li></ol></div></section>"
             f'<section class="s"><div class="w"><h2>Zonas donde atendemos {esc(e["pl"])} Whirlpool</h2>' + pills(zonas_eq(d["eq"])) + "</div></section>"
             f'<section class="s alt"><div class="w"><h2>Preguntas frecuentes</h2>{faq_html(faqs)}</div></section>'
@@ -337,6 +407,12 @@ GRUPOS = [("Servicio y contacto", ["servicio-tecnico-whirlpool-bucaramanga", "te
           ("Lavadoras Whirlpool", ["reparacion-lavadora-whirlpool-bucaramanga", "lavadora-whirlpool-no-centrifuga-bucaramanga", "lavadora-whirlpool-no-desagua-bucaramanga", "lavadora-whirlpool-no-llena-de-agua-bucaramanga", "lavadora-whirlpool-hace-ruido-al-lavar-bucaramanga", "lavadora-whirlpool-no-enciende-bucaramanga", "codigo-de-error-lavadora-whirlpool-bucaramanga", "mantenimiento-lavadora-whirlpool-bucaramanga"]),
           ("Secadoras Whirlpool", ["reparacion-secadora-whirlpool-bucaramanga", "secadora-whirlpool-no-calienta-bucaramanga", "secadora-whirlpool-tarda-en-secar-bucaramanga", "secadora-whirlpool-tambor-no-gira-bucaramanga"]),
           ("Estufas, hornos y lavavajillas Whirlpool", ["reparacion-estufa-whirlpool-bucaramanga", "estufa-whirlpool-no-enciende-bucaramanga", "horno-whirlpool-no-calienta-bucaramanga", "reparacion-lavavajillas-whirlpool-bucaramanga", "lavavajillas-whirlpool-no-drena-bucaramanga", "lavavajillas-whirlpool-no-lava-bien-bucaramanga"])]
+_g = dict((g[0], g[1]) for g in GRUPOS)
+_g["Neveras Whirlpool"] += ["nevera-whirlpool-no-congela-bucaramanga", "nevera-whirlpool-gotea-agua-por-dentro-bucaramanga", "nevera-whirlpool-puerta-no-cierra-bien-bucaramanga"]
+_g["Lavadoras Whirlpool"] += ["lavadora-whirlpool-se-detiene-a-mitad-del-ciclo-bucaramanga", "lavadora-whirlpool-huele-mal-bucaramanga", "lavadora-whirlpool-carga-frontal-reparacion-bucaramanga", "lavadora-whirlpool-carga-superior-reparacion-bucaramanga", "centro-de-lavado-whirlpool-reparacion-bucaramanga"]
+_g["Secadoras Whirlpool"] += ["secadora-whirlpool-hace-ruido-bucaramanga", "secadora-whirlpool-se-apaga-sola-bucaramanga"]
+_g["Estufas, hornos y lavavajillas Whirlpool"] += ["estufa-whirlpool-huele-a-gas-bucaramanga", "horno-whirlpool-no-enciende-bucaramanga", "lavavajillas-whirlpool-gotea-bucaramanga"]
+GRUPOS = [(k, v) for k, v in _g.items()]
 assert sorted(sum((g[1] for g in GRUPOS), [])) == sorted(P), set(P) ^ set(sum((g[1] for g in GRUPOS), []))
 url = f"{DOM}{HUB}"; title = "Búsquedas sobre servicio técnico Whirlpool en Bucaramanga"
 desc = "Encuentra rápido lo que buscas: técnico Whirlpool, teléfono, fallas de nevera, lavadora, secadora, estufa y lavavajillas en Bucaramanga."
@@ -380,12 +456,64 @@ GUIAS = [
    ("Seguridad con gas", ["Si hueles gas: cierra la llave, ventila y no uses llama ni interruptores.", "Pide siempre a un técnico revisar conexiones y mangueras."])],
   [("¿Con qué limpio los quemadores?", "Con agua tibia y jabón suave, siguiendo el manual; evita estropajos que raspen."), ("¿Cada cuánto revisar las conexiones?", "Conviene una revisión periódica por un técnico.")]),
 ]
+GUIAS += [
+ ("guia-como-nivelar-tu-lavadora-whirlpool", "Cómo nivelar tu lavadora Whirlpool", "Una lavadora bien nivelada vibra menos, hace menos ruido y dura más.", "tecnico-whirlpool-diagnostico-lavadora-1",
+  [("Por qué importa", ["Una lavadora inclinada vibra más al centrifugar.", "La vibración desgasta amortiguadores y rodamientos.", "Puede mover el equipo y golpear paredes o muebles."]),
+   ("Cómo revisarla", ["Coloca un nivel de burbuja sobre la parte superior.", "Revisa que las cuatro patas apoyen en el piso.", "Empuja una esquina: la lavadora no debe balancearse."]),
+   ("Cómo ajustarla", ["Gira las patas niveladoras hasta que la burbuja quede centrada.", "Asegura las contratuercas si el modelo las tiene.", "Prueba un ciclo de centrifugado y vuelve a revisar."])],
+  [("¿Y si el piso está inclinado?", "Las patas ajustables compensan pequeñas diferencias; si el piso está muy desnivelado, pide una revisión."), ("¿Vibra aunque esté nivelada?", "Puede ser carga desbalanceada o amortiguadores desgastados.")]),
+ ("guia-como-limpiar-el-filtro-de-pelusa-de-tu-secadora-whirlpool", "Cómo limpiar el filtro de pelusa de tu secadora Whirlpool", "Es la limpieza más simple y la que más evita fallas y riesgos.", "tecnico-whirlpool-diagnostico-lavadora-2",
+  [("Cuándo limpiarlo", ["Después de cada ciclo de secado.", "Siempre que notes que la ropa tarda más en secar.", "Antes de lavar mantas o toallas gruesas, que sueltan más pelusa."]),
+   ("Cómo hacerlo", ["Retira el filtro siguiendo el manual de tu modelo.", "Quita la pelusa a mano o con un cepillo suave.", "Si está opaco o con película, lávalo con agua tibia y déjalo secar por completo."]),
+   ("Qué más revisar", ["El ducto de salida: sin dobleces y lo más corto posible.", "La rejilla de salida al exterior.", "Si el ducto tiene mucha pelusa acumulada, pide una limpieza."])],
+  [("¿Qué pasa si no lo limpio?", "La secadora tarda más, consume más y puede sobrecalentarse."), ("¿Puedo usar la secadora sin filtro?", "No: la pelusa iría al ducto y al motor.")]),
+ ("guia-como-organizar-tu-nevera-whirlpool-para-que-enfrie-mejor", "Cómo organizar tu nevera Whirlpool para que enfríe mejor", "El orden de los alimentos y el aire que circula influyen en el frío.", "tecnico-whirlpool-diagnostico-nevera",
+  [("Circulación de aire", ["No tapes las salidas de aire con paquetes grandes.", "Deja espacio entre los alimentos.", "Evita llenarla por completo."]),
+   ("Dónde guardar cada cosa", ["Lo que más se enfría y menos se abre, al fondo.", "Frutas y verduras en sus cajones.", "Lo que se consume a diario, cerca de la puerta."]),
+   ("Hábitos que ayudan", ["No guardes alimentos calientes.", "Abre la puerta lo menos posible.", "Revisa el empaque y limpia el condensador cuando el manual lo indique."])],
+  [("¿Qué temperatura debo usar?", "Sigue lo que indica el manual de tu modelo para cada compartimiento."), ("¿Por qué hay zonas más frías?", "El aire frío sale por puntos específicos y la ubicación cambia la temperatura.")]),
+ ("guia-como-cargar-bien-tu-lavavajillas-whirlpool", "Cómo cargar bien tu lavavajillas Whirlpool", "Una buena carga mejora la limpieza y evita daños en los aspersores.", "tecnico-whirlpool-diagnostico-cliente",
+  [("Antes de cargar", ["Retira los restos grandes de comida.", "No hace falta enjuagar de más.", "Usa detergente para lavavajillas, no jabón de platos."]),
+   ("Cómo acomodar", ["Platos grandes al fondo, inclinados.", "Vasos boca abajo en la canasta superior.", "Que nada bloquee los brazos aspersores."]),
+   ("Mantenimiento simple", ["Limpia el filtro del fondo con regularidad.", "Revisa que los orificios de los aspersores no estén tapados.", "Deja la puerta entreabierta al terminar para ventilar."])],
+  [("¿Por qué quedan residuos?", "Casi siempre por carga mal distribuida o aspersores con obstrucciones."), ("¿Debo usar abrillantador?", "Ayuda a secar y evitar manchas; sigue la recomendación del manual.")]),
+ ("guia-senales-de-que-tu-lavadora-whirlpool-necesita-revision", "Señales de que tu lavadora Whirlpool necesita revisión", "Detectar a tiempo un ruido o un olor evita una avería mayor.", "tecnico-whirlpool-diagnostico-lavadora-1",
+  [("Ruidos y vibración", ["Golpes fuertes al centrifugar.", "Chirridos o ruido metálico constante.", "Vibración que mueve el equipo."]),
+   ("Agua y olores", ["Agua que queda en el tambor.", "Mal olor persistente tras limpiar.", "Fugas por la puerta o por las mangueras."]),
+   ("Funcionamiento", ["Ciclos que se alargan o se detienen.", "Ropa muy mojada al terminar.", "Códigos de error que aparecen con frecuencia."])],
+  [("¿Cuándo es urgente?", "Si hay fuga, olor a quemado o ruido metálico fuerte, apaga y desconecta el equipo."), ("¿Se puede esperar?", "Un ruido leve puede esperar, pero conviene revisarlo antes de que empeore.")]),
+ ("guia-cuando-llamar-al-tecnico-por-ruidos-en-equipos-whirlpool", "Cuándo llamar al técnico por ruidos en equipos Whirlpool", "Algunos ruidos son normales y otros avisan de una falla: aprende a diferenciarlos.", "tecnico-whirlpool-diagnostico-nevera",
+  [("Ruidos normales", ["Un click al arrancar o parar el compresor de la nevera.", "El sonido del agua al llenar la lavadora.", "Un zumbido suave de la secadora al girar."]),
+   ("Ruidos que avisan", ["Golpeteo constante en la nevera.", "Chirrido o raspado al girar el tambor.", "Zumbido fuerte con el equipo trabado."]),
+   ("Qué hacer", ["Apaga el equipo si el ruido es fuerte.", "Anota cuándo suena y desde dónde.", "Escríbenos con un audio o un video corto del ruido."])],
+  [("¿Un video ayuda?", "Sí: oír o ver el ruido ayuda al técnico a preparar la visita."), ("¿Cuándo es normal que la nevera suene?", "Al arrancar y parar el compresor y al descongelar; un golpe seco constante no lo es.")]),
+]
 guias_urls = []
+GIMG = [("tecnico-whirlpool-perfil", HALT["tecnico-whirlpool-perfil"]), ("producto-nevera-whirlpool", "Nevera Whirlpool en Bucaramanga"), ("tecnico-whirlpool-diagnostico-cliente", HALT["tecnico-whirlpool-diagnostico-cliente"]),
+        ("producto-lavadora-whirlpool", "Lavadora Whirlpool en Bucaramanga"), ("recepcion-whirlpool-2", "Recepción del servicio técnico Whirlpool en Bucaramanga"), ("producto-secadora-whirlpool", "Secadora Whirlpool en Bucaramanga"),
+        ("tecnico-whirlpool-diagnostico-lavadora-2", HALT["tecnico-whirlpool-diagnostico-lavadora-2"]), ("producto-estufa-whirlpool", "Estufa Whirlpool en Bucaramanga"), ("tecnico-whirlpool-diagnostico-nevera", HALT["tecnico-whirlpool-diagnostico-nevera"]),
+        ("producto-lavavajillas-whirlpool", "Lavavajillas Whirlpool en Bucaramanga"), ("recepcion-whirlpool-1", HALT["recepcion-whirlpool-1"]), ("producto-horno-empotrable-whirlpool", "Horno empotrable Whirlpool en Bucaramanga"),
+        ("tecnico-whirlpool-diagnostico-lavadora-1", HALT["tecnico-whirlpool-diagnostico-lavadora-1"]), ("producto-centro-lavado-whirlpool", "Centro de lavado Whirlpool en Bucaramanga")]
+GPROD = {"nivelar": ("producto-lavadora-whirlpool", "Lavadora Whirlpool en Bucaramanga"), "pelusa": ("producto-secadora-whirlpool", "Secadora Whirlpool en Bucaramanga"),
+         "organizar-tu-nevera": ("producto-nevera-whirlpool", "Nevera Whirlpool en Bucaramanga"), "cargar-bien": ("producto-lavavajillas-whirlpool", "Lavavajillas Whirlpool en Bucaramanga"),
+         "senales": ("producto-lavadora-whirlpool", "Lavadora Whirlpool en Bucaramanga"), "ruidos": ("producto-nevera-whirlpool", "Nevera Whirlpool en Bucaramanga"),
+         "mantenimiento-a-tu-nevera": ("producto-nevera-whirlpool", "Nevera Whirlpool en Bucaramanga"), "tarda-en-secar": ("producto-secadora-whirlpool", "Secadora Whirlpool en Bucaramanga"),
+         "mal-olor": ("producto-lavadora-whirlpool", "Lavadora Whirlpool en Bucaramanga"), "estufa-y-horno": ("producto-estufa-whirlpool", "Estufa Whirlpool en Bucaramanga")}
+TECG = [("tecnico-whirlpool-perfil", HALT["tecnico-whirlpool-perfil"]), ("tecnico-whirlpool-diagnostico-cliente", HALT["tecnico-whirlpool-diagnostico-cliente"]), ("recepcion-whirlpool-2", "Recepción del servicio técnico Whirlpool en Bucaramanga"),
+        ("tecnico-whirlpool-diagnostico-nevera", HALT["tecnico-whirlpool-diagnostico-nevera"]), ("tecnico-whirlpool-diagnostico-lavadora-1", HALT["tecnico-whirlpool-diagnostico-lavadora-1"]), ("recepcion-whirlpool-1", HALT["recepcion-whirlpool-1"]),
+        ("tecnico-whirlpool-diagnostico-lavadora-2", HALT["tecnico-whirlpool-diagnostico-lavadora-2"])]
+def gfig(i, k, hero_name, slug=""):
+    prod = next((v for kk, v in GPROD.items() if kk in slug), None)
+    if k == 1 and prod: n, alt = prod
+    else:
+        n, alt = TECG[(i * 2 + k * 3) % len(TECG)]
+        if n == hero_name: n, alt = TECG[(i * 2 + k * 3 + 1) % len(TECG)]
+    return '<figure style="margin:0 0 14px">' + img(n, alt, st="aspect-ratio:auto;max-height:300px;width:auto;max-width:100%;border-radius:14px;display:block") + "</figure>"
 for i, (slug, h1, lead, himg, secs, faqs) in enumerate(GUIAS):
     url = f"{DOM}/whirlpool/{slug}/"; title = f"{h1} | Whirlpool Bucaramanga"[:68]; desc = mkdesc(lead, " Servicio técnico Whirlpool a domicilio en Bucaramanga.")
     main = (hero(h1, lead, himg, HALT[himg], "Whirlpool · Guía") +
             f'<div class="w bc"><a href="/">Servicio técnico Whirlpool en Bucaramanga</a> › <a href="/whirlpool/guias/">Guías</a> › {esc(h1)}</div>' +
-            "".join(f'<section class="s{" alt" if k % 2 else ""}"><div class="w"><h2>{esc(h)}</h2><ul>' + "".join(f"<li>{esc(x)}</li>" for x in items) + "</ul></div></section>" for k, (h, items) in enumerate(secs)) +
+            "".join(f'<section class="s{" alt" if k % 2 else ""}"><div class="w"><h2>{esc(h)}</h2>{gfig(i, k, himg, slug)}<ul>' + "".join(f"<li>{esc(x)}</li>" for x in items) + "</ul></div></section>" for k, (h, items) in enumerate(secs)) +
             f'<section class="s"><div class="w"><h2>Preguntas frecuentes</h2>{faq_html(faqs + GEN_FAQ)}</div></section>'
             f'<section class="s alt"><div class="w"><h2>Más información</h2>' + pills([("/whirlpool/guias/", "Todas las guías"), (HUB, "Búsquedas frecuentes"), ("/whirlpool/codigos-de-error/", "Códigos de error"), ("/whirlpool/fallas/", "Fallas frecuentes"), ("/whirlpool/cuanto-cuesta-la-reparacion/", "Cuánto cuesta la reparación")]) +
             f'<p><a class="btn" href="{wa_link()}" target="_blank" rel="noopener">Pedir visita por WhatsApp</a></p></div></section></main>')

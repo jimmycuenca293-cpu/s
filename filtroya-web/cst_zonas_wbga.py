@@ -21,6 +21,14 @@ for d in sorted(W.glob("servicio-tecnico-*")):
     h1 = re.search(r"<h1[^>]*>(.*?)</h1>", (d / "index.html").read_text(encoding="utf-8"), re.S)
     nombre = re.sub(r"<[^>]+>", "", h1.group(1)).split(" en ")[-1].strip() if h1 else z.replace("-", " ").title()
     zonas[z] = nombre
+from PIL import Image
+IMGD = OUT / "img" / "whirlpool"
+FZ = [("tecnico-whirlpool-perfil", "Técnico Whirlpool listo para una visita a domicilio en Bucaramanga"), ("tecnico-whirlpool-diagnostico-cliente", "Técnico Whirlpool explicando el diagnóstico a un cliente en Bucaramanga"),
+      ("tecnico-whirlpool-diagnostico-nevera", "Técnico Whirlpool revisando una nevera en Bucaramanga"), ("tecnico-whirlpool-diagnostico-lavadora-1", "Técnico Whirlpool diagnosticando una lavadora en Bucaramanga"),
+      ("tecnico-whirlpool-diagnostico-lavadora-2", "Técnico Whirlpool abriendo una lavadora de carga frontal en Bucaramanga"), ("recepcion-whirlpool-1", "Asesora del servicio técnico Whirlpool atendiendo a un cliente en Bucaramanga")]
+def fz(k):
+    n, alt = FZ[k % len(FZ)]; w, h = Image.open(IMGD / f"{n}.webp").size
+    return f'<figure style="margin:0 0 14px"><img src="/img/whirlpool/{n}.webp" alt="{esc(alt)}" width="{w}" height="{h}" loading="lazy" decoding="async" style="aspect-ratio:auto;max-height:300px;width:auto;max-width:100%;border-radius:14px;display:block"></figure>'
 def pills(items): return '<div class="pills">' + "".join(f'<a class="pill" href="{h}">{esc(t)}</a>' for h, t in items) + "</div>"
 def inject(f, bloque):
     t = f.read_text(encoding="utf-8")
@@ -29,16 +37,16 @@ def inject(f, bloque):
     assert k in t, f
     f.write_text(t.replace(k, bloque + k, 1), encoding="utf-8")
 n = 0
-for z, nom in zonas.items():
+for zi, (z, nom) in enumerate(zonas.items()):
     otros = [(f"/whirlpool/reparacion-{pg}-{z}/", f"reparación de {EQ[pg][0]} Whirlpool en {nom}") for pg in EQ if ex(f"reparacion-{pg}-{z}")]
     for pg, (eqn, etq, fallas) in EQ.items():
         f = W / f"reparacion-{pg}-{z}" / "index.html"
         if not f.exists(): continue
         items = [(h, t) for h, t in otros if f"reparacion-{pg}-{z}" not in h] + [(f"/whirlpool/servicio-tecnico-{z}/", f"técnico Whirlpool a domicilio en {nom}")] + [(f"/whirlpool/busquedas/{s}/", f"{FAL[s]} en Bucaramanga") for s in fallas]
-        inject(f, f'<section class="s alt" id="buscan-en-zona"><div class="w"><h2>Lo que buscan en {esc(nom)}</h2><p>Si estás en {esc(nom)} y tu {esc(eqn)} Whirlpool falla, estas son las páginas que más ayudan: otros equipos de tu zona, el técnico a domicilio y las fallas más consultadas.</p>{pills(items)}</div></section>')
+        inject(f, f'<section class="s alt" id="buscan-en-zona"><div class="w"><h2>Lo que buscan en {esc(nom)}</h2>{fz(zi + len(items))}<p>Si estás en {esc(nom)} y tu {esc(eqn)} Whirlpool falla, estas son las páginas que más ayudan: otros equipos de tu zona, el técnico a domicilio y las fallas más consultadas.</p>{pills(items)}</div></section>')
         n += 1
     f = W / f"servicio-tecnico-{z}" / "index.html"
     items = otros + [(f"/whirlpool/busquedas/{s}/", f"{FAL[s]} en Bucaramanga") for pg in ("neveras", "lavadoras", "secadoras") for s in EQ[pg][2][:1]] + [("/whirlpool/busquedas/servicio-tecnico-whirlpool-cerca-de-mi/", "servicio técnico Whirlpool cerca de mí"), ("/whirlpool/area-metropolitana/", "área metropolitana de Bucaramanga")]
-    inject(f, f'<section class="s alt" id="buscan-en-zona"><div class="w"><h2>Lo que buscan en {esc(nom)}</h2><p>En {esc(nom)} atendemos neveras, lavadoras, secadoras, cocinas y hornos y lavavajillas Whirlpool a domicilio. Elige tu equipo o la falla que tienes.</p>{pills(items)}</div></section>')
+    inject(f, f'<section class="s alt" id="buscan-en-zona"><div class="w"><h2>Lo que buscan en {esc(nom)}</h2>{fz(zi + 2)}<p>En {esc(nom)} atendemos neveras, lavadoras, secadoras, cocinas y hornos y lavavajillas Whirlpool a domicilio. Elige tu equipo o la falla que tienes.</p>{pills(items)}</div></section>')
     n += 1
 print("bloques de zona:", n, "zonas:", len(zonas))
