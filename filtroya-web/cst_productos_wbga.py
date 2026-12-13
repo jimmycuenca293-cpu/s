@@ -12,7 +12,7 @@ def tile(n, alt, nombre, href, nota="", ext=False):
     w, h = dim(n)
     a = f'<a href="{href}"' + (' target="_blank" rel="noopener"' if ext else "") + ">"
     return (f'{a}<img src="/img/whirlpool/{n}.webp" alt="{esc(alt)}" width="{w}" height="{h}" loading="lazy" decoding="async"><b>{esc(nombre)}</b>' + (f"<small>{esc(nota)}</small>" if nota else "") + "</a>")
-CSS = ('<style>.prd{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px;margin-top:14px}.prd a{display:block;background:#fff;border:1px solid #e3e8f2;border-radius:14px;padding:12px;text-align:center;text-decoration:none;color:inherit}'
+CSS = ('<style>.tec2{display:grid;grid-template-columns:minmax(0,360px) minmax(0,1fr);gap:28px;align-items:stretch;margin-top:16px}.tec2 figure{margin:0}.tec2 figure img{width:100%;height:100%;max-height:460px;aspect-ratio:4/5;object-fit:cover;object-position:50% 18%;border-radius:16px;display:block}.tec2 ol{list-style:none;margin:0;padding:0;display:grid;gap:12px;align-content:center;counter-reset:p}.tec2 li{counter-increment:p;display:flex;gap:14px;align-items:center;background:#fff;border:1px solid #e3e8f2;border-radius:14px;padding:14px 16px;line-height:1.45;font-weight:600}.tec2 li:before{content:counter(p);flex:0 0 34px;height:34px;border-radius:50%;background:#ffc400;color:#10213f;display:grid;place-items:center;font-weight:800}@media(max-width:720px){.tec2{grid-template-columns:1fr;gap:16px}.tec2 figure img{aspect-ratio:4/3;max-height:300px;object-position:50% 15%}}.prd{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px;margin-top:14px}.prd a{display:block;background:#fff;border:1px solid #e3e8f2;border-radius:14px;padding:12px;text-align:center;text-decoration:none;color:inherit}'
        '.prd img{width:100%;height:170px;object-fit:contain;aspect-ratio:auto}.prd b{display:block;margin-top:8px;font-size:15px}.prd small{display:block;color:#5b6577;margin-top:2px}</style>')
 EQT = {
  "nev": ("producto-nevera-whirlpool", "Nevera Whirlpool de dos puertas con dispensador de agua", "Neveras Whirlpool", "/whirlpool/reparacion-neveras/", "No enfría, hielo, ruido"),
@@ -35,10 +35,9 @@ home = OUT / "index.html"; t = home.read_text(encoding="utf-8")
 otros = ('<div class="prd">' + tile("producto-aire-whirlpool-pared", "Aire acondicionado Whirlpool de pared", "Aire acondicionado de pared", wa("Hola, quiero consultar por un aire acondicionado Whirlpool en Bucaramanga"), "Consúltanos por WhatsApp", ext=True) + "</div>")
 def figtec(mh):
     n = "tecnico-whirlpool-con-camioneta"; w, h = dim(n)
-    return (f'<figure style="margin:0"><img src="/img/whirlpool/{n}.webp" alt="{esc(ALT_TEC)}" width="{w}" height="{h}" loading="lazy" decoding="async" style="aspect-ratio:auto;max-height:{mh}px;width:auto;max-width:100%;border-radius:14px;display:block"></figure>')
+    return (f'<figure><img src="/img/whirlpool/{n}.webp" alt="{esc(ALT_TEC)}" width="{w}" height="{h}" loading="lazy" decoding="async"></figure>')
 def lado(figura):
-    return ('<div style="display:flex;flex-wrap:wrap;gap:24px;align-items:center;margin-top:14px">' + figura +
-            '<ul style="flex:1 1 280px;min-width:0;margin:0;padding-left:20px;line-height:1.9"><li>Revisa tu equipo contigo presente.</li><li>Te explica la falla con palabras simples.</li><li>Te da el valor por escrito antes de reparar.</li><li>Solo repara si tú lo apruebas.</li></ul></div>')
+    return ('<div class="tec2">' + figura + '<ol><li>Revisa tu equipo contigo presente.</li><li>Te explica la falla con palabras simples.</li><li>Te da el valor por escrito antes de reparar.</li><li>Solo repara si tú lo apruebas.</li></ol></div>')
 def tile_elegir(k):
     n, alt, nombre, href, nota = EQT[k]; w, h = dim(n)
     return (f'<a class="tile" href="{href}"><span class="ti-img"><img loading="lazy" src="/img/whirlpool/{n}.webp" alt="{esc(alt)} en Bucaramanga" width="{w}" height="{h}"></span>'
