@@ -13,7 +13,7 @@ for src in (pathlib.Path("/tmp/cst_src/whirlpool"), AQUI / "st_img" / "cst" / "w
         if not (IMG / f.name).exists(): shutil.copy2(f, IMG / f.name)
 for n in ("1", "2", "3", "4", "5", "ex"):
     shutil.copy2(AQUI / "sitios" / "whirlpool" / "img" / f"wp-{n}-o-400.webp", IMG / f"filtro-agua-refrigerador-whirlpool-{n}.webp")
-TEC = {"tecnico-whirlpool-perfil": "Técnico Whirlpool listo para una visita a domicilio", "tecnico-whirlpool-diagnostico-cliente": "Técnico Whirlpool explicando el diagnóstico a un cliente",
+TEC = {"tecnico-whirlpool-reparando-secadora": "Técnico Whirlpool reparando una secadora en el cuarto de lavado", "familia-whirlpool-lavanderia": "Familia con su lavadora y secadora Whirlpool funcionando bien tras la visita", "tecnico-whirlpool-perfil": "Técnico Whirlpool listo para una visita a domicilio", "tecnico-whirlpool-diagnostico-cliente": "Técnico Whirlpool explicando el diagnóstico a un cliente",
        "tecnico-whirlpool-diagnostico-nevera": "Técnico Whirlpool revisando una nevera", "tecnico-whirlpool-diagnostico-lavadora-1": "Técnico Whirlpool diagnosticando una lavadora",
        "tecnico-whirlpool-diagnostico-lavadora-2": "Técnico Whirlpool abriendo una lavadora de carga frontal", "recepcion-whirlpool-1": "Asesora del servicio técnico Whirlpool atendiendo en recepción",
        "recepcion-whirlpool-2": "Recepción del servicio técnico Whirlpool"}

@@ -364,14 +364,16 @@ def ld_page(url, title, desc, crumbs, faqs, service=None):
 
 HUB = f"/whirlpool/busquedas/"
 urls = []
-heros_rot = ["tecnico-whirlpool-perfil", "tecnico-whirlpool-diagnostico-cliente", "tecnico-whirlpool-diagnostico-nevera", "tecnico-whirlpool-diagnostico-lavadora-1", "tecnico-whirlpool-diagnostico-lavadora-2", "recepcion-whirlpool-1"]
-HALT = {"tecnico-whirlpool-perfil": "Técnico Whirlpool listo para una visita a domicilio en Bucaramanga", "tecnico-whirlpool-diagnostico-cliente": "Técnico Whirlpool explicando el diagnóstico a un cliente en Bucaramanga",
+heros_rot = ["tecnico-whirlpool-reparando-secadora", "familia-whirlpool-lavanderia", "tecnico-whirlpool-perfil", "tecnico-whirlpool-diagnostico-cliente", "tecnico-whirlpool-diagnostico-nevera", "tecnico-whirlpool-diagnostico-lavadora-1", "tecnico-whirlpool-diagnostico-lavadora-2", "recepcion-whirlpool-1"]
+HALT = {"tecnico-whirlpool-reparando-secadora": "Técnico Whirlpool reparando una secadora en Bucaramanga", "familia-whirlpool-lavanderia": "Familia con su lavadora y secadora Whirlpool funcionando bien en Bucaramanga", "tecnico-whirlpool-perfil": "Técnico Whirlpool listo para una visita a domicilio en Bucaramanga", "tecnico-whirlpool-diagnostico-cliente": "Técnico Whirlpool explicando el diagnóstico a un cliente en Bucaramanga",
         "tecnico-whirlpool-diagnostico-nevera": "Técnico Whirlpool revisando una nevera en Bucaramanga", "tecnico-whirlpool-diagnostico-lavadora-1": "Técnico Whirlpool diagnosticando una lavadora en Bucaramanga",
         "tecnico-whirlpool-diagnostico-lavadora-2": "Técnico Whirlpool abriendo una lavadora de carga frontal en Bucaramanga", "recepcion-whirlpool-1": "Asesora del servicio técnico Whirlpool atendiendo a un cliente en Bucaramanga"}
 
 for i, slug in enumerate(TERM_ORDER):
     d = P[slug]; e = EQ[d["eq"]]
     himg = heros_rot[i % len(heros_rot)]
+    if d["eq"] == "sec": himg = "tecnico-whirlpool-reparando-secadora"
+    elif himg in ("tecnico-whirlpool-reparando-secadora", "familia-whirlpool-lavanderia"): himg = "tecnico-whirlpool-perfil"
     title = d["h1"] if len(d["h1"]) > 40 else d["h1"] + " | A domicilio"
     if "Whirlpool" not in title: title += " | Whirlpool"
     title = title[:68]
@@ -383,6 +385,8 @@ for i, slug in enumerate(TERM_ORDER):
     rel = [s for s in TERM_ORDER if s != slug and P[s]["eq"] == d["eq"]][:5]
     if len(rel) < 5: rel += [s for s in TERM_ORDER if s != slug and s not in rel][: 5 - len(rel)]
     himg2 = heros_rot[(i + 3) % len(heros_rot)]
+    if d["eq"] == "lav": himg2 = "familia-whirlpool-lavanderia"
+    elif himg2 == "familia-whirlpool-lavanderia" or himg2 == himg: himg2 = "tecnico-whirlpool-diagnostico-cliente" if himg != "tecnico-whirlpool-diagnostico-cliente" else "tecnico-whirlpool-perfil"
     fig2 = '<figure style="margin:0 0 16px">' + img(himg2, HALT[himg2], st="aspect-ratio:auto;max-height:340px;width:auto;max-width:100%;border-radius:14px;display:block") + "</figure>"
     main = (hero(d["h1"], d["lead"], himg, HALT[himg]) +
             f'<div class="w bc"><a href="/">Servicio técnico Whirlpool en Bucaramanga</a> › <a href="{HUB}">Búsquedas</a> › {esc(d["h1"])}</div>'
@@ -440,7 +444,7 @@ GUIAS = [
    ("Cada cuánto", ["La frecuencia depende del uso, del polvo y de si hay mascotas.", "Como referencia general, una revisión periódica es suficiente para un hogar promedio; el técnico te indica el intervalo según tu caso."]),
    ("Cuidados diarios", ["No introduzcas alimentos calientes.", "No bloquees las salidas de aire.", "Cierra bien las puertas y evita abrirlas por mucho tiempo."])],
   [("¿Qué pasa si nunca se limpia el condensador?", "El compresor trabaja más y el consumo sube."), ("¿Sirve un mantenimiento aunque funcione bien?", "Sí, ayuda a detectar problemas antes de que se conviertan en una falla.")]),
- ("guia-por-que-tu-secadora-whirlpool-tarda-en-secar", "Por qué tu secadora Whirlpool tarda en secar", "Casi siempre el problema no es el calor, sino el aire que no puede salir.", "tecnico-whirlpool-diagnostico-lavadora-2",
+ ("guia-por-que-tu-secadora-whirlpool-tarda-en-secar", "Por qué tu secadora Whirlpool tarda en secar", "Casi siempre el problema no es el calor, sino el aire que no puede salir.", "tecnico-whirlpool-reparando-secadora",
   [("Causas más comunes", ["Filtro de pelusa saturado.", "Ducto de salida largo, aplastado o con pelusa acumulada.", "Carga excesiva que impide que la ropa se mueva.", "Una pieza de calefacción debilitada."]),
    ("Qué puedes hacer", ["Limpiar el filtro después de cada ciclo.", "Revisar que el ducto esté libre y lo más corto y recto posible.", "Dividir las cargas grandes."]),
    ("Cuándo llamar", ["Si la ropa sigue húmeda tras ajustar lo anterior.", "Si la secadora se calienta de más o huele a quemado: apágala y escríbenos."])],
@@ -462,7 +466,7 @@ GUIAS += [
    ("Cómo revisarla", ["Coloca un nivel de burbuja sobre la parte superior.", "Revisa que las cuatro patas apoyen en el piso.", "Empuja una esquina: la lavadora no debe balancearse."]),
    ("Cómo ajustarla", ["Gira las patas niveladoras hasta que la burbuja quede centrada.", "Asegura las contratuercas si el modelo las tiene.", "Prueba un ciclo de centrifugado y vuelve a revisar."])],
   [("¿Y si el piso está inclinado?", "Las patas ajustables compensan pequeñas diferencias; si el piso está muy desnivelado, pide una revisión."), ("¿Vibra aunque esté nivelada?", "Puede ser carga desbalanceada o amortiguadores desgastados.")]),
- ("guia-como-limpiar-el-filtro-de-pelusa-de-tu-secadora-whirlpool", "Cómo limpiar el filtro de pelusa de tu secadora Whirlpool", "Es la limpieza más simple y la que más evita fallas y riesgos.", "tecnico-whirlpool-diagnostico-lavadora-2",
+ ("guia-como-limpiar-el-filtro-de-pelusa-de-tu-secadora-whirlpool", "Cómo limpiar el filtro de pelusa de tu secadora Whirlpool", "Es la limpieza más simple y la que más evita fallas y riesgos.", "tecnico-whirlpool-reparando-secadora",
   [("Cuándo limpiarlo", ["Después de cada ciclo de secado.", "Siempre que notes que la ropa tarda más en secar.", "Antes de lavar mantas o toallas gruesas, que sueltan más pelusa."]),
    ("Cómo hacerlo", ["Retira el filtro siguiendo el manual de tu modelo.", "Quita la pelusa a mano o con un cepillo suave.", "Si está opaco o con película, lávalo con agua tibia y déjalo secar por completo."]),
    ("Qué más revisar", ["El ducto de salida: sin dobleces y lo más corto posible.", "La rejilla de salida al exterior.", "Si el ducto tiene mucha pelusa acumulada, pide una limpieza."])],
@@ -505,6 +509,7 @@ TECG = [("tecnico-whirlpool-perfil", HALT["tecnico-whirlpool-perfil"]), ("tecnic
 def gfig(i, k, hero_name, slug=""):
     prod = next((v for kk, v in GPROD.items() if kk in slug), None)
     if k == 1 and prod: n, alt = prod
+    elif k == 2 and prod and prod[0] == "producto-lavadora-whirlpool": n, alt = "familia-whirlpool-lavanderia", HALT["familia-whirlpool-lavanderia"]
     else:
         n, alt = TECG[(i * 2 + k * 3) % len(TECG)]
         if n == hero_name: n, alt = TECG[(i * 2 + k * 3 + 1) % len(TECG)]

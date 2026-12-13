@@ -41,6 +41,7 @@ i = t.index('<div class="tiles">'); j = t.index("</div>", i)
 t = t[:j] + tile_elegir("hor") + tile_elegir("cen") + t[j:]
 bloque = (CSS +
           seccion("filtros-de-agua", "Filtros de agua para refrigeradores Whirlpool", "Referencias de filtros del dispensador de agua y hielo. El técnico confirma la que corresponde a tu modelo antes de cambiarla.", filtros()) +
+          seccion("despues-de-la-visita", "Tu lavandería funcionando otra vez", "Después de la visita, tu lavadora y tu secadora Whirlpool vuelven a trabajar con normalidad y tu familia a lo suyo.", "<figure style='margin:14px 0 0'>" + f'<img src="/img/whirlpool/familia-whirlpool-lavanderia.webp" alt="Familia con su lavadora y secadora Whirlpool funcionando bien en Bucaramanga" width="{dim("familia-whirlpool-lavanderia")[0]}" height="{dim("familia-whirlpool-lavanderia")[1]}" loading="lazy" decoding="async" style="aspect-ratio:auto;max-height:460px;width:auto;max-width:100%;border-radius:14px;display:block">' + "</figure>") +
           seccion("otros-productos", "Otros productos de la línea Whirlpool", "Si tienes otro equipo de la marca, escríbenos y te decimos si podemos atenderlo.", otros, alt=True))
 i = t.index('id="equipos"'); j = t.index("<section", i + 10)
 t = t[:j] + bloque + t[j:]; t = t.replace("zonas y zonas con visita a domicilio", "zonas y municipios con visita a domicilio"); home.write_text(t, encoding="utf-8")
@@ -50,7 +51,9 @@ PAG = {"reparacion-neveras": (["nev"], True), "reparacion-lavadoras": (["lav", "
        "reparacion-cocinas-y-hornos": (["est", "hor"], False), "reparacion-lavavajillas": (["lvv"], False)}
 for slug, (keys, conf) in PAG.items():
     f = W / slug / "index.html"; t = f.read_text(encoding="utf-8")
-    cuerpo = grid(keys) + (("<h3 style='margin-top:18px'>Filtros de agua del dispensador</h3>" + filtros()) if conf else "")
+    extra = {"reparacion-secadoras": ("tecnico-whirlpool-reparando-secadora", "Técnico Whirlpool reparando una secadora en Bucaramanga"), "reparacion-lavadoras": ("familia-whirlpool-lavanderia", "Familia con su lavadora y secadora Whirlpool funcionando bien en Bucaramanga")}.get(slug)
+    fx = ("<figure style='margin:18px 0 0'>" + (lambda n, a: f'<img src="/img/whirlpool/{n}.webp" alt="{esc(a)}" width="{dim(n)[0]}" height="{dim(n)[1]}" loading="lazy" decoding="async" style="aspect-ratio:auto;max-height:420px;width:auto;max-width:100%;border-radius:14px;display:block">')(*extra) + "</figure>") if extra else ""
+    cuerpo = grid(keys) + fx + (("<h3 style='margin-top:18px'>Filtros de agua del dispensador</h3>" + filtros()) if conf else "")
     nombre = {"reparacion-neveras": "neveras", "reparacion-lavadoras": "lavadoras", "reparacion-secadoras": "secadoras", "reparacion-cocinas-y-hornos": "estufas y hornos", "reparacion-lavavajillas": "lavavajillas"}[slug]
     blk = CSS + seccion("productos", f"Productos Whirlpool: {nombre} que reparamos", "Estos son los equipos Whirlpool que revisamos y reparamos a domicilio en Bucaramanga.", cuerpo)
     k = '<section class="band"'; assert k in t; f.write_text(t.replace(k, blk + k, 1), encoding="utf-8")
