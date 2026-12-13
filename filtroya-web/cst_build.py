@@ -271,6 +271,10 @@ if CFG.get("fotos_completas"):      # las fotos se ven COMPLETAS, sin recortar (
 .two>img,.two>div>img{height:auto!important}
 .ti-img,.ti-img img,.card img,.g img{background:#fff!important}
 .ti-img img{object-fit:contain!important}
+/* tarjetas de equipo: la foto se ve completa (antes `section.s img{height:auto}` la dejaba más alta que su caja y se cortaba abajo) */
+.tile .ti-img{height:auto!important;aspect-ratio:4/3!important;display:block;overflow:hidden}
+.tile .ti-img img{width:100%!important;height:100%!important;max-height:none!important;object-fit:contain!important}
+@media(max-width:700px){.tiles>.tile:last-child:nth-child(odd){grid-column:1/-1;justify-self:center;width:calc(50% - 10px)!important}}
 /* fondos con la foto DESENFOCADA (no se lee ningún letrero y no se recorta la foto real, que va completa al frente) */
 .hero,.band{background:var(--hd)!important;overflow:hidden;isolation:isolate}
 .hero:after,.band:after{content:"";position:absolute;inset:-30px;background:var(--bgi,none) center/cover;filter:blur(16px) saturate(1.15);opacity:.55;z-index:-2}
