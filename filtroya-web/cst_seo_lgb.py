@@ -200,6 +200,86 @@ add("mantenimiento-nevera-lg-bucaramanga", "nev", "Mantenimiento de nevera LG en
     "El mantenimiento incluye limpiar el condensador, revisar empaques y drenaje y comprobar el funcionamiento. Se recomienda hacerlo una vez al año.", ["La limpieza del condensador", "Los empaques y el drenaje"])
 add("mantenimiento-lavadora-lg-bucaramanga", "lav", "Mantenimiento de lavadora LG en Bucaramanga", "Limpiar filtros y revisar mangueras evita fallas y malos olores.",
     "El mantenimiento incluye limpiar el filtro de la bomba, el cajón del detergente y el empaque, y revisar las mangueras y el nivel.", ["El filtro de la bomba y el cajón del detergente", "Las mangueras y el nivel del equipo"])
+# --- tanda 2: más búsquedas locales (textos generales; sin precios, horarios ni cifras)
+add("mejor-servicio-tecnico-lg-bucaramanga", "gen", "Mejor servicio técnico LG en Bucaramanga: cómo elegir", "Cómo saber si un servicio técnico es confiable: diagnóstico antes de reparar, valor por escrito y visita en tu casa.",
+    "Un buen servicio técnico revisa el equipo contigo presente, te explica la falla, te da el valor por escrito antes de empezar y solo repara si tú lo apruebas. Así trabajamos en Bucaramanga.",
+    tips=["Pide que te expliquen la falla antes de reparar.", "Exige el valor por escrito antes de aprobar.", "Pregunta si la reparación tiene garantía y qué cubre."])
+add("tecnico-nevera-lg-bucaramanga", "nev", "Técnico de neveras LG en Bucaramanga", "Un técnico para tu nevera LG, que va a tu casa, revisa el equipo y te explica la falla antes de reparar.",
+    "Escríbenos por WhatsApp con el modelo, la falla y tu barrio. El técnico revisa la nevera en tu casa y te confirma el valor por escrito antes de reparar.")
+add("tecnico-lavadora-lg-bucaramanga", "lav", "Técnico de lavadoras LG en Bucaramanga", "Un técnico para tu lavadora LG de carga frontal o superior, a domicilio en Bucaramanga.",
+    "Cuéntanos el código o la falla por WhatsApp. El técnico revisa desagüe, entrada de agua, puerta y motor, y te da el valor por escrito antes de reparar.")
+add("tecnico-secadora-lg-bucaramanga", "sec", "Técnico de secadoras LG en Bucaramanga", "Un técnico para tu secadora LG, a domicilio en Bucaramanga y su área metropolitana.",
+    "Escríbenos con la falla y tu barrio. El técnico revisa filtro, ducto, calentamiento y sensores en tu casa y te confirma el valor antes de reparar.")
+add("tecnico-aire-acondicionado-lg-bucaramanga", "air", "Técnico de aires acondicionados LG en Bucaramanga", "Un técnico para revisar y reparar tu aire acondicionado LG, a domicilio en Bucaramanga.",
+    "Cuéntanos qué hace el aire o qué código muestra. El técnico revisa filtros, drenaje, sensores y presión, y te da el valor por escrito antes de reparar.")
+add("tecnico-lavavajillas-lg-bucaramanga", "lvv", "Técnico de lavavajillas LG en Bucaramanga", "Un técnico para tu lavavajillas LG, a domicilio en Bucaramanga.",
+    "Escríbenos con la falla y tu barrio. El técnico revisa filtro, bomba, entrada de agua y empaque, y te confirma el valor antes de reparar.")
+add("diagnostico-nevera-lg-bucaramanga", "nev", "Diagnóstico de nevera LG en Bucaramanga", "Antes de cambiar piezas, el técnico revisa la nevera y te explica qué falla y por qué.",
+    "El diagnóstico revisa enfriamiento, ventilador, sellado de puertas, deshielo y la placa. Con eso te explicamos la causa y te damos el valor por escrito antes de reparar.", ["El sellado de las puertas", "El ventilador y el deshielo"])
+add("cuanto-cuesta-reparar-nevera-lg-bucaramanga", "nev", "¿Cuánto cuesta reparar una nevera LG en Bucaramanga?", "El valor depende de la falla, de la pieza y de si el equipo tiene arreglo. Te lo confirmamos por escrito antes de empezar.",
+    "No hay un valor único: depende de qué falla, de la pieza que se cambie y del modelo. Por eso primero se revisa la nevera y, antes de reparar, recibes el valor por escrito para aprobarlo o no.",
+    tips=["El valor depende de la falla y de la pieza.", "Pide siempre el valor por escrito antes de aprobar.", "Ten a mano el modelo y lo que hace la nevera."])
+add("cuanto-cuesta-reparar-lavadora-lg-bucaramanga", "lav", "¿Cuánto cuesta reparar una lavadora LG en Bucaramanga?", "El valor depende del código, de la pieza y del modelo. Se confirma por escrito antes de reparar.",
+    "Depende de la falla: no es lo mismo limpiar un filtro que cambiar una bomba o una placa. El técnico revisa y te da el valor por escrito antes de empezar.",
+    tips=["Anota el código que muestra la lavadora.", "Pide el valor por escrito antes de aprobar.", "Ten a mano el modelo de la etiqueta."])
+add("garantia-reparacion-lg-bucaramanga", "gen", "Garantía de reparación de equipos LG en Bucaramanga", "Qué es la garantía de una reparación a domicilio y cómo se diferencia de la garantía de fábrica de tu equipo.",
+    "La garantía de la reparación cubre el trabajo y la pieza cambiada, según se te confirme por escrito. La garantía de fábrica es del fabricante o de la tienda y se consulta con ellos.",
+    faqs=[("¿Una reparación a domicilio afecta la garantía de fábrica?", "Consulta primero las condiciones de tu garantía con la marca o la tienda donde compraste el equipo, antes de aprobar una reparación.")])
+add("repuestos-lg-bucaramanga", "gen", "Repuestos para equipos LG en Bucaramanga", "Si tu equipo necesita una pieza, el técnico te dice cuál es y te confirma el valor antes de cambiarla.",
+    "El técnico identifica la pieza que falla con el modelo de tu equipo. Mándanos una foto de la etiqueta por WhatsApp y así llegamos con el repuesto correcto.",
+    tips=["Envía una foto nítida de la etiqueta del modelo.", "Anota el código o el síntoma.", "No compres la pieza sin confirmar que corresponde a tu modelo."])
+add("nevera-lg-congela-los-alimentos-bucaramanga", "nev", "Nevera LG congela los alimentos en Bucaramanga", "Si la verdura se congela en la parte de abajo, el termostato, el sensor o el ventilador pueden estar fallando.",
+    "Baja el nivel de frío en el panel y revisa que no haya alimentos tapando las salidas de aire. Si sigue, el técnico revisa el sensor de temperatura y el ventilador.", ["El sensor de temperatura", "El ventilador y las salidas de aire"])
+add("nevera-lg-forma-escarcha-bucaramanga", "nev", "Nevera LG forma escarcha en Bucaramanga", "La escarcha en el congelador suele venir de un empaque que no sella o de un deshielo que no funciona.",
+    "Revisa que las puertas cierren bien y que el empaque no esté roto. Si la escarcha vuelve, el técnico revisa el sistema de deshielo y el drenaje.", ["Los empaques de las puertas", "El sistema de deshielo y el drenaje"])
+add("nevera-lg-huele-mal-bucaramanga", "nev", "Nevera LG huele mal en Bucaramanga", "El mal olor viene casi siempre de alimentos, de un drenaje con agua estancada o de falta de limpieza.",
+    "Retira los alimentos, limpia las repisas y el drenaje y deja la nevera ventilada. Si el olor sigue, el técnico revisa el drenaje y el filtro de aire, si tu modelo lo trae.", ["El drenaje de agua del fondo", "Los empaques y las repisas"])
+add("nevera-lg-prende-y-apaga-bucaramanga", "nev", "Nevera LG prende y apaga todo el tiempo en Bucaramanga", "Si el motor arranca y se detiene seguido, puede ser el relé, el sensor o el compresor.",
+    "Anota cada cuánto se apaga y confirma que el enchufe y el automático estén bien. Si se repite, el técnico revisa el relé de arranque, el sensor y el compresor.", ["El relé y el arranque del compresor", "El sensor de temperatura"])
+add("nevera-lg-puerta-no-cierra-bien-bucaramanga", "nev", "Nevera LG: la puerta no cierra bien en Bucaramanga", "Una puerta que no sella deja pasar aire caliente y la nevera trabaja de más.",
+    "Revisa que no haya objetos trabando la puerta y que la nevera esté nivelada. Si el empaque está roto o la bisagra floja, hay que cambiarlos.", ["El empaque y las bisagras", "El nivel de la nevera"])
+add("nevera-lg-luz-no-enciende-bucaramanga", "nev", "Nevera LG: la luz interior no enciende en Bucaramanga", "Puede ser el bombillo, el interruptor de la puerta o la conexión.",
+    "Prueba cambiar el bombillo por uno del mismo tipo. Si no enciende, el técnico revisa el interruptor de la puerta y el cableado.", ["El bombillo o el LED", "El interruptor de la puerta"])
+add("lavadora-lg-no-llena-de-agua-bucaramanga", "lav", "Lavadora LG no llena de agua en Bucaramanga", "Si la lavadora no toma agua, revisa la llave, las mangueras y las mallas de la entrada.",
+    "Abre bien la llave y revisa que las mangueras no estén dobladas. Si sigue sin llenar, se limpian las mallas de entrada y se prueba la válvula.", ["Las mallas y mangueras de entrada", "La válvula de entrada de agua"])
+add("lavadora-lg-puerta-no-abre-bucaramanga", "lav", "Lavadora LG: la puerta no abre en Bucaramanga", "La puerta queda bloqueada si hay agua dentro, si el ciclo no ha terminado o si el seguro falla.",
+    "Espera a que termine el ciclo y a que el agua baje. Si sigue bloqueada, no fuerces la puerta: el técnico revisa el seguro y el desagüe.", ["El seguro de la puerta", "El desagüe del tambor"])
+add("lavadora-lg-vibra-mucho-bucaramanga", "lav", "Lavadora LG vibra o se mueve mucho en Bucaramanga", "La vibración fuerte suele venir de una carga desbalanceada, de un piso desnivelado o de amortiguadores gastados.",
+    "Reparte la ropa, evita cargas muy pequeñas con prendas pesadas y revisa que las cuatro patas apoyen. Si sigue, se revisan los amortiguadores.", ["El nivel y las patas", "Los amortiguadores y el tambor"])
+add("lavadora-lg-no-lava-bien-bucaramanga", "lav", "Lavadora LG no lava bien en Bucaramanga", "La ropa sale sucia cuando hay exceso de carga, de detergente o poca entrada de agua.",
+    "Usa la cantidad de detergente que indica el fabricante y no sobrecargues. Si sigue, se revisa la entrada de agua y se limpia el cajón y el filtro.", ["El cajón del detergente y el filtro", "La entrada de agua"])
+add("lavadora-lg-gotea-agua-bucaramanga", "lav", "Lavadora LG gotea agua en Bucaramanga", "El agua en el piso puede venir de una manguera floja, del empaque de la puerta o del cajón del detergente.",
+    "Revisa las conexiones de las mangueras y el empaque. Si no ves el origen, el técnico lo busca con la lavadora en funcionamiento.", ["Las mangueras y sus conexiones", "El empaque de la puerta y el cajón"])
+_err("lavadora-lg-error-fe-bucaramanga", "FE", "Lavadora LG muestra FE en Bucaramanga", "FE indica exceso de agua en el tambor: puede ser la válvula de entrada o el sensor de nivel.",
+     "Apaga la lavadora, cierra la llave y deja que el agua baje. Si FE vuelve a aparecer, el técnico revisa la válvula de entrada y el sensor de nivel.", ["La válvula de entrada de agua", "El sensor de nivel"],
+     ("¿Qué significa FE en mi lavadora LG?", "Que detecta más agua de la que debería. Cierra la llave, apaga el equipo y llama al técnico si se repite."))
+_err("lavadora-lg-error-pf-bucaramanga", "PF", "Lavadora LG muestra PF en Bucaramanga", "PF significa que hubo un corte de energía durante el ciclo.",
+     "Reinicia el ciclo. Si PF aparece sin cortes de luz, el técnico revisa el enchufe, el cable y la placa.", ["El enchufe y el cable de alimentación", "La placa principal"],
+     ("¿Por qué sale PF?", "Normalmente es un corte de energía. Si no hubo cortes y sigue apareciendo, conviene revisar la alimentación."))
+add("secadora-lg-no-calienta-bucaramanga", "sec", "Secadora LG no calienta en Bucaramanga", "Si da vueltas pero la ropa sale fría, puede fallar la resistencia o el calentamiento, o estar tapado el ducto.",
+    "Limpia el filtro de pelusa y revisa que el ducto no esté doblado ni tapado. Si sigue fría, el técnico mide el calentamiento y los sensores.", ["El filtro y el ducto", "El calentamiento y los sensores"])
+add("secadora-lg-huele-a-quemado-bucaramanga", "sec", "Secadora LG huele a quemado en Bucaramanga", "El olor a quemado puede ser pelusa acumulada o una pieza recalentada. Por seguridad, apágala.",
+    "Apaga y desconecta la secadora, no la uses y espera a que se enfríe. Limpia el filtro; si el olor sigue, no la vuelvas a usar hasta que el técnico la revise.", ["El filtro y el ducto con pelusa", "El motor y el calentamiento"],
+    tips=["Desconecta la secadora y no la uses.", "Limpia la pelusa del filtro.", "No la enciendas hasta que la revise el técnico."])
+add("secadora-lg-se-apaga-sola-bucaramanga", "sec", "Secadora LG se apaga sola en Bucaramanga", "Se apaga por recalentamiento, un ducto tapado o un sensor que falla.",
+    "Limpia filtro y ducto y revisa que no esté sobrecargada. Si se apaga igual, el técnico revisa el termostato y los sensores.", ["El ducto y el filtro", "El termostato y los sensores"])
+add("aire-acondicionado-lg-hace-ruido-bucaramanga", "air", "Aire acondicionado LG hace ruido en Bucaramanga", "Un zumbido o golpeteo puede venir de un filtro sucio, de la hélice o de piezas flojas en la unidad exterior.",
+    "Limpia los filtros y mira que no haya objetos cerca de la unidad exterior. Si el ruido sigue, el técnico revisa el ventilador y la fijación.", ["El ventilador interior y exterior", "La fijación de las unidades"])
+add("aire-acondicionado-lg-huele-mal-bucaramanga", "air", "Aire acondicionado LG huele mal en Bucaramanga", "El mal olor viene de filtros con polvo, humedad en la bandeja o un drenaje que no desagua.",
+    "Limpia los filtros y deja el equipo en ventilación un rato después de usarlo. Si el olor vuelve, hace falta una limpieza de serpentín y bandeja.", ["Los filtros y la bandeja", "El drenaje y el serpentín"])
+add("aire-acondicionado-lg-no-enciende-bucaramanga", "air", "Aire acondicionado LG no enciende en Bucaramanga", "Revisa pilas del control, energía y el automático antes de llamar al técnico.",
+    "Cambia las pilas del control y confirma que el automático esté arriba. Si sigue apagado, el técnico revisa la tarjeta y la alimentación.", ["La alimentación y el automático", "La tarjeta de la unidad interior"])
+add("lavavajillas-lg-no-seca-bucaramanga", "lvv", "Lavavajillas LG no seca los platos en Bucaramanga", "Si los platos salen mojados, puede faltar abrillantador o fallar el calentamiento o la ventilación.",
+    "Revisa que haya abrillantador y que la puerta cierre bien. Si sigue húmedo, el técnico revisa el calentamiento.", ["El abrillantador y el empaque", "El calentamiento"])
+add("lavavajillas-lg-no-enciende-bucaramanga", "lvv", "Lavavajillas LG no enciende en Bucaramanga", "Revisa que la puerta quede bien cerrada y que haya energía antes de llamar al técnico.",
+    "Cierra la puerta con firmeza y confirma el enchufe o el automático. Si no responde, el técnico revisa el seguro de la puerta y la placa.", ["El seguro de la puerta", "La placa y la alimentación"])
+add("lavavajillas-lg-deja-residuos-blancos-bucaramanga", "lvv", "Lavavajillas LG deja residuos blancos en Bucaramanga", "La capa blanca suele ser dureza del agua, falta de abrillantador o filtro sucio.",
+    "Limpia el filtro, usa abrillantador y sal si tu modelo lo pide, y prueba un ciclo de limpieza. Si persiste, se revisan la bomba y los aspersores.", ["El filtro y los aspersores", "El abrillantador"])
+add("mantenimiento-secadora-lg-bucaramanga", "sec", "Mantenimiento de secadora LG en Bucaramanga", "Limpiar el filtro y el ducto evita recalentamiento y ciclos largos.",
+    "El mantenimiento incluye limpiar filtro y ducto, revisar el calentamiento y los rodillos, y comprobar el funcionamiento.", ["El filtro y el ducto", "Los rodillos y el calentamiento"])
+add("mantenimiento-aire-acondicionado-lg-bucaramanga", "air", "Mantenimiento de aire acondicionado LG en Bucaramanga", "La limpieza de filtros, bandeja y drenaje ayuda a enfriar mejor y a evitar goteos y olores.",
+    "El mantenimiento incluye limpiar filtros, bandeja, drenaje y serpentín y revisar el funcionamiento. Conviene hacerlo antes de la temporada de más calor.", ["Los filtros y la bandeja", "El drenaje y el serpentín"])
+
 TERM_ORDER = list(P)  # servicio primero, fallas después
 LBL = {s: P[s]["h1"].replace(" en Bucaramanga", "").replace(" Bucaramanga", "").lower() + " Bucaramanga" for s in P}
 LBL["servicio-tecnico-lg-bucaramanga"] = "servicio técnico LG Bucaramanga"
@@ -331,6 +411,39 @@ GUIAS = [
   [("¿Los códigos significan lo mismo en todos los modelos?", "No siempre. Algunos se repiten entre modelos, pero el significado exacto está en el manual del tuyo."), ("¿Qué pasa si ignoro el código?", "Algunas fallas empeoran si se sigue usando el equipo, así que conviene revisarlo.")]),
 ]
 GPROD = {"nivelar": "lav", "bomba": "lav", "pelusa": "sec", "nevera": "nev", "aire": "air", "modelo": "gen", "codigo": "gen"}
+GUIAS += [
+ ("guia-que-hacer-si-tu-nevera-lg-deja-de-enfriar", "Qué hacer si tu nevera LG deja de enfriar", "Antes de llamar al técnico, hay revisiones sencillas que puedes hacer sin riesgo.", "tecnico-lg-explicando-diagnostico-nevera-cliente",
+  [("Revisiones rápidas", ["Confirma que la nevera esté enchufada y que el automático tenga energía.", "Mira que el panel no esté en un modo de demostración o de ahorro.", "Revisa que las puertas cierren bien y que el empaque no esté roto.", "No tapes las salidas de aire con alimentos."]),
+   ("Lo que no debes hacer", ["No desarmes cubiertas ni toques el compresor.", "No saques y pongas el enchufe varias veces seguidas.", "No dejes la puerta abierta para ver si enfría."]),
+   ("Cuándo llamar al técnico", ["Si todo lo anterior está bien y sigue sin enfriar.", "Si oyes golpeteos fuertes o el motor arranca y se apaga seguido.", "Si hay agua o escarcha que no se va."])],
+  [("¿Cuánto tarda en volver a enfriar?", "Depende de la causa. Si fue una puerta mal cerrada, en unas horas. Si hay una falla, hay que revisarla."), ("¿Pierdo los alimentos?", "Si la nevera lleva horas sin enfriar, revisa su estado antes de consumirlos.")]),
+ ("guia-como-cuidar-tu-lavadora-lg-y-evitar-fallas", "Cómo cuidar tu lavadora LG y evitar fallas", "Hábitos simples que alargan la vida útil de la lavadora y evitan olores y códigos de error.", "tecnico-lg-reparando-lavadora-cliente-hogar",
+  [("Cada semana", ["Deja la puerta entreabierta para que se seque el tambor.", "Limpia el empaque de la puerta con un paño.", "No dejes ropa mojada dentro."]),
+   ("Cada mes", ["Limpia el cajón del detergente.", "Usa el ciclo de limpieza de tina si tu modelo lo trae.", "Revisa las mangueras y las conexiones."]),
+   ("Cada 3 a 6 meses", ["Limpia el filtro de la bomba de drenaje.", "Revisa que la lavadora siga nivelada.", "Mira si las mallas de entrada tienen sedimento."])],
+  [("¿Cuánto detergente uso?", "El que indica el fabricante para el tamaño de carga. Más jabón no lava mejor y deja residuos."), ("¿Puedo lavar una sola prenda pesada?", "Mejor no: desbalancea la carga y puede mostrar un código de error.")]),
+ ("guia-como-cuidar-tu-secadora-lg-y-evitar-fallas", "Cómo cuidar tu secadora LG y evitar fallas", "La pelusa acumulada es la causa de muchos ciclos largos y recalentamientos.", "tecnico-lg-sonriendo-tableta-oficina",
+  [("En cada uso", ["Limpia el filtro de pelusa.", "No sobrecargues el tambor.", "Separa las prendas muy mojadas."]),
+   ("De vez en cuando", ["Revisa que el ducto de salida no esté doblado ni tapado.", "Limpia el entorno de la secadora de polvo y pelusa.", "Aspira la zona del filtro."]),
+   ("Señales de que algo falla", ["Los ciclos se alargan sin motivo.", "La ropa sale caliente pero húmeda.", "Hay olor a quemado: desconecta y no la uses."])],
+  [("¿Cada cuánto limpio el ducto?", "Depende del uso. Si los ciclos se alargan, revísalo antes."), ("¿Puedo secar cualquier prenda?", "Sigue las etiquetas de la ropa: algunas no soportan calor.")]),
+ ("guia-como-cuidar-tu-lavavajillas-lg", "Cómo cuidar tu lavavajillas LG", "Un filtro limpio y buen abrillantador evitan platos sucios y malos olores.", "asesora-lg-atencion-cliente",
+  [("Mantenimiento básico", ["Limpia el filtro del fondo con regularidad.", "Revisa que los brazos aspersores giren y no estén tapados.", "Limpia el empaque de la puerta."]),
+   ("Para mejores resultados", ["Quita los restos grandes de comida antes de cargar.", "Usa detergente para lavavajillas y abrillantador.", "No bloquees los aspersores con ollas o bandejas."]),
+   ("Cuándo revisar", ["Si queda agua en el fondo al terminar.", "Si los platos salen sucios o con capa blanca.", "Si gotea por la puerta."])],
+  [("¿Puedo usar detergente de loza a mano?", "No: hace demasiada espuma y puede dañar el equipo."), ("¿Cada cuánto limpio el filtro?", "Con regularidad, según el uso; si ves residuos, límpialo.")]),
+ ("guia-que-informacion-dar-al-tecnico-lg-en-la-primera-visita", "Qué información dar al técnico LG antes de la primera visita", "Con algunos datos llegamos mejor preparados y la visita rinde más.", "asesora-lg-atencion-cliente",
+  [("Datos del equipo", ["El tipo de equipo: nevera, lavadora, secadora, aire, lavavajillas o centro de lavado.", "El modelo de la etiqueta, en foto.", "Hace cuánto la compraste, si lo sabes."]),
+   ("La falla", ["Qué hace o qué no hace el equipo.", "El código que aparece, si hay uno.", "Desde cuándo pasa y si fue después de algo, como un corte de luz."]),
+   ("La visita", ["Tu barrio o dirección.", "Los días y las franjas en que puedes recibir al técnico.", "Quién va a estar en casa durante la revisión."])],
+  [("¿Debo tener el equipo despejado?", "Sí, ayuda que el técnico pueda moverlo y acceder a la parte de atrás."), ("¿Puedo estar presente en la revisión?", "Sí, y es lo recomendado: el técnico te explica lo que encuentra.")]),
+ ("guia-cuando-reparar-o-cambiar-tu-equipo-lg", "¿Reparar o cambiar tu equipo LG? Cómo decidir", "No siempre conviene cambiar el equipo: depende de la falla, de la edad y del valor de la reparación.", "tecnico-lg-explicando-diagnostico-nevera-cliente",
+  [("Cuándo suele convenir reparar", ["Cuando la falla es de una pieza concreta y el resto del equipo está bien.", "Cuando el equipo es relativamente reciente.", "Cuando el valor de la reparación es razonable frente al de un equipo nuevo."]),
+   ("Cuándo conviene pensar en cambiar", ["Cuando el equipo falla seguido por causas distintas.", "Cuando la reparación se acerca al valor de uno nuevo.", "Cuando el equipo ya no tiene la pieza que necesita."]),
+   ("Cómo decidir con datos", ["Pide el diagnóstico y el valor por escrito.", "Compáralo con el valor de un equipo nuevo similar.", "Pregunta qué garantía tiene la reparación."])],
+  [("¿El diagnóstico me obliga a reparar?", "No. Tú decides con el valor por escrito."), ("¿Me dicen si no vale la pena reparar?", "Sí: si el equipo no tiene arreglo razonable, te lo decimos.")]),
+]
+
 def gfig(i, k, hero_name, slug=""):
     key = next((v for kk, v in GPROD.items() if kk in slug), "gen")
     if k == 1 and key != "gen": n, alt = EQ[key]["prod"], EQ[key]["prod_alt"] + " en Bucaramanga"
