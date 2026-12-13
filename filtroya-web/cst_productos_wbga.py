@@ -32,9 +32,16 @@ def seccion(sid, h2, intro, cuerpo, alt=False):
 # portada
 home = OUT / "index.html"; t = home.read_text(encoding="utf-8")
 otros = ('<div class="prd">' + tile("producto-aire-whirlpool-pared", "Aire acondicionado Whirlpool de pared", "Aire acondicionado de pared", wa("Hola, quiero consultar por un aire acondicionado Whirlpool en Bucaramanga"), "Consúltanos por WhatsApp", ext=True) + "</div>")
-bloque = (CSS + seccion("productos", "Todos los equipos Whirlpool que atendemos en Bucaramanga", "Elige tu equipo para ver sus fallas más comunes y cómo pedir la visita a domicilio.", grid(["nev", "lav", "sec", "est", "hor", "lvv", "cen"])) +
-          seccion("filtros-de-agua", "Filtros de agua para refrigeradores Whirlpool", "Referencias de filtros del dispensador de agua y hielo. El técnico confirma la que corresponde a tu modelo antes de cambiarla.", filtros(), alt=True) +
-          seccion("otros-productos", "Otros productos de la línea Whirlpool", "Si tienes otro equipo de la marca, escríbenos y te decimos si podemos atenderlo.", otros))
+def tile_elegir(k):
+    n, alt, nombre, href, nota = EQT[k]; w, h = dim(n)
+    return (f'<a class="tile" href="{href}"><span class="ti-img"><img loading="lazy" src="/img/whirlpool/{n}.webp" alt="{esc(alt)} en Bucaramanga" width="{w}" height="{h}"></span>'
+            f'<b>{esc(nombre)}</b><small>{esc(nota)}</small><span class="go">Elegir →</span></a>')
+# una sola sección de equipos: se agregan al selector existente los dos productos que le faltaban
+i = t.index('<div class="tiles">'); j = t.index("</div>", i)
+t = t[:j] + tile_elegir("hor") + tile_elegir("cen") + t[j:]
+bloque = (CSS +
+          seccion("filtros-de-agua", "Filtros de agua para refrigeradores Whirlpool", "Referencias de filtros del dispensador de agua y hielo. El técnico confirma la que corresponde a tu modelo antes de cambiarla.", filtros()) +
+          seccion("otros-productos", "Otros productos de la línea Whirlpool", "Si tienes otro equipo de la marca, escríbenos y te decimos si podemos atenderlo.", otros, alt=True))
 i = t.index('id="equipos"'); j = t.index("<section", i + 10)
 t = t[:j] + bloque + t[j:]; t = t.replace("zonas y zonas con visita a domicilio", "zonas y municipios con visita a domicilio"); home.write_text(t, encoding="utf-8")
 
