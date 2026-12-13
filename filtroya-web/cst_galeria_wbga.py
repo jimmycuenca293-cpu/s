@@ -18,7 +18,7 @@ TEC = {"tecnico-whirlpool-perfil": "Técnico Whirlpool listo para una visita a d
        "tecnico-whirlpool-diagnostico-lavadora-2": "Técnico Whirlpool abriendo una lavadora de carga frontal", "recepcion-whirlpool-1": "Asesora del servicio técnico Whirlpool atendiendo en recepción",
        "recepcion-whirlpool-2": "Recepción del servicio técnico Whirlpool"}
 EQ = {"producto-nevera-whirlpool": "Nevera Whirlpool de dos puertas con dispensador", "producto-lavadora-whirlpool": "Lavadora Whirlpool", "producto-secadora-whirlpool": "Secadora Whirlpool", "producto-centro-lavado-whirlpool": "Centro de lavado Whirlpool",
-      "producto-estufa-whirlpool": "Estufa Whirlpool", "producto-horno-empotrable-whirlpool": "Horno empotrable Whirlpool", "producto-lavavajillas-whirlpool": "Lavavajillas Whirlpool", "producto-aire-whirlpool-pared": "Aire acondicionado Whirlpool de pared"}
+      "producto-estufa-whirlpool": "Estufa Whirlpool", "producto-horno-empotrable-whirlpool": "Horno empotrable Whirlpool", "producto-lavavajillas-whirlpool": "Lavavajillas Whirlpool"}
 FIL = {f"filtro-agua-refrigerador-whirlpool-{n}": f"Filtro de agua para refrigerador Whirlpool, referencia {n}" for n in ("1", "2", "3", "4", "5")}
 FIL["filtro-agua-refrigerador-whirlpool-ex"] = "Filtro de agua externo para refrigerador Whirlpool"
 def fig(n, d, ciudad=True):

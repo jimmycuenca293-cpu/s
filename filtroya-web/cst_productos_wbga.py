@@ -1,0 +1,56 @@
+# -*- coding: utf-8 -*-
+"""Whirlpool Bucaramanga: muestra TODAS las imágenes de productos en el sitio (portada, páginas de equipo y de filtro de agua).
+Uso: python3 cst_productos_wbga.py <carpeta_salida> <dominio> [whatsapp]"""
+import html, pathlib, re, sys, urllib.parse
+from PIL import Image
+OUT = pathlib.Path(sys.argv[1]); WAN = sys.argv[3] if len(sys.argv) > 3 else "573013810242"
+W = OUT / "whirlpool"; IMG = OUT / "img" / "whirlpool"; esc = html.escape
+wa = lambda t: f"https://wa.me/{WAN}?text=" + urllib.parse.quote(t)
+def dim(n): return Image.open(IMG / f"{n}.webp").size
+def tile(n, alt, nombre, href, nota="", ext=False):
+    w, h = dim(n)
+    a = f'<a href="{href}"' + (' target="_blank" rel="noopener"' if ext else "") + ">"
+    return (f'{a}<img src="/img/whirlpool/{n}.webp" alt="{esc(alt)}" width="{w}" height="{h}" loading="lazy" decoding="async"><b>{esc(nombre)}</b>' + (f"<small>{esc(nota)}</small>" if nota else "") + "</a>")
+CSS = ('<style>.prd{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:14px;margin-top:14px}.prd a{display:block;background:#fff;border:1px solid #e3e8f2;border-radius:14px;padding:12px;text-align:center;text-decoration:none;color:inherit}'
+       '.prd img{width:100%;height:170px;object-fit:contain;aspect-ratio:auto}.prd b{display:block;margin-top:8px;font-size:15px}.prd small{display:block;color:#5b6577;margin-top:2px}</style>')
+EQT = {
+ "nev": ("producto-nevera-whirlpool", "Nevera Whirlpool de dos puertas con dispensador de agua", "Neveras Whirlpool", "/whirlpool/reparacion-neveras/", "No enfría, hielo, ruido"),
+ "lav": ("producto-lavadora-whirlpool", "Lavadora Whirlpool para reparación a domicilio", "Lavadoras Whirlpool", "/whirlpool/reparacion-lavadoras/", "No drena, no centrifuga"),
+ "sec": ("producto-secadora-whirlpool", "Secadora Whirlpool para reparación a domicilio", "Secadoras Whirlpool", "/whirlpool/reparacion-secadoras/", "No calienta, tarda en secar"),
+ "est": ("producto-estufa-whirlpool", "Estufa Whirlpool a gas", "Estufas Whirlpool", "/whirlpool/reparacion-cocinas-y-hornos/", "Quemador, chispero, perillas"),
+ "hor": ("producto-horno-empotrable-whirlpool", "Horno empotrable Whirlpool", "Hornos empotrables Whirlpool", "/whirlpool/reparacion-cocinas-y-hornos/", "No calienta, resistencia"),
+ "lvv": ("producto-lavavajillas-whirlpool", "Lavavajillas Whirlpool", "Lavavajillas Whirlpool", "/whirlpool/reparacion-lavavajillas/", "No drena, no lava bien"),
+ "cen": ("producto-centro-lavado-whirlpool", "Centro de lavado Whirlpool, lavadora y secadora en columna", "Centros de lavado Whirlpool", "/whirlpool/reparacion-lavadoras/", "Lavadora y secadora en columna"),
+}
+FILT = [(f"filtro-agua-refrigerador-whirlpool-{n}", f"Filtro de agua para refrigerador Whirlpool, referencia {n}", f"Filtro Whirlpool {n}") for n in "12345"] + [("filtro-agua-refrigerador-whirlpool-ex", "Filtro de agua externo para refrigerador Whirlpool", "Filtro externo")]
+FPG = "/whirlpool/busquedas/filtro-de-agua-nevera-whirlpool-bucaramanga/"
+def grid(keys): return '<div class="prd">' + "".join(tile(EQT[k][0], EQT[k][1] + " en Bucaramanga", EQT[k][2], EQT[k][3], EQT[k][4]) for k in keys) + "</div>"
+def filtros(): return '<div class="prd">' + "".join(tile(n, a + " en Bucaramanga", nm, FPG, "Confirmamos tu referencia") for n, a, nm in FILT) + "</div>"
+def seccion(sid, h2, intro, cuerpo, alt=False):
+    return f'<section class="s{" alt" if alt else ""}" id="{sid}"><div class="w"><h2>{esc(h2)}</h2><p>{esc(intro)}</p>{cuerpo}</div></section>'
+
+# portada
+home = OUT / "index.html"; t = home.read_text(encoding="utf-8")
+otros = ('<div class="prd">' + tile("producto-aire-whirlpool-pared", "Aire acondicionado Whirlpool de pared", "Aire acondicionado de pared", wa("Hola, quiero consultar por un aire acondicionado Whirlpool en Bucaramanga"), "Consúltanos por WhatsApp", ext=True) + "</div>")
+bloque = (CSS + seccion("productos", "Todos los equipos Whirlpool que atendemos en Bucaramanga", "Elige tu equipo para ver sus fallas más comunes y cómo pedir la visita a domicilio.", grid(["nev", "lav", "sec", "est", "hor", "lvv", "cen"])) +
+          seccion("filtros-de-agua", "Filtros de agua para refrigeradores Whirlpool", "Referencias de filtros del dispensador de agua y hielo. El técnico confirma la que corresponde a tu modelo antes de cambiarla.", filtros(), alt=True) +
+          seccion("otros-productos", "Otros productos de la línea Whirlpool", "Si tienes otro equipo de la marca, escríbenos y te decimos si podemos atenderlo.", otros))
+i = t.index('id="equipos"'); j = t.index("<section", i + 10)
+t = t[:j] + bloque + t[j:]; t = t.replace("zonas y zonas con visita a domicilio", "zonas y municipios con visita a domicilio"); home.write_text(t, encoding="utf-8")
+
+# páginas de equipo y del filtro de agua
+PAG = {"reparacion-neveras": (["nev"], True), "reparacion-lavadoras": (["lav", "cen"], False), "reparacion-secadoras": (["sec", "cen"], False),
+       "reparacion-cocinas-y-hornos": (["est", "hor"], False), "reparacion-lavavajillas": (["lvv"], False)}
+for slug, (keys, conf) in PAG.items():
+    f = W / slug / "index.html"; t = f.read_text(encoding="utf-8")
+    cuerpo = grid(keys) + (("<h3 style='margin-top:18px'>Filtros de agua del dispensador</h3>" + filtros()) if conf else "")
+    nombre = {"reparacion-neveras": "neveras", "reparacion-lavadoras": "lavadoras", "reparacion-secadoras": "secadoras", "reparacion-cocinas-y-hornos": "estufas y hornos", "reparacion-lavavajillas": "lavavajillas"}[slug]
+    blk = CSS + seccion("productos", f"Productos Whirlpool: {nombre} que reparamos", "Estos son los equipos Whirlpool que revisamos y reparamos a domicilio en Bucaramanga.", cuerpo)
+    k = '<section class="band"'; assert k in t; f.write_text(t.replace(k, blk + k, 1), encoding="utf-8")
+f = W / "busquedas" / "filtro-de-agua-nevera-whirlpool-bucaramanga" / "index.html"; t = f.read_text(encoding="utf-8")
+k = '<section class="s alt"><div class="w"><h2>Qué puedes hacer antes de la visita'
+k = '<section class="s"><div class="w"><h2>Qué puedes hacer antes de la visita'
+assert k in t
+blk = CSS + seccion("filtros", "Referencias de filtros de agua Whirlpool", "Estas son las referencias que revisamos. Escríbenos la foto de la etiqueta de tu nevera y confirmamos cuál lleva.", filtros(), alt=True)
+f.write_text(t.replace(k, blk + k, 1), encoding="utf-8")
+print("productos: portada + 5 páginas de equipo + filtro")

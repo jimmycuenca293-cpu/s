@@ -8,4 +8,5 @@ rm -rf $OUTD; mkdir -p $OUTD
 python3 cst_build.py $OUTD 2>&1 | tail -1
 python3 -I cst_galeria_wbga.py $OUTD $DOMN 2>&1 | tail -1
 python3 -I cst_seo_wbga.py $OUTD $DOMN 573013810242 2>&1 | tail -3
+python3 -I cst_productos_wbga.py $OUTD $DOMN 573013810242 2>&1 | tail -2
 echo FIN
