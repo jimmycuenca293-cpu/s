@@ -23,7 +23,7 @@ for d in sorted(W.glob("servicio-tecnico-*")):
     zonas[z] = nombre
 from PIL import Image
 IMGD = OUT / "img" / "whirlpool"
-FZ = [("tecnico-whirlpool-reparando-secadora", "Técnico Whirlpool reparando una secadora en Bucaramanga"), ("familia-whirlpool-lavanderia", "Familia con su lavadora y secadora Whirlpool funcionando bien en Bucaramanga"), ("tecnico-whirlpool-perfil", "Técnico Whirlpool listo para una visita a domicilio en Bucaramanga"), ("tecnico-whirlpool-diagnostico-cliente", "Técnico Whirlpool explicando el diagnóstico a un cliente en Bucaramanga"),
+FZ = [("tecnico-whirlpool-con-camioneta", "Técnico Whirlpool con su tablet y su maleta de herramientas junto a la camioneta, listo para una visita a domicilio en Bucaramanga"), ("tecnico-whirlpool-reparando-secadora", "Técnico Whirlpool reparando una secadora en Bucaramanga"), ("familia-whirlpool-lavanderia", "Familia con su lavadora y secadora Whirlpool funcionando bien en Bucaramanga"), ("tecnico-whirlpool-perfil", "Técnico Whirlpool listo para una visita a domicilio en Bucaramanga"), ("tecnico-whirlpool-diagnostico-cliente", "Técnico Whirlpool explicando el diagnóstico a un cliente en Bucaramanga"),
       ("tecnico-whirlpool-diagnostico-nevera", "Técnico Whirlpool revisando una nevera en Bucaramanga"), ("tecnico-whirlpool-diagnostico-lavadora-1", "Técnico Whirlpool diagnosticando una lavadora en Bucaramanga"),
       ("tecnico-whirlpool-diagnostico-lavadora-2", "Técnico Whirlpool abriendo una lavadora de carga frontal en Bucaramanga"), ("recepcion-whirlpool-1", "Asesora del servicio técnico Whirlpool atendiendo a un cliente en Bucaramanga")]
 def fz(k):

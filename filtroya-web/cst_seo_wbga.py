@@ -365,7 +365,7 @@ def ld_page(url, title, desc, crumbs, faqs, service=None):
 HUB = f"/whirlpool/busquedas/"
 urls = []
 heros_rot = ["tecnico-whirlpool-reparando-secadora", "familia-whirlpool-lavanderia", "tecnico-whirlpool-perfil", "tecnico-whirlpool-diagnostico-cliente", "tecnico-whirlpool-diagnostico-nevera", "tecnico-whirlpool-diagnostico-lavadora-1", "tecnico-whirlpool-diagnostico-lavadora-2", "recepcion-whirlpool-1"]
-HALT = {"tecnico-whirlpool-reparando-secadora": "Técnico Whirlpool reparando una secadora en Bucaramanga", "familia-whirlpool-lavanderia": "Familia con su lavadora y secadora Whirlpool funcionando bien en Bucaramanga", "tecnico-whirlpool-perfil": "Técnico Whirlpool listo para una visita a domicilio en Bucaramanga", "tecnico-whirlpool-diagnostico-cliente": "Técnico Whirlpool explicando el diagnóstico a un cliente en Bucaramanga",
+HALT = {"tecnico-whirlpool-con-camioneta": "Técnico Whirlpool con su tablet y su maleta de herramientas junto a la camioneta, listo para una visita a domicilio en Bucaramanga", "tecnico-whirlpool-reparando-secadora": "Técnico Whirlpool reparando una secadora en Bucaramanga", "familia-whirlpool-lavanderia": "Familia con su lavadora y secadora Whirlpool funcionando bien en Bucaramanga", "tecnico-whirlpool-perfil": "Técnico Whirlpool listo para una visita a domicilio en Bucaramanga", "tecnico-whirlpool-diagnostico-cliente": "Técnico Whirlpool explicando el diagnóstico a un cliente en Bucaramanga",
         "tecnico-whirlpool-diagnostico-nevera": "Técnico Whirlpool revisando una nevera en Bucaramanga", "tecnico-whirlpool-diagnostico-lavadora-1": "Técnico Whirlpool diagnosticando una lavadora en Bucaramanga",
         "tecnico-whirlpool-diagnostico-lavadora-2": "Técnico Whirlpool abriendo una lavadora de carga frontal en Bucaramanga", "recepcion-whirlpool-1": "Asesora del servicio técnico Whirlpool atendiendo a un cliente en Bucaramanga"}
 
@@ -386,6 +386,7 @@ for i, slug in enumerate(TERM_ORDER):
     if len(rel) < 5: rel += [s for s in TERM_ORDER if s != slug and s not in rel][: 5 - len(rel)]
     himg2 = heros_rot[(i + 3) % len(heros_rot)]
     if d["eq"] == "lav": himg2 = "familia-whirlpool-lavanderia"
+    if slug in ("tecnico-whirlpool-bucaramanga", "tecnico-whirlpool-a-domicilio-bucaramanga", "servicio-tecnico-whirlpool-urgente-bucaramanga", "servicio-tecnico-whirlpool-cerca-de-mi", "servicio-tecnico-whirlpool-bucaramanga"): himg2 = "tecnico-whirlpool-con-camioneta"
     elif himg2 == "familia-whirlpool-lavanderia" or himg2 == himg: himg2 = "tecnico-whirlpool-diagnostico-cliente" if himg != "tecnico-whirlpool-diagnostico-cliente" else "tecnico-whirlpool-perfil"
     fig2 = '<figure style="margin:0 0 16px">' + img(himg2, HALT[himg2], st="aspect-ratio:auto;max-height:340px;width:auto;max-width:100%;border-radius:14px;display:block") + "</figure>"
     main = (hero(d["h1"], d["lead"], himg, HALT[himg]) +
@@ -503,7 +504,7 @@ GPROD = {"nivelar": ("producto-lavadora-whirlpool", "Lavadora Whirlpool en Bucar
          "senales": ("producto-lavadora-whirlpool", "Lavadora Whirlpool en Bucaramanga"), "ruidos": ("producto-nevera-whirlpool", "Nevera Whirlpool en Bucaramanga"),
          "mantenimiento-a-tu-nevera": ("producto-nevera-whirlpool", "Nevera Whirlpool en Bucaramanga"), "tarda-en-secar": ("producto-secadora-whirlpool", "Secadora Whirlpool en Bucaramanga"),
          "mal-olor": ("producto-lavadora-whirlpool", "Lavadora Whirlpool en Bucaramanga"), "estufa-y-horno": ("producto-estufa-whirlpool", "Estufa Whirlpool en Bucaramanga")}
-TECG = [("tecnico-whirlpool-perfil", HALT["tecnico-whirlpool-perfil"]), ("tecnico-whirlpool-diagnostico-cliente", HALT["tecnico-whirlpool-diagnostico-cliente"]), ("recepcion-whirlpool-2", "Recepción del servicio técnico Whirlpool en Bucaramanga"),
+TECG = [("tecnico-whirlpool-con-camioneta", HALT["tecnico-whirlpool-con-camioneta"]), ("tecnico-whirlpool-perfil", HALT["tecnico-whirlpool-perfil"]), ("tecnico-whirlpool-diagnostico-cliente", HALT["tecnico-whirlpool-diagnostico-cliente"]), ("recepcion-whirlpool-2", "Recepción del servicio técnico Whirlpool en Bucaramanga"),
         ("tecnico-whirlpool-diagnostico-nevera", HALT["tecnico-whirlpool-diagnostico-nevera"]), ("tecnico-whirlpool-diagnostico-lavadora-1", HALT["tecnico-whirlpool-diagnostico-lavadora-1"]), ("recepcion-whirlpool-1", HALT["recepcion-whirlpool-1"]),
         ("tecnico-whirlpool-diagnostico-lavadora-2", HALT["tecnico-whirlpool-diagnostico-lavadora-2"])]
 def gfig(i, k, hero_name, slug=""):

@@ -6,6 +6,7 @@ from PIL import Image
 OUT = pathlib.Path(sys.argv[1]); WAN = sys.argv[3] if len(sys.argv) > 3 else "573013810242"
 W = OUT / "whirlpool"; IMG = OUT / "img" / "whirlpool"; esc = html.escape
 wa = lambda t: f"https://wa.me/{WAN}?text=" + urllib.parse.quote(t)
+ALT_TEC = "Técnico Whirlpool con su tablet y su maleta de herramientas junto a la camioneta, listo para una visita a domicilio en Bucaramanga"
 def dim(n): return Image.open(IMG / f"{n}.webp").size
 def tile(n, alt, nombre, href, nota="", ext=False):
     w, h = dim(n)
@@ -32,6 +33,12 @@ def seccion(sid, h2, intro, cuerpo, alt=False):
 # portada
 home = OUT / "index.html"; t = home.read_text(encoding="utf-8")
 otros = ('<div class="prd">' + tile("producto-aire-whirlpool-pared", "Aire acondicionado Whirlpool de pared", "Aire acondicionado de pared", wa("Hola, quiero consultar por un aire acondicionado Whirlpool en Bucaramanga"), "Consúltanos por WhatsApp", ext=True) + "</div>")
+def figtec(mh):
+    n = "tecnico-whirlpool-con-camioneta"; w, h = dim(n)
+    return (f'<figure style="margin:0"><img src="/img/whirlpool/{n}.webp" alt="{esc(ALT_TEC)}" width="{w}" height="{h}" loading="lazy" decoding="async" style="aspect-ratio:auto;max-height:{mh}px;width:auto;max-width:100%;border-radius:14px;display:block"></figure>')
+def lado(figura):
+    return ('<div style="display:flex;flex-wrap:wrap;gap:24px;align-items:center;margin-top:14px">' + figura +
+            '<ul style="flex:1 1 280px;min-width:0;margin:0;padding-left:20px;line-height:1.9"><li>Revisa tu equipo contigo presente.</li><li>Te explica la falla con palabras simples.</li><li>Te da el valor por escrito antes de reparar.</li><li>Solo repara si tú lo apruebas.</li></ul></div>')
 def tile_elegir(k):
     n, alt, nombre, href, nota = EQT[k]; w, h = dim(n)
     return (f'<a class="tile" href="{href}"><span class="ti-img"><img loading="lazy" src="/img/whirlpool/{n}.webp" alt="{esc(alt)} en Bucaramanga" width="{w}" height="{h}"></span>'
@@ -41,11 +48,17 @@ i = t.index('<div class="tiles">'); j = t.index("</div>", i)
 t = t[:j] + tile_elegir("hor") + tile_elegir("cen") + t[j:]
 bloque = (CSS +
           seccion("filtros-de-agua", "Filtros de agua para refrigeradores Whirlpool", "Referencias de filtros del dispensador de agua y hielo. El técnico confirma la que corresponde a tu modelo antes de cambiarla.", filtros()) +
+          seccion("tecnico-a-domicilio", "Así llega tu técnico a casa", "Llega con su tablet y sus herramientas, revisa el equipo contigo presente, te explica la falla y te da el valor por escrito antes de reparar.", lado(figtec(480)), alt=True) +
           seccion("despues-de-la-visita", "Tu lavandería funcionando otra vez", "Después de la visita, tu lavadora y tu secadora Whirlpool vuelven a trabajar con normalidad y tu familia a lo suyo.", "<figure style='margin:14px 0 0'>" + f'<img src="/img/whirlpool/familia-whirlpool-lavanderia.webp" alt="Familia con su lavadora y secadora Whirlpool funcionando bien en Bucaramanga" width="{dim("familia-whirlpool-lavanderia")[0]}" height="{dim("familia-whirlpool-lavanderia")[1]}" loading="lazy" decoding="async" style="aspect-ratio:auto;max-height:460px;width:auto;max-width:100%;border-radius:14px;display:block">' + "</figure>") +
           seccion("otros-productos", "Otros productos de la línea Whirlpool", "Si tienes otro equipo de la marca, escríbenos y te decimos si podemos atenderlo.", otros, alt=True))
 i = t.index('id="equipos"'); j = t.index("<section", i + 10)
 t = t[:j] + bloque + t[j:]; t = t.replace("zonas y zonas con visita a domicilio", "zonas y municipios con visita a domicilio"); home.write_text(t, encoding="utf-8")
 
+# quiénes somos: el técnico en tu casa
+f = W / "quienes-somos" / "index.html"; t = f.read_text(encoding="utf-8"); k = '<section class="band"'
+if k in t:
+    blk = seccion("tecnico-en-tu-casa", "Nuestro técnico en tu casa", "Así trabajamos: el técnico llega, revisa tu equipo contigo presente y te explica el diagnóstico antes de reparar.", lado(figtec(480)))
+    f.write_text(t.replace(k, blk + k, 1), encoding="utf-8")
 # páginas de equipo y del filtro de agua
 PAG = {"reparacion-neveras": (["nev"], True), "reparacion-lavadoras": (["lav", "cen"], False), "reparacion-secadoras": (["sec", "cen"], False),
        "reparacion-cocinas-y-hornos": (["est", "hor"], False), "reparacion-lavavajillas": (["lvv"], False)}
