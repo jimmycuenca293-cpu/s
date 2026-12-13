@@ -11,5 +11,6 @@ python3 -I cst_seo_wbga.py $OUTD $DOMN 573013810242 2>&1 | tail -3
 python3 -I cst_productos_wbga.py $OUTD $DOMN 573013810242 2>&1 | tail -2
 python3 -I cst_zonas_wbga.py $OUTD 2>&1 | tail -2
 python3 -I cst_limpieza_wbga.py $OUTD 2>&1 | tail -2
+python3 -I cst_arma_wbga.py $OUTD $DOMN 573013810242 2>&1 | tail -2
 python3 -I cst_dedup_wbga.py $OUTD 2>&1 | tail -2
 echo FIN
