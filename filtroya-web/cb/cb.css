@@ -202,3 +202,10 @@ footer .cp{border-top:1px solid #2a2f3b;margin-top:28px;padding-top:18px;font-si
 footer{background:radial-gradient(700px 300px at 0 0,color-mix(in srgb,var(--c) 40%,transparent),transparent 70%),#0f1117}
 @media(max-width:900px){.hero .w{padding-bottom:64px}}
 .pc .ph,.fi .ph{background:radial-gradient(circle at 50% 50%,#fff 0 56%,transparent 57%),linear-gradient(160deg,color-mix(in srgb,var(--c) 8%,#fff),color-mix(in srgb,var(--c) 22%,#fff))}
+/* v5: sin círculos detrás de los productos: fondo limpio */
+.pc .ph,.fi .ph{background:linear-gradient(180deg,#fff 0%,var(--tint) 100%)}
+.stage{width:min(100%,400px)}
+.stage::before{inset:0;border-radius:28px;box-shadow:0 30px 70px -24px rgba(0,0,0,.55);background:#fff}
+.stage::after{display:none}
+.stage img{border-radius:20px;max-width:92%}
+.badge{right:-12px;top:-18px}
