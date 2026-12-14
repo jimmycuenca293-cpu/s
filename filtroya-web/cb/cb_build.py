@@ -176,11 +176,18 @@ def card(p, ciudad=None):
 
 
 def buscador():
-    return ('<div class="find"><input type="search" id="q" placeholder="Escribe tu ciudad o municipio…" aria-label="Buscar mi ciudad" autocomplete="off" data-find></div><div class="hits" id="hits" aria-live="polite"></div>')
+    return ""   # el buscador vive dentro del consultor de disponibilidad (DISP)
 
 
-LOCBOX = ('<section class="loc"><div class="w"><div class="lb"><div><b>¿Tenemos cobertura donde estás?</b><span>Detecta tu ubicación y te decimos si llegamos a tu ciudad. Tu ubicación se queda en tu navegador: no la guardamos.</span></div>'
-          '<button class="btn" type="button" id="loc">Detectar mi ubicación</button></div><div id="locres" class="locres" aria-live="polite" hidden></div></div></section>')
+DISP = ('<section class="disp" id="disponibilidad"><div class="w"><div class="dcard"><div class="dh"><span class="sec-k">Consulta de disponibilidad</span><h2>¿Llegamos a tu ciudad? Escríbela y míralo al instante</h2>'
+        '<p>Escribe tu ciudad o municipio. Te mostramos si hay disponibilidad, cuánto demora la entrega y los filtros que puedes pedir.</p></div>'
+        '<div class="dq"><input type="search" id="dq" placeholder="Ej: Medellín, Cali, Soacha…" autocomplete="off" aria-label="Escribe tu ciudad o municipio"><button type="button" class="btn o s" id="dloc">Usar mi ubicación</button>'
+        '<div class="dsug" id="dsug" role="listbox" hidden></div></div><div id="dres" class="dres" aria-live="polite" hidden></div></div></div></section>')
+LOCBOX = DISP
+IC_CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.500l2.700 2.700L16 9.500"/></svg>'
+IC_BOX = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.500 12 3l9 4.500v9L12 21l-9-4.500z"/><path d="M3 7.500 12 12l9-4.500M12 12v9"/></svg>'
+IC_MAP = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 21s7-6.200 7-11.500A7 7 0 0 0 5 9.500C5 14.800 12 21 12 21z"/><circle cx="12" cy="9.500" r="2.500"/></svg>'
+IC_CHAT = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 5h16v11H9l-5 4z"/><path d="M8 9.500h8M8 12.500h5"/></svg>'
 PASOS = (f'<div class="steps"><div><b>Escríbenos</b>Cuéntanos el modelo de tu nevecón {esc(NOM)} o la referencia del filtro.</div>'
          '<div><b>Confirmamos</b>Un asesor revisa contigo la referencia y la dirección de entrega.</div>'
          '<div><b>Despachamos</b>Enviamos el filtro a tu ciudad. Te damos un tiempo estimado.</div>'
@@ -199,13 +206,18 @@ home = (f'<section class="hero"><div class="w"><div><span class="kk">Solo {esc(N
         f'<section class="bl" id="filtros"><div class="w"><div class="sh"><div><span class="sec-k">Catálogo {esc(NOM)}</span><h2>Filtros de agua {esc(NOM)}</h2></div>'
         f'<p>Cada filtro lleva su referencia y los nevecones compatibles. Si no sabes cuál es el tuyo, escríbenos con una foto de la etiqueta.</p></div>'
         f'<div class="grid g{min(len(PRODS), 3) if len(PRODS) < 4 else 3}">' + "".join(card(p) for p in PRODS) + '</div></div></section>'
+        f'<section class="bl"><div class="w"><div class="feat">'
+        f'<div>{IC_CHECK}<b>Referencia confirmada</b><span>Un asesor revisa contigo el modelo de tu nevecón antes de enviar.</span></div>'
+        f'<div>{IC_BOX}<b>Pago contra entrega</b><span>Sin pasarela ni datos de tarjeta: pagas cuando recibes el filtro.</span></div>'
+        f'<div>{IC_MAP}<b>Cobertura nacional</b><span>Enviamos a ciudades y municipios de todo Colombia.</span></div>'
+        f'<div>{IC_CHAT}<b>Atención por WhatsApp</b><span>Resolvemos tus dudas de referencia, instalación y entrega.</span></div></div></div></section>'
         f'<section class="bl alt"><div class="w"><div class="sh"><div><span class="sec-k">Así se pide</span><h2>Pides por WhatsApp, pagas al recibir</h2></div></div>{PASOS}</div></section>'
         f'<section class="bl dk"><div class="w cbox"><div><span class="sec-k" style="color:#fff;opacity:.7">Pago contra entrega</span><h2>No pagas nada hasta tener el filtro</h2>'
         f'<p>Este sitio no tiene pasarela de pagos ni carrito: no te pedimos datos de tarjeta. Hablas con un asesor, confirmas la referencia de tu nevecón {esc(NOM)} y pagas cuando el filtro llega.</p>'
         f'<p><a href="/pago-contra-entrega/"><b>Cómo funciona el pago contra entrega →</b></a></p></div>'
         f'<ul><li><b>1. Sin riesgo de referencia equivocada</b>Un asesor revisa contigo el modelo antes de enviar.</li><li><b>2. Sin datos de tarjeta</b>No se pide número de tarjeta, clave ni código de seguridad.</li>'
         f'<li><b>3. Pagas en tu puerta</b>El medio de pago y los datos de entrega se confirman por WhatsApp antes del despacho.</li></ul></div></section>'
-        f'<section class="bl"><div class="w"><div class="sh"><div><span class="sec-k">Envíos</span><h2>¿A qué ciudad lo enviamos?</h2></div><p>Escribe tu ciudad o municipio y ve el tiempo estimado de entrega.</p></div>{buscador()}'
+        f'<section class="bl"><div class="w"><div class="sh"><div><span class="sec-k">Envíos</span><h2>¿A qué ciudad lo enviamos?</h2></div><p>Elige una ciudad principal o usa la consulta de disponibilidad de arriba.</p></div>{buscador()}'
         f'<div class="pills">' + "".join(f'<a href="{C_URL(m)}">{esc(m["c"])}</a>' for m in TOP) + '<a href="/ciudades/">Ver todas las ciudades →</a></div></div></section>'
         f'<section class="bl alt"><div class="w tx2"><span class="sec-k">Preguntas frecuentes</span><h2>Antes de pedir tu filtro {esc(NOM)}</h2>{faq_html(FAQ_HOME)}<p><a href="/preguntas-frecuentes/">Ver todas las preguntas →</a></p></div></section>')
 pagina("/", f"Filtro de Agua {NOM} Colombia | Pago Contra Entrega", desc_h, home, [
@@ -327,7 +339,8 @@ cuerpo = (crumbs([("/", "Inicio"), ("/ciudades/", "Ciudades")]) + LOCBOX +
           f'<section class="bl"><div class="w"><h1>Filtros de agua {esc(NOM)} en toda Colombia</h1><p class="lead">Elige tu ciudad o municipio. Todas las entregas se pagan contra entrega.</p>{buscador()}'
           '<h2 style="margin-top:34px">Por departamento</h2>' + "".join(f'<details class="dep"><summary>{esc(d)} <span>{len(l)} ciudades</span></summary><div class="pills">' + "".join(f'<a href="{C_URL(m)}">{esc(m["c"])}</a>' for m in sorted(l, key=lambda x: x["c"])) + f'<a href="/{slug(d)}-filtros/"><b>Ver {esc(d)} →</b></a></div></details>' for d, l in sorted(POR_DEP.items())) + '</div></section>')
 pagina("/ciudades/", f"Filtros de Agua {NOM} en Todas las Ciudades de Colombia", f"Encuentra tu ciudad o municipio: filtros de agua {NOM} con asesoría por WhatsApp y pago contra entrega en {len(MUN)} ciudades de Colombia.", cuerpo, [bc_ld([("/", "Inicio"), ("/ciudades/", "Ciudades")])], pr="0.8")
-w("ciudades.json", json.dumps([[m["c"], m["d"], C_URL(m), DIAS(m)] + ([round(m["coord"][0], 3), round(m["coord"][1], 3)] if m.get("coord") and m["coord"][0] is not None else []) for m in MUN], ensure_ascii=False, separators=(",", ":")))
+w("ciudades.json", json.dumps([dict(n=m["c"], d=m["d"], u=C_URL(m), t=DIAS(m), s=m["s"], m=1 if m["main"] else 0, **({"la": round(m["coord"][0], 3), "lo": round(m["coord"][1], 3)} if m.get("coord") and m["coord"][0] is not None else {})) for m in MUN], ensure_ascii=False, separators=(",", ":")))
+w("productos.json", json.dumps(dict(marca=NOM, wa=WA, prods=[dict(n=f"Filtro {NOM} {p['corto']}", ref=p["ref"], tipo=p["tipo"], img=p["img_s"], u=f"/{p['slug']}/") for p in PRODS]), ensure_ascii=False, separators=(",", ":")))
 
 # ───────────────────────────── modelos de nevecón ─────────────────────────────
 filas = "".join(f'<tr><td>{esc(mod)}</td><td><a href="/{p["slug"]}/">{esc(NOM)} {esc(p["corto"])} {esc(p["ref"])}</a></td></tr>' for p in PRODS for mod in p["modelos"])
