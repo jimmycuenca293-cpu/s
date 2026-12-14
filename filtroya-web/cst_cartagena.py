@@ -6,8 +6,8 @@ Se ejecuta DESPUÉS de cst_build.py (CST_CENTRO=1 CST_RAIZ=cartagena CST_INTL=1 
 
 Qué hace:
   1. Quita "independiente" y la página "autorizado o independiente" (la identidad es "servicio técnico", sin afirmar ni negar nada).
-  2. Mueve la portada de Samsung a /samsung/ (cada marca queda en su carpeta) y deja la raíz para el sitio multimarca.
-  3. Portada neutra multimarca + /marcas/ + /zonas/ + /busquedas/.
+  2. La portada es la de Samsung (marca principal) y lleva la sección de neveras y nevecones de todas las marcas.
+  3. /marcas/ + /zonas/ + /busquedas/.
   4. Páginas multimarca de SEO local: por equipo, por zona y por equipo y zona, con enlaces a las páginas de cada marca.
   5. Páginas neutras de contacto, quiénes somos, términos y privacidad.
   6. Sitemap, robots (Content-Signal), llms.txt y clave IndexNow.
@@ -99,23 +99,10 @@ for f in list(OUT.rglob("*.html")) + [OUT / "llms.txt"] + list(OUT.glob("sitemap
 quedan = [str(f.relative_to(OUT)) for f in OUT.rglob("*.html") if re.search(r"[Ii]ndependiente|autorizado-o", leer(f))]
 print("limpieza:", n_l, "archivos; con 'independiente':", len(quedan), quedan[:4])
 
-# ═══════════════════════════ 2. la portada de Samsung pasa a /samsung/ ═══════════════════════════
-def reloc(t):
-    t = t.replace(f'"{DOM}/"', f'"{DOM}/samsung/"').replace(f'"{DOM}/#', f'"{DOM}/samsung/#')
-    t = t.replace(f"<loc>{DOM}/</loc>", f"<loc>{DOM}/samsung/</loc>")
-    return t.replace('href="/"', 'href="/samsung/"').replace('href="/#', 'href="/samsung/#')
-
-
+# ═══════════════════════════ 2. la portada de Samsung se queda en la raíz ═══════════════════════════
 home_sam = leer(OUT / "index.html")
 HEAD_TPL, BODY_TPL = home_sam.split("</head>", 1)
-escribir(OUT / "samsung" / "index.html", reloc(home_sam))
-for f in list((OUT / "samsung").rglob("index.html")) + [OUT / "sitemap-samsung.xml"]:
-    if f == OUT / "samsung" / "index.html":
-        continue
-    t = leer(f)
-    n = reloc(t)
-    if n != t:
-        escribir(f, n)
+BU = lambda b: "/" if b == "samsung" else f"/{b}/"   # noqa: E731  la portada de Samsung es la raíz
 
 # ═══════════════════════════ datos de equipos ═══════════════════════════
 EQ = [
@@ -187,7 +174,7 @@ escribir(OUT / "img" / "logo-servicio-tecnico-cartagena.svg",
 HEADER = (f'<header class="h"><div class="w"><a class="logo" href="/"><span>Servicio Técnico<small>en Cartagena</small></span>'
           f'<img class="flag" src="/img/flags/co.svg" alt="Bandera de Colombia" width="33" height="22"></a>'
           f'<a class="btn s" href="{WA_BASE}" target="_blank" rel="noopener">Pedir visita</a></div></header>')
-NAV = ('<nav class="chips" aria-label="Menú"><div class="w"><a href="/">Inicio</a><a href="/#equipos">Reparar mi equipo</a><a href="/marcas/">Marcas</a>'
+NAV = ('<nav class="chips" aria-label="Menú"><div class="w"><a href="/">Inicio</a><a href="/reparacion-de-neveras-en-cartagena/">Neveras</a><a href="/marcas/">Marcas</a>'
        '<a href="/zonas/">Zonas</a><a href="/busquedas/">Búsquedas</a><a href="/quienes-somos/">Quiénes somos</a><a href="/contacto/">Contacto</a></div></nav>')
 
 
@@ -197,7 +184,7 @@ def ulinks(items):
 
 FOOTER = ('<footer><div class="w"><span class="fl"><b>Servicio Técnico en Cartagena</b></span><div class="g c4">'
           "<div><h3>Equipos</h3>" + ulinks([(f"/reparacion-de-{e['k']}-en-cartagena/", f"Reparación de {e['n']}") for e in EQ]) + "</div>"
-          "<div><h3>Marcas</h3>" + ulinks([(f"/{b}/", f"Servicio técnico {BN[b]}") for b in BL]) + "</div>"
+          "<div><h3>Marcas</h3>" + ulinks([(BU(b), f"Servicio técnico {BN[b]}") for b in BL]) + "</div>"
           "<div><h3>Zonas</h3>" + ulinks([(f"/servicio-tecnico-en-{z[0]}-cartagena/", z[1]) for z in ZONAS[:8]] + [("/zonas/", "Todas las zonas")]) + "</div>"
           "<div><h3>Información</h3>" + ulinks([("/quienes-somos/", "Quiénes somos"), ("/contacto/", "Contacto"), ("/terminos-y-condiciones/", "Términos y condiciones"),
                                                   ("/politica-de-privacidad/", "Política de privacidad"), ("/busquedas/", "Búsquedas populares")])
@@ -300,13 +287,13 @@ def reg(ruta, pr="0.6"):
 R_EQ = lambda e: f"/reparacion-de-{e['k']}-en-cartagena/"            # noqa: E731
 R_ZN = lambda z: f"/servicio-tecnico-en-{z}-cartagena/"              # noqa: E731
 R_EZ = lambda e, z: f"/reparacion-de-{e['k']}-en-{z}-cartagena/"     # noqa: E731
-cards_marca = "".join(f'<a class="card l" href="/{b}/"><span class="t">Servicio técnico {esc(BN[b])}</span><br><small>Equipos, fallas, códigos de error y zonas de {esc(BN[b])} en Cartagena</small></a>' for b in BL)
+cards_marca = "".join(f'<a class="card l" href="{BU(b)}"><span class="t">Servicio técnico {esc(BN[b])}</span><br><small>Equipos, fallas, códigos de error y zonas de {esc(BN[b])} en Cartagena</small></a>' for b in BL)
 cards_eq = "".join(f'<a class="card l" href="{R_EQ(e)}"><span class="t">{esc(e["t"])}</span><br><small>{esc(e["f"][0].capitalize())}, {esc(e["f"][1])} y más</small></a>' for e in EQ)
 pills_zona = "".join(f'<a class="pill" href="{R_ZN(z[0])}">{esc(z[1])}</a>' for z in ZONAS)
 BUSQ = [("servicio técnico en Cartagena", "/"), ("servicio técnico de electrodomésticos en Cartagena", "/"), ("técnico de neveras en Cartagena", R_EQ(EQD["neveras"])),
         ("reparación de lavadoras a domicilio en Cartagena", R_EQ(EQD["lavadoras"]))]
 BUSQ += [(f"técnico de {EQD[k]['n']} en Cartagena", R_EQ(EQD[k])) for k in ("secadoras", "aires-acondicionados", "lavavajillas") if k in EQD]
-BUSQ += [(f"servicio técnico {BN[b]} en Cartagena", f"/{b}/") for b in BL]
+BUSQ += [(f"servicio técnico {BN[b]} en Cartagena", BU(b)) for b in BL]
 BUSQ += [(f"reparación de {EQD['neveras']['n']} en {ZN[z]}", R_EZ(EQD["neveras"], z)) for z in ("bocagrande", "manga", "getsemani", "marbella", "crespo")]
 pills_busq = "".join(f'<a class="pill" href="{u}">{esc(t)}</a>' for t, u in BUSQ)
 FAQ_HOME = FAQ_GEN
@@ -325,9 +312,30 @@ T_HOME = "Servicio Técnico en Cartagena | Neveras, lavadoras y todas las marcas
 D_HOME = "Servicio técnico en Cartagena de todas las marcas: reparación a domicilio de neveras, lavadoras, secadoras, aires y más. Diagnóstico en tu casa y WhatsApp."
 g_home = [NEGOCIO, {"@type": "WebSite", "@id": DOM + "/#sitio", "url": DOM + "/", "name": NOMBRE, "inLanguage": "es-CO", "publisher": PUB},
           {"@type": "WebPage", "@id": DOM + "/#pagina", "url": DOM + "/", "name": T_HOME, "description": D_HOME, "inLanguage": "es-CO", "dateModified": HOY, "isPartOf": {"@id": DOM + "/#sitio"}, "about": PUB},
-          {"@type": "ItemList", "name": "Marcas que reparamos en Cartagena", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": f"Servicio técnico {BN[b]}", "url": f"{DOM}/{b}/"} for i, b in enumerate(BL)]},
+          {"@type": "ItemList", "name": "Marcas que reparamos en Cartagena", "itemListElement": [{"@type": "ListItem", "position": i + 1, "name": f"Servicio técnico {BN[b]}", "url": DOM + BU(b)} for i, b in enumerate(BL)]},
           faq_ld(FAQ_HOME)]
-pagina("/", T_HOME, D_HOME, home_main, g_home, home=True)
+# la portada es la de Samsung; la neutra ya no se escribe
+
+# ═══════════════════════════ portada = Samsung, con la oferta para neveras y nevecones de todas las marcas ═══════════════════════════
+_home = leer(OUT / "index.html")
+_otras = [b for b in BL if b != "samsung"]
+_pills = "".join(f'<a class="pill" href="{BU(b)}">Nevera {esc(BN[b])}</a>' for b in _otras)
+_sec = ('<section class="s alt" id="todas-las-marcas"><div class="w"><h2>Servicio técnico autorizado para neveras y nevecones de todas las marcas</h2>'
+        "<p>Samsung es nuestra marca principal, pero somos servicio técnico autorizado para las neveras y nevecones de todas las marcas en Cartagena. "
+        "Escríbenos por WhatsApp con la marca, el modelo y la falla, y coordinamos la visita a domicilio.</p>"
+        f'<div class="pills"><a class="pill" href="/reparacion-de-neveras-en-cartagena/">Reparación de neveras en Cartagena</a>{_pills}'
+        '<a class="pill" href="/marcas/">Ver todas las marcas</a></div></div></section>')
+_a = '<section class="stats">'
+assert _home.count(_a) == 1
+_home = _home.replace(_a, _sec + _a, 1)
+_b = "<p><a href=\"/samsung/quienes-somos/\">Conoce más sobre nosotros</a></p>"
+if _home.count(_b) == 1:
+    _home = _home.replace(_b, "<p>Somos servicio técnico autorizado para las neveras y nevecones de todas las marcas.</p>" + _b)
+_old_d = re.search(r'<meta name="description" content="[^"]*">', _home).group(0)
+_new_d = '<meta name="description" content="Servicio técnico Samsung en Cartagena y servicio técnico autorizado de neveras y nevecones de todas las marcas. Reparación a domicilio y WhatsApp.">'
+_home = _home.replace(_old_d, _new_d, 1)
+_home = _home.replace('<a href="/samsung/cobertura/">Zonas</a>', '<a href="/marcas/">Todas las marcas</a><a href="/samsung/cobertura/">Zonas</a>', 1)
+escribir(OUT / "index.html", _home)
 
 # ═══════════════════════════ /marcas/ ═══════════════════════════
 crumbs = [("/", "Servicio técnico en Cartagena"), ("/marcas/", "Marcas")]
@@ -421,7 +429,7 @@ d_ = "Lo que más buscan los clientes en Cartagena: técnico de neveras, lavador
 bloq = "".join(f"<h3>{esc(e['t'])}</h3><div class=\"pills\"><a class=\"pill\" href=\"{R_EQ(e)}\">reparación de {esc(e['n'])} en Cartagena</a>" + "".join(f"<a class=\"pill\" href=\"{R_EZ(e, z[0])}\">{esc(e['n'])} en {esc(z[1])}</a>" for z in ZONAS) + "</div>" for e in EQ)
 main = (hero("Búsquedas populares en Cartagena", "Encuentra rápido la página de tu equipo, tu marca o tu zona.", "Cartagena · búsquedas", "Hola, necesito servicio técnico en Cartagena")
         + crumbs_html(crumbs) + sec("Lo que más se busca", f'<div class="pills">{pills_busq}</div>') + sec("Por equipo y por zona", bloq, alt=True)
-        + sec("Por marca", f'<div class="pills">{"".join(f'<a class="pill" href="/{b}/">servicio técnico {esc(BN[b])} en Cartagena</a>' for b in BL)}</div>'))
+        + sec("Por marca", f'<div class="pills">{"".join(f'<a class="pill" href="{BU(b)}">servicio técnico {esc(BN[b])} en Cartagena</a>' for b in BL)}</div>'))
 pagina("/busquedas/", t_, d_, main, [NEGOCIO] + page_ld("/busquedas/", t_, d_, crumbs, None)); reg("/busquedas/", "0.7")
 
 # ═══════════════════════════ contacto, quiénes somos, términos y privacidad ═══════════════════════════
