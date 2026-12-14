@@ -75,6 +75,18 @@ main.wrap{max-width:1080px}
 .co-side .rs{padding:0;gap:0;overflow:hidden;border:1px solid var(--line);border-radius:22px;box-shadow:0 18px 40px -24px rgba(11,31,107,.35)}
 .rs-h{background:linear-gradient(135deg,var(--deep),#1a3fd0);color:#fff;padding:16px 22px;font-weight:800;font-size:17px}
 .rs-b{padding:18px 22px 20px;display:flex;flex-direction:column;gap:14px}
+.rs-items{display:grid;gap:12px}
+.rs-it{display:grid;grid-template-columns:64px minmax(0,1fr) auto;gap:12px;align-items:center}
+.rs-im{position:relative;display:grid;place-items:center;width:64px;height:64px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:5px}
+.rs-im{overflow:visible;box-sizing:border-box}
+.rs-im picture{position:absolute;inset:5px;display:block}
+.rs-im img{width:100%;height:100%;object-fit:contain;display:block;border-radius:8px}
+.rs-q{position:absolute;top:-7px;right:-7px;min-width:22px;height:22px;border-radius:11px;background:var(--deep);color:#fff;font-size:12px;display:grid;place-items:center;padding:0 5px}
+.rs-it>div{display:flex;flex-direction:column;min-width:0;line-height:1.3}
+.rs-it small{color:var(--muted);font-family:var(--mono);font-size:12px}
+.rs-it>span:last-child{font-weight:800;white-space:nowrap}
+.rv-fotos{display:flex;gap:8px;flex-wrap:wrap;margin-top:6px}
+.rv-fotos .rs-im{width:52px;height:52px;border-radius:12px}
 .garantias{list-style:none;margin:0;padding:14px 0 0;border-top:1px dashed var(--line);display:grid;gap:10px;font-size:13.5px;color:var(--muted)}
 .garantias li{display:flex;gap:10px;align-items:center}
 .garantias svg{flex:0 0 18px;color:var(--ok)}
@@ -148,6 +160,7 @@ def mejorar_carrito(raiz):
     <section class="caja rs">
       <div class="rs-h">Tu pedido</div>
       <div class="rs-b">
+        <div id="rs-items" class="rs-items"></div>
         {totales}
         <ul class="garantias">
           <li>{SVG["lock"]}<span>Pago seguro con Wompi</span></li>
@@ -165,6 +178,7 @@ def mejorar_carrito(raiz):
     t = cambiar(t, "<h1>Tu carrito</h1>", '<div class="co-head"><h1>Finalizar tu pedido</h1><span class="m" id="paso-txt">Paso 1 de 4</span></div>', "h1")
     t = cambiar(t, '<link rel="dns-prefetch" href="https://checkout.wompi.co">', '<link rel="dns-prefetch" href="https://checkout.wompi.co">\n' + CSS, "css")
     # --- lógica: solo se agrega el manejo de pasos; la validación y el pago son los de siempre
+    t = cambiar(t, "    pintarPago();\n  }\n  function pintarPago() {", "    pintarPago(); itemsResumen();\n  }\n  function pintarPago() {", "items")
     t = cambiar(t, "  let entrega = null;\n", "  let entrega = null;\n  let paso = 1;   // paso visible del pago\n", "paso")
     t = cambiar(t, 'if (pb) pb.textContent = "Hacer pedido";', 'if (pb) pb.textContent = paso < 4 ? "Continuar" : "Hacer pedido";', "pb1")
     t = cambiar(t, 'if (pb) pb.textContent = "Pagar"; if (nota)', 'if (pb) pb.textContent = paso < 4 ? "Continuar" : "Pagar"; if (nota)', "pb2")
@@ -173,12 +187,18 @@ def mejorar_carrito(raiz):
                 '      irCampo(falta[0]);\n      const el = $("#" + val[falta[0]].id); el.scrollIntoView({ behavior: "smooth", block: "center" }); el.focus({ preventScroll: true });', "falta")
     JS = r'''  // ---- Pago paso a paso: 1 Carrito · 2 Tus datos · 3 Entrega · 4 Pago ----
   const NP = 4, pasoDe = { nombre: 2, tel: 2, email: 2, ciudad: 3, barrio: 3, dir: 3, acepto: 4 }, claves = { 2: ["nombre", "tel", "email"], 3: ["ciudad", "barrio", "dir"], 4: ["acepto"] };
+  const foto = pid => `<picture><source srcset="/filtrosnevecones-img/${pid}-400.webp" type="image/webp"><img src="/filtrosnevecones-img/${pid}.jpg" alt="" loading="lazy" width="64" height="64"></picture>`;
+  function itemsResumen() {
+    const L = lineas(), el = $("#rs-items"); if (!el) return;
+    el.innerHTML = L.map(l => { const p = P[l.pid], u = l.pack ? p.pack : p.precio;
+      return `<div class="rs-it"><span class="rs-im">${foto(l.pid)}<b class="rs-q">${l.cant}</b></span><div><b>${esc(p.nombre)}</b>${p.nombre.includes(p.ref) ? "" : `<small>${esc(p.ref)}</small>`}</div><span>${cop(u * l.cant)}</span></div>`; }).join("");
+  }
   function revision() {
     const v = id => $("#" + id).value.trim(), L = lineas(), n = L.reduce((a, l) => a + l.cant, 0);
     $("#revision").innerHTML =
       `<div class="rv"><div><small>Contacto</small><b>${esc(v("c-nombre"))}</b><span>${esc(v("c-tel"))} · ${esc(v("c-email"))}</span></div><button type="button" class="link" data-go="2">Editar</button></div>`
       + `<div class="rv"><div><small>Entrega</small><b>${esc(v("c-dir"))}</b><span>${esc(v("c-barrio"))}, ${esc($("#c-ciudad").value)}${v("c-ind") ? " · " + esc(v("c-ind")) : ""}</span></div><button type="button" class="link" data-go="3">Editar</button></div>`
-      + `<div class="rv"><div><small>Productos</small><b>${n} ${n === 1 ? "filtro" : "filtros"}</b><span>${L.map(l => esc(P[l.pid].nombre) + (l.cant > 1 ? " ×" + l.cant : "")).join(", ")}</span></div><button type="button" class="link" data-go="1">Editar</button></div>`;
+      + `<div class="rv"><div><small>Productos</small><b>${n} ${n === 1 ? "filtro" : "filtros"}</b><span>${L.map(l => esc(P[l.pid].nombre) + (l.cant > 1 ? " ×" + l.cant : "")).join(", ")}</span><div class="rv-fotos">${L.map(l => `<span class="rs-im">${foto(l.pid)}</span>`).join("")}</div></div><button type="button" class="link" data-go="1">Editar</button></div>`;
   }
   function pintarPasos() {
     document.querySelectorAll("[data-step]").forEach(s => { s.hidden = +s.dataset.step !== paso; });
