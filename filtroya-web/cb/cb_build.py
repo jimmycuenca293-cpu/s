@@ -200,6 +200,10 @@ if ESC:
         _im = Image.open(pathlib.Path(__file__).parent / "escenas" / f"{_n}.webp").convert("RGB")
         _im.resize((1200, 800), Image.LANCZOS).save(OUT / "img" / f"{_n}.webp", "WEBP", quality=84, method=6)
         _im.resize((640, 427), Image.LANCZOS).save(OUT / "img" / f"{_n}-640.webp", "WEBP", quality=82, method=6)
+    for _n in ("familia", "cocina"):   # fondos de sección: grandes y con compresión más alta
+        _im = Image.open(pathlib.Path(__file__).parent / "escenas" / f"fondo-{_n}.webp").convert("RGB")
+        _im.resize((1600, 1067), Image.LANCZOS).save(OUT / "img" / f"fondo-{_n}.webp", "WEBP", quality=68, method=6)
+        _im.resize((800, 533), Image.LANCZOS).save(OUT / "img" / f"fondo-{_n}-800.webp", "WEBP", quality=66, method=6)
 
 
 def escena(n, alt, titulo, items, kicker="", cta="", alt_bg=False):
@@ -230,7 +234,7 @@ ESC_CAM = escena("cambio", ALT_CAM, "Cambiar el filtro toma pocos minutos",
 p0 = PRODS[0]
 desc_h = f"Filtros de agua {NOM} para nevecón: {', '.join(p['corto'] for p in PRODS[:4])}. Asesoría por WhatsApp y pago contra entrega en toda Colombia."
 FAQ_HOME = FAQ_GEN[:5]
-home = (f'<section class="hero"><div class="w"><div><span class="kk">Solo {esc(NOM)} · Colombia</span><h1>Filtros de agua {esc(NOM)} para tu nevecón</h1>'
+home = (f'<section class="hero{" fondo" if ESC else ""}"><div class="w"><div><span class="kk">Solo {esc(NOM)} · Colombia</span><h1>Filtros de agua {esc(NOM)} para tu nevecón</h1>'
         f'<p class="lead">Elige la referencia de tu nevecón {esc(NOM)}, escríbenos por WhatsApp y recíbela en tu ciudad. <b>Pagas cuando llega.</b></p>'
         f'<div class="cta">{btn_wa(f"Hola, necesito asesoría para el filtro de mi nevecón {NOM}")}<a class="btn o" href="#filtros">Ver los filtros</a></div>'
         f'<ul class="ticks"><li>Pago contra entrega</li><li>Asesoría por WhatsApp</li><li>A todo Colombia</li></ul></div>'
@@ -253,6 +257,8 @@ home = (f'<section class="hero"><div class="w"><div><span class="kk">Solo {esc(N
         f'<li><b>3. Pagas en tu puerta</b>El medio de pago y los datos de entrega se confirman por WhatsApp antes del despacho.</li></ul></div></section>'
         f'<section class="bl"><div class="w"><div class="sh"><div><span class="sec-k">Envíos</span><h2>¿A qué ciudad lo enviamos?</h2></div><p>Elige una ciudad principal o usa la consulta de disponibilidad de arriba.</p></div>{buscador()}'
         f'<div class="pills">' + "".join(f'<a href="{C_URL(m)}">{esc(m["c"])}</a>' for m in TOP) + '<a href="/ciudades/">Ver todas las ciudades →</a></div></div></section>'
+        + (f'<section class="band-foto"><div class="w"><span class="sec-k">Agua para toda la familia</span><h2>Agua limpia y fresca desde tu nevecón {esc(NOM)}</h2>'
+           f'<p>Cambiar el filtro a tiempo ayuda a mantener el sabor y el caudal del agua del dispensador. Escríbenos y un asesor te dice cuál necesitas.</p><div class="cta">{btn_wa(f"Hola, quiero el filtro de mi nevecón {NOM}")}</div></div></section>' if ESC else "") +
         f'<section class="bl alt"><div class="w tx2"><span class="sec-k">Preguntas frecuentes</span><h2>Antes de pedir tu filtro {esc(NOM)}</h2>{faq_html(FAQ_HOME)}<p><a href="/preguntas-frecuentes/">Ver todas las preguntas →</a></p></div></section>')
 pagina("/", f"Filtro de Agua {NOM} Colombia | Pago Contra Entrega", desc_h, home, [
     {"@type": "WebSite", "@id": DOM + "/#sitio", "url": DOM + "/", "name": SITIO, "inLanguage": "es-CO", "publisher": {"@id": DOM + "/#org"}},
@@ -348,7 +354,7 @@ for m in MUN:
     tabla = '<table class="sp"><tr><th>Filtro</th><th>Referencia</th><th>Asesoría</th></tr>' + "".join(
         f'<tr><td><a href="/{p["slug"]}/' + (f'{m["s"]}/' if m["main"] else "") + f'">{esc(NOM)} {esc(p["corto"])}</a></td><td>{esc(p["ref"])}</td><td>Valor por WhatsApp</td></tr>' for p in PRODS) + "</table>"
     cuerpo = (crumbs([("/", "Inicio"), ("/ciudades/", "Ciudades"), (ruta, m["c"])]) +
-              f'<section class="hero" style="margin-top:12px"><div class="w"><div><span class="kk">{esc(m["d"])} · {esc(reg)}</span><h1>Filtro de agua {esc(NOM)} en {esc(m["c"])}</h1><p class="lead">{esc(intro)}</p>'
+              f'<section class="hero{" fondo" if ESC else ""}" style="margin-top:12px"><div class="w"><div><span class="kk">{esc(m["d"])} · {esc(reg)}</span><h1>Filtro de agua {esc(NOM)} en {esc(m["c"])}</h1><p class="lead">{esc(intro)}</p>'
               f'<div class="cta">{btn_wa("Hola, necesito asesoría para el filtro de mi nevecón " + NOM + " en " + m["c"])}</div><ul class="ticks"><li>Entrega en {esc(DIAS(m))}</li><li>Pago contra entrega</li></ul></div>'
               f'<div class="stage"><img src="{PRODS[0]["img"]}" alt="Filtro de agua {esc(NOM)} para nevecón en {esc(m["c"])}" width="430" height="430"></div></div></section>'
               f'<section class="bl"><div class="w tx2"><h2>Filtros {esc(NOM)} disponibles para {esc(m["c"])}</h2>{tabla}'

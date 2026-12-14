@@ -300,3 +300,13 @@ footer{background:#101217}
 .split .ck li{padding:8px 0 8px 28px;position:relative;line-height:1.5}
 .split .ck li::before{content:"";position:absolute;left:0;top:14px;width:14px;height:8px;border-left:3px solid var(--c);border-bottom:3px solid var(--c);transform:rotate(-45deg)}
 @media(max-width:900px){.split{grid-template-columns:1fr;gap:22px}.split img{border-radius:16px}}
+
+/* fondos con foto (solo marcas con escenas) */
+.hero.fondo{background:linear-gradient(90deg,rgba(243,244,246,.97) 0%,rgba(243,244,246,.9) 42%,rgba(243,244,246,.45) 100%),url(/img/fondo-cocina-800.webp) center/cover no-repeat}
+@media(min-width:900px){.hero.fondo{background:linear-gradient(90deg,rgba(243,244,246,.97) 0%,rgba(243,244,246,.9) 42%,rgba(243,244,246,.35) 100%),url(/img/fondo-cocina.webp) center/cover no-repeat}}
+.band-foto{position:relative;color:#fff;padding:96px 0;background:linear-gradient(100deg,color-mix(in srgb,var(--c2) 94%,transparent) 0%,color-mix(in srgb,var(--c2) 78%,transparent) 48%,rgba(0,0,0,.18) 100%),url(/img/fondo-familia-800.webp) center/cover no-repeat}
+@media(min-width:900px){.band-foto{background:linear-gradient(100deg,color-mix(in srgb,var(--c2) 94%,transparent) 0%,color-mix(in srgb,var(--c2) 78%,transparent) 48%,rgba(0,0,0,.18) 100%),url(/img/fondo-familia.webp) center/cover no-repeat}}
+.band-foto .w{max-width:1180px}
+.band-foto h2{color:#fff;font-size:clamp(1.8rem,3.4vw,2.7rem);max-width:640px;margin:8px 0 14px}
+.band-foto p{max-width:560px;opacity:.9;font-size:1.05rem;line-height:1.6;margin:0 0 22px}
+.band-foto .sec-k{color:#fff}.band-foto .sec-k::before{background:#fff}
