@@ -29,8 +29,9 @@ import marcas_exclusivas
 
 AQUI = pathlib.Path(__file__).resolve().parent
 APP = (AQUI.parent / "filtros-app" / "index.html").read_text(encoding="utf-8")
-FOTOS = AQUI / "public_html" / "filtrosnevecones-img"
-SALIDA = AQUI / "sitios-ads"
+import os
+FOTOS = pathlib.Path(os.environ.get("ADS_FOTOS") or AQUI / "public_html" / "filtrosnevecones-img")
+SALIDA = pathlib.Path(os.environ.get("ADS_SALIDA") or AQUI / "sitios-ads")
 
 # ---------- lo que cambia el dueño ----------
 BASE = "https://filtrosdeaguanevecon.com"
@@ -871,7 +872,8 @@ def main():
         "4. En Search Console pide indexar de nuevo esas 4 direcciones.\n\n"
         "Cada marca usa su número de WhatsApp (se cambia en ads_marcas.py y se vuelve a generar).\n"
         "Para volver a la página anterior de una marca, genera de nuevo la tienda con build.py y sube esa carpeta.\n", encoding="utf-8")
-    shutil.make_archive(str(AQUI / "anuncios-contra-entrega"), "zip", SALIDA)
+    if not os.environ.get("ADS_SALIDA"):
+        shutil.make_archive(str(AQUI / "anuncios-contra-entrega"), "zip", SALIDA)
     print(f"Listo: {paginas} páginas en sitios-ads/ y anuncios-contra-entrega.zip")
 
 
