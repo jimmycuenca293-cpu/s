@@ -342,3 +342,49 @@ footer{background:#101217}
 .pasos-foto .cta{margin-top:30px;text-align:center}
 .pasos-foto .cta .btn{margin:0 auto}
 @media(max-width:900px){.hero.fondo .w{padding:40px 0 100px}.cifras .w{grid-template-columns:1fr 1fr}.cifras .w>div{border-bottom:1px solid #e4e7ee}.pfs{grid-template-columns:1fr}.pf{min-height:320px}}
+
+/* WhatsApp: botón flotante redondo y botones con el ícono oficial */
+.btn.wa{background:#12994f}.btn.wa:hover{background:#0e8444}
+.btn svg{width:22px;height:22px}
+.fwa{width:62px;height:62px;padding:0;border-radius:50%;background:#25d366;justify-content:center;gap:0;box-shadow:0 12px 28px -8px rgba(18,140,78,.7),0 0 0 0 rgba(37,211,102,.5);animation:fwap 2.8s infinite;right:max(18px,env(safe-area-inset-right,0px));bottom:max(18px,env(safe-area-inset-bottom,0px))}
+.fwa span{position:absolute;right:74px;top:50%;transform:translateY(-50%);background:#101217;color:#fff;font-size:.85rem;font-weight:600;white-space:nowrap;padding:8px 12px;border-radius:10px;opacity:0;pointer-events:none;transition:opacity .2s}
+.fwa:hover span,.fwa:focus-visible span{opacity:1}
+.fwa svg{width:34px;height:34px;fill:#fff}
+@keyframes fwap{0%{box-shadow:0 12px 28px -8px rgba(18,140,78,.7),0 0 0 0 rgba(37,211,102,.45)}70%{box-shadow:0 12px 28px -8px rgba(18,140,78,.7),0 0 0 16px rgba(37,211,102,0)}100%{box-shadow:0 12px 28px -8px rgba(18,140,78,.7),0 0 0 0 rgba(37,211,102,0)}}
+@media(prefers-reduced-motion:reduce){.fwa{animation:none}}
+@media(max-width:560px){.fwa span{display:none}}
+
+/* ficha de producto */
+.fichahero{background:linear-gradient(180deg,var(--tint) 0%,#fff 100%);padding-bottom:20px}
+.fichahero .fi{padding-top:24px}
+.fichahero .ph{position:relative;background:#fff;border:1px solid #e4e7ee;border-radius:24px;box-shadow:0 30px 60px -40px rgba(0,0,0,.4)}
+.refb{position:absolute;left:18px;top:18px;background:var(--c);color:#fff;font-weight:800;font-size:.8rem;letter-spacing:.06em;padding:6px 12px;border-radius:8px}
+.ficha2{display:grid;grid-template-columns:1.2fr 1fr;gap:48px;align-items:start}
+.ficha2 .sp{margin-top:6px}
+.mods{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0 14px}
+.mods span{background:var(--tint);color:var(--c);border:1px solid color-mix(in srgb,var(--c) 22%,#fff);border-radius:8px;padding:7px 12px;font-weight:700;font-size:.88rem;letter-spacing:.02em}
+.nota{font-size:.9rem;opacity:.7}
+details.mas{margin-top:18px;border:1px solid #e4e7ee;border-radius:14px;padding:4px 18px}
+details.mas summary{cursor:pointer;font-weight:700;padding:14px 0;color:var(--c)}
+details.mas[open] summary{border-bottom:1px solid #e4e7ee;margin-bottom:14px}
+details.mas .chips{padding-bottom:14px}
+.otros-t{margin:28px 0 10px;font-size:1.05rem}
+.fichahero + .bl .sp{margin:0}
+@media(max-width:900px){.ficha2{grid-template-columns:1fr;gap:28px}}
+
+/* pasos con foto (compactos, número bien visible) */
+.pasos3{display:grid;grid-template-columns:repeat(3,1fr);gap:22px;margin-top:8px}
+.paso{background:#fff;border:1px solid #e4e7ee;border-radius:18px;overflow:hidden;display:flex;flex-direction:column}
+.paso-img{position:relative;height:190px;overflow:hidden;background:var(--tint)}
+.paso-img img{width:100%;height:100%;object-fit:cover;object-position:center 30%;display:block}
+.paso-num{position:absolute;left:14px;top:14px;width:44px;height:44px;border-radius:50%;background:var(--c);color:#fff;font-weight:800;font-size:1.3rem;line-height:44px;text-align:center;box-shadow:0 0 0 3px #fff,0 6px 14px rgba(0,0,0,.25)}
+.paso-tx{padding:18px 20px 22px}
+.paso-tx h3{margin:0 0 8px;font-size:1.15rem;line-height:1.25}
+.paso-n2{display:block;font-size:.72rem;letter-spacing:.14em;text-transform:uppercase;color:var(--c);font-weight:800;margin-bottom:4px}
+.paso-tx p{margin:0;font-size:.95rem;line-height:1.5;opacity:.8}
+@media(max-width:900px){.pasos3{grid-template-columns:1fr}.paso{flex-direction:row}.paso-img{height:auto;width:42%;min-height:150px;flex:none}.paso-tx{padding:14px 16px}}
+@media(max-width:480px){.paso{flex-direction:column}.paso-img{width:100%;height:170px}}
+
+/* pasos de texto: número visible */
+.steps>div{padding:20px 20px 22px 20px}
+.steps>div::before{position:static;display:grid;place-items:center;width:38px;height:38px;border-radius:50%;background:var(--c);color:#fff;font-size:1.05rem;font-weight:800;opacity:1;margin-bottom:12px;line-height:1}

@@ -62,7 +62,7 @@ for p in PRODS:
     prepara(p["foto"], False, p["k"])
 
 # ───────────────────────────── piezas comunes ─────────────────────────────
-WA_SVG = '<svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3a13 13 0 0 0-11 19.8L3 29l6.400-2A13 13 0 1 0 16 3zm0 2.400A10.600 10.600 0 1 1 9.600 24.300l-.5-.3-3.700 1.200 1.200-3.600-.3-.5A10.600 10.600 0 0 1 16 5.400zm-4 5.400c-.3 0-.7.100-1 .5-.4.400-1.400 1.400-1.400 3.300 0 2 1.400 3.800 1.600 4.100.2.300 2.800 4.400 6.800 6 3.300 1.300 4 1 4.700.9.700-.1 2.300-.9 2.600-1.800.3-.9.300-1.700.2-1.800-.1-.2-.4-.3-.8-.5s-2.300-1.100-2.600-1.300c-.4-.1-.6-.2-.9.200-.3.400-1 1.300-1.300 1.500-.2.300-.5.300-.9.100-.4-.2-1.600-.6-3-1.800-1.100-1-1.900-2.200-2.100-2.600-.2-.4 0-.6.200-.8l.6-.7c.2-.2.300-.4.400-.7.100-.3.100-.5 0-.7l-1.200-3c-.3-.8-.6-.7-.9-.7z"/></svg>'
+WA_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>'
 LOGO = (f'<svg viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="13" fill="{CFG["c"]}"/><path d="M24 8c6 8 10 13 10 18a10 10 0 0 1-20 0c0-5 4-10 10-18z" fill="#fff"/>'
         f'<path d="M19 27a5 5 0 0 0 5 5" stroke="{CFG["c"]}" stroke-width="2.500" fill="none" stroke-linecap="round"/></svg>')
 
@@ -232,9 +232,9 @@ if ESC:
     ALTS = {"asesoria": ALT_ASE, "entrega": ALT_ENT, "cambio": ALT_CAM}
 
     def _pf(n, i, t, x):
-        return (f'<article class="pf"><img src="/img/{n}-640.webp" width="640" height="427" alt="{ALTS[n]}" loading="lazy"><span class="n">{i}</span><div><h3>{t}</h3><p>{x}</p></div></article>')
+        return (f'<article class="paso"><div class="paso-img"><img src="/img/{n}-640.webp" width="640" height="427" alt="{ALTS[n]}" loading="lazy"><span class="paso-num" aria-hidden="true">{i}</span></div><div class="paso-tx"><h3><span class="paso-n2">Paso {i}</span>{t}</h3><p>{x}</p></div></article>')
     PASOS_FOTO = (f'<section class="bl pasos-foto"><div class="w"><div class="sh"><div><span class="sec-k">Así se pide</span><h2>Tres pasos y tu filtro {esc(NOM)} en casa</h2></div>'
-                  f'<p>Sin carrito, sin pasarela y sin datos de tarjeta.</p></div><div class="pfs">'
+                  f'<p>Sin carrito, sin pasarela y sin datos de tarjeta.</p></div><div class="pasos3">'
                   + _pf("asesoria", 1, "Nos escribes", f"Cuéntanos el modelo de tu nevecón {esc(NOM)} o la referencia. Un asesor la confirma contigo.")
                   + _pf("entrega", 2, "Lo recibes y pagas", "Enviamos el filtro a tu ciudad. Pagas contra entrega, cuando llega a tus manos.")
                   + _pf("cambio", 3, "Lo cambias en minutos", "Retiras el filtro viejo, colocas el nuevo y dejas correr agua unos minutos.")
@@ -318,14 +318,22 @@ for p in PRODS:
     n = f"Filtro de agua {NOM} {p['corto']} {p['ref']}" if p["corto"] != "Externo" else f"Filtro de agua externo {NOM} {p['ref']}"
     fq = faq_prod(p)
     ciu = "".join(f'<a href="/{p["slug"]}/{m["s"]}/">{esc(m["c"])}</a>' for m in MAIN)
+    top12 = "".join(f'<a href="/{p["slug"]}/{m["s"]}/">{esc(m["c"])}</a>' for m in TOP)
+    mod = "".join(f"<span>{esc(x)}</span>" for x in p["modelos"]) if p["modelos"] else ""
     cuerpo = (crumbs([("/", "Inicio"), (f'/{p["slug"]}/', n)]) +
-              f'<div class="w fi"><div class="ph"><img src="{p["img"]}" alt="{esc(n)} para nevecón" width="700" height="700" fetchpriority="high"></div><div><span class="kk">Original {esc(NOM)} · {esc(p["tipo"])}</span><h1>{esc(n)}</h1>'
+              f'<section class="fichahero"><div class="w fi"><div class="ph"><img src="{p["img"]}" alt="{esc(n)} para nevecón" width="700" height="700" fetchpriority="high"><span class="refb">{esc(p["ref"])}</span></div><div><span class="kk">Original {esc(NOM)} · {esc(p["tipo"])}</span><h1>{esc(n)}</h1>'
               f'<div class="vl">Valor y envío por WhatsApp</div><p>{esc(p["forma"])} Referencia {esc(p["ref"])}' + (f', también conocida como {esc(", ".join([p["corto"]] + p["alias"][:3]))}.' if p["corto"] != "Externo" else f', también conocida como {esc(", ".join(p["alias"][:3]))}.') + '</p>'
-              f'<div class="cta">{btn_wa(msg)}</div><div class="mini"><div><b>Pagas al recibir</b>Pago contra entrega</div><div><b>Sin datos de tarjeta</b>No hay pasarela de pago</div><div><b>5 días de retracto</b>Producto sin usar</div></div>{specs(p)}</div></div>'
-              f'<section class="bl"><div class="w tx2"><h2>Cómo pedir el {esc(p["corto"])} por WhatsApp</h2><ol><li>Pulsa «Pedir asesoría por WhatsApp».</li><li>Escribe el modelo de tu nevecón {esc(NOM)} o envía una foto de la etiqueta.</li>'
-              f'<li>El asesor confirma que {esc(p["ref"])} es el filtro correcto y te indica el valor y el tiempo de entrega.</li><li>Recibes el filtro y pagas contra entrega.</li></ol>'
-              f'<h2>Otros filtros {esc(NOM)}</h2><div class="chips">{otros(p)}</div><h2>Pídelo para tu ciudad</h2><div class="chips">{ciu}</div>'
-              f'<h2>Preguntas frecuentes</h2>{faq_html(fq)}</div></section>')
+              f'<div class="cta">{btn_wa(msg)}</div><div class="mini"><div><b>Pagas al recibir</b>Pago contra entrega</div><div><b>Sin datos de tarjeta</b>No hay pasarela de pago</div><div><b>5 días de retracto</b>Producto sin usar</div></div></div></div></section>'
+              f'<section class="bl"><div class="w ficha2"><div><span class="sec-k">Ficha técnica</span><h2>Datos del {esc(p["corto"])}</h2>{specs(p)}</div>'
+              + (f'<div><span class="sec-k">Compatibilidad</span><h2>Nevecones donde se usa</h2><div class="mods">{mod}</div><p class="nota">Esta lista no es completa. Escríbenos el modelo de tu nevecón, que está en la etiqueta interior, y un asesor lo confirma antes de enviar.</p></div>' if mod else
+                 f'<div><span class="sec-k">Compatibilidad</span><h2>¿Es el de tu nevecón?</h2><p>Escríbenos el modelo de tu nevecón, que está en la etiqueta interior, o una foto del filtro actual, y un asesor confirma la referencia antes de enviar.</p></div>') + '</div></section>'
+              + ESC_CAM +
+              f'<section class="bl alt"><div class="w"><div class="sh"><div><span class="sec-k">Así se pide</span><h2>Pedir el {esc(p["corto"])} por WhatsApp</h2></div></div>{PASOS}</div></section>'
+              + DISP +
+              f'<section class="bl"><div class="w"><div class="sh"><div><span class="sec-k">Pídelo en tu ciudad</span><h2>{esc(p["corto"])} en las ciudades principales</h2></div></div><div class="pills">{top12}</div>'
+              f'<details class="mas"><summary>Ver las {len(MAIN)} ciudades con página propia</summary><div class="chips">{ciu}</div></details>'
+              f'<h3 class="otros-t">Otros filtros {esc(NOM)}</h3><div class="chips">{otros(p)}</div></div></section>'
+              f'<section class="bl alt"><div class="w tx2"><span class="sec-k">Preguntas frecuentes</span><h2>Sobre el {esc(p["corto"])}</h2>{faq_html(fq)}</div></section>')
     pagina(f"/{p['slug']}/", f"{n} | Pago Contra Entrega"[:68], f"{n} para nevecón: asesoría por WhatsApp y pago contra entrega en toda Colombia.", cuerpo,
            [prod_ld(p, url), bc_ld([("/", "Inicio"), (f"/{p['slug']}/", n)]), faq_ld(fq)], og=DOM + p["img"], pr="0.9", pre=f'<link rel="preload" as="image" href="{p["img"]}">')
 

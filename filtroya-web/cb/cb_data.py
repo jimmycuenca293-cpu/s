@@ -34,7 +34,7 @@ _CFG = {
     "lg": dict(
         nombre="LG", sitio="Filtros LG", dom="https://filtro-lg.com", wa="573206317302", tel="320 631 7302",
         c="#a50034", c2="#5c0019", tint="#fcf0f4", acc="#e0245e", ink="#1d1517", pre="filtro-lg",
-        escenas=True, fotos={k: (f"imagenes-lg-ia/lg-{k}-o.jpg", False) for k in ("1000", "700", "800", "500", "600", "ex")},
+        escenas=False, fotos={k: (f"imagenes-lg-ia/lg-{k}-o.jpg", False) for k in ("1000", "700", "800", "500", "600", "ex")},
     ),
 }
 CFG = _CFG[MARCA]
