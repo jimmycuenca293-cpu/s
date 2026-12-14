@@ -38,15 +38,22 @@ def pick(key, opts):
 
 # ───────────────────────────── imágenes: tamaño, nitidez y WebP ─────────────────────────────
 def prepara(foto, sube, dest):
-    ruta, up = CFG["fotos"][foto] if foto in CFG["fotos"] else (None, False)
+    """Limpia la foto: recorta los márgenes blancos, la centra en un lienzo cuadrado igual para todas, amplía si es pequeña y afina los bordes."""
+    ruta, up = CFG["fotos"][foto]
     im = Image.open(RAIZ / ruta).convert("RGB")
-    if up:   # la foto original es pequeña: se amplía 2× con Lanczos y se afina
-        im = im.resize((im.width * 2, im.height * 2), Image.LANCZOS).filter(ImageFilter.UnsharpMask(radius=1.6, percent=130, threshold=2))
-    for nombre, alto in ((f"{dest}.webp", 1000), (f"{dest}-480.webp", 480)):
-        t = im.copy()
-        if t.height > alto:
-            t = t.resize((round(t.width * alto / t.height), alto), Image.LANCZOS)
-        t.save(OUT / "img" / nombre, "WEBP", quality=88, method=6)
+    if up or im.height < 1100:   # fotos pequeñas: se amplían 2× con Lanczos
+        im = im.resize((im.width * 2, im.height * 2), Image.LANCZOS)
+    g = im.convert("L").point(lambda v: 255 if v < 244 else 0)   # todo lo que no es blanco
+    bb = g.getbbox()
+    if bb:
+        im = im.crop(bb)
+    lado = int(max(im.size) * 1.14)
+    lienzo = Image.new("RGB", (lado, lado), (255, 255, 255))
+    lienzo.paste(im, ((lado - im.width) // 2, (lado - im.height) // 2))
+    im = lienzo.filter(ImageFilter.UnsharpMask(radius=1.4, percent=120, threshold=2))
+    for nombre, lado_f in ((f"{dest}.webp", 1000), (f"{dest}-480.webp", 480)):
+        t = im.resize((lado_f, lado_f), Image.LANCZOS)
+        t.save(OUT / "img" / nombre, "WEBP", quality=90, method=6)
     return im.size
 
 
@@ -165,13 +172,15 @@ def card(p, ciudad=None):
     msg = f'Hola, quiero el filtro {NOM} {p["corto"]} ({p["ref"]})' + (f' en {ciudad["c"]}' if ciudad else "") + ". ¿Me asesoran?"
     return (f'<article class="pc"><a class="ph" href="{href}"><span class="tg">{esc(p["tipo"].upper())}</span><img src="{p["img_s"]}" alt="Filtro de agua {esc(NOM)} {esc(p["corto"])} {esc(p["ref"])} para nevecón" width="480" height="480" loading="lazy"></a>'
             f'<div class="tx"><span class="rf">{esc(p["ref"])}</span><h3><a href="{href}" style="color:inherit;text-decoration:none">Filtro {esc(NOM)} {esc(p["corto"])}</a></h3>'
-            f'<div class="vl">Valor y envío: te los indica un asesor por WhatsApp</div><div class="row"><a class="btn o s" href="{href}">Ver detalles</a>{btn_wa(msg, "Asesoría", "btn wa s")}</div></div></article>')
+            f'<div class="vl">Valor y envío por WhatsApp</div><div class="row"><a class="btn o s" href="{href}">Ver detalles</a>{btn_wa(msg, "Asesoría", "btn wa s")}</div></div></article>')
 
 
 def buscador():
     return ('<div class="find"><input type="search" id="q" placeholder="Escribe tu ciudad o municipio…" aria-label="Buscar mi ciudad" autocomplete="off" data-find></div><div class="hits" id="hits" aria-live="polite"></div>')
 
 
+LOCBOX = ('<section class="loc"><div class="w"><div class="lb"><div><b>¿Tenemos cobertura donde estás?</b><span>Detecta tu ubicación y te decimos si llegamos a tu ciudad. Tu ubicación se queda en tu navegador: no la guardamos.</span></div>'
+          '<button class="btn" type="button" id="loc">Detectar mi ubicación</button></div><div id="locres" class="locres" aria-live="polite" hidden></div></div></section>')
 PASOS = (f'<div class="steps"><div><b>Escríbenos</b>Cuéntanos el modelo de tu nevecón {esc(NOM)} o la referencia del filtro.</div>'
          '<div><b>Confirmamos</b>Un asesor revisa contigo la referencia y la dirección de entrega.</div>'
          '<div><b>Despachamos</b>Enviamos el filtro a tu ciudad. Te damos un tiempo estimado.</div>'
@@ -186,7 +195,7 @@ home = (f'<section class="hero"><div class="w"><div><span class="kk">Solo {esc(N
         f'<div class="cta">{btn_wa(f"Hola, necesito asesoría para el filtro de mi nevecón {NOM}")}<a class="btn o" href="#filtros">Ver los filtros</a></div>'
         f'<ul class="ticks"><li>Pago contra entrega</li><li>Asesoría por WhatsApp</li><li>A todo Colombia</li></ul></div>'
         f'<div class="stage"><img src="{p0["img"]}" alt="Filtro de agua {esc(NOM)} {esc(p0["corto"])} {esc(p0["ref"])}" width="430" height="430" fetchpriority="high"><div class="badge">Asesoría<b>por WhatsApp</b></div></div></div></section>'
-        f'<div class="cod"><div class="w"><span>Pago contra entrega</span><span>Sin pasarela ni datos de tarjeta</span><span>Un asesor confirma tu referencia</span></div></div>'
+        f'<div class="cod"><div class="w"><span>Pago contra entrega</span><span>Sin pasarela ni datos de tarjeta</span><span>Un asesor confirma tu referencia</span></div></div>{LOCBOX}'
         f'<section class="bl" id="filtros"><div class="w"><div class="sh"><div><span class="sec-k">Catálogo {esc(NOM)}</span><h2>Filtros de agua {esc(NOM)}</h2></div>'
         f'<p>Cada filtro lleva su referencia y los nevecones compatibles. Si no sabes cuál es el tuyo, escríbenos con una foto de la etiqueta.</p></div>'
         f'<div class="grid g{min(len(PRODS), 3) if len(PRODS) < 4 else 3}">' + "".join(card(p) for p in PRODS) + '</div></div></section>'
@@ -244,7 +253,7 @@ for p in PRODS:
     ciu = "".join(f'<a href="/{p["slug"]}/{m["s"]}/">{esc(m["c"])}</a>' for m in MAIN)
     cuerpo = (crumbs([("/", "Inicio"), (f'/{p["slug"]}/', n)]) +
               f'<div class="w fi"><div class="ph"><img src="{p["img"]}" alt="{esc(n)} para nevecón" width="700" height="700" fetchpriority="high"></div><div><span class="kk">Original {esc(NOM)} · {esc(p["tipo"])}</span><h1>{esc(n)}</h1>'
-              f'<div class="vl">Valor y envío: te los indica un asesor por WhatsApp</div><p>{esc(p["forma"])} Referencia {esc(p["ref"])}' + (f', también conocida como {esc(", ".join([p["corto"]] + p["alias"][:3]))}.' if p["corto"] != "Externo" else f', también conocida como {esc(", ".join(p["alias"][:3]))}.') + '</p>'
+              f'<div class="vl">Valor y envío por WhatsApp</div><p>{esc(p["forma"])} Referencia {esc(p["ref"])}' + (f', también conocida como {esc(", ".join([p["corto"]] + p["alias"][:3]))}.' if p["corto"] != "Externo" else f', también conocida como {esc(", ".join(p["alias"][:3]))}.') + '</p>'
               f'<div class="cta">{btn_wa(msg)}</div><div class="mini"><div><b>Pagas al recibir</b>Pago contra entrega</div><div><b>Sin datos de tarjeta</b>No hay pasarela de pago</div><div><b>5 días de retracto</b>Producto sin usar</div></div>{specs(p)}</div></div>'
               f'<section class="bl"><div class="w tx2"><h2>Cómo pedir el {esc(p["corto"])} por WhatsApp</h2><ol><li>Pulsa «Pedir asesoría por WhatsApp».</li><li>Escribe el modelo de tu nevecón {esc(NOM)} o envía una foto de la etiqueta.</li>'
               f'<li>El asesor confirma que {esc(p["ref"])} es el filtro correcto y te indica el valor y el tiempo de entrega.</li><li>Recibes el filtro y pagas contra entrega.</li></ol>'
@@ -266,7 +275,7 @@ for p in PRODS:
         cuerpo = (crumbs([("/", "Inicio"), (f'/{p["slug"]}/', f'{p["corto"]} {p["ref"]}'), (ruta, m["c"])]) +
                   f'<div class="w fi"><div class="ph"><img src="{p["img"]}" alt="Filtro de agua {esc(NOM)} {esc(p["corto"])} {esc(p["ref"])} en {esc(m["c"])}" width="700" height="700"></div><div>'
                   f'<span class="kk">{esc(m["c"])} · {esc(m["d"])}</span><h1>Filtro {esc(NOM)} {esc(p["corto"])} {esc(p["ref"])} en {esc(m["c"])}</h1><p>{esc(intro)}</p>'
-                  f'<div class="vl">Valor y envío: te los indica un asesor por WhatsApp</div><div class="cta">{btn_wa(msg)}</div>'
+                  f'<div class="vl">Valor y envío por WhatsApp</div><div class="cta">{btn_wa(msg)}</div>'
                   f'<div class="mini"><div><b>Entrega en {esc(m["c"])}</b>{esc(DIAS(m))} (estimado)</div><div><b>Pagas al recibir</b>Pago contra entrega</div><div><b>Sin tarjeta</b>No hay pasarela de pago</div></div>{specs(p)}</div></div>'
                   f'<section class="bl"><div class="w tx2"><h2>Cómo recibirlo en {esc(m["c"])}</h2><ol><li>Escríbenos por WhatsApp el modelo de tu nevecón o la referencia {esc(p["ref"])}.</li>'
                   f'<li>El asesor confirma la referencia, la dirección en {esc(m["c"])} y los datos del envío.</li><li>Despachamos el filtro y lo recibes en unos {esc(DIAS(m))}.</li><li>Pagas cuando lo recibes.</li></ol>'
@@ -314,11 +323,11 @@ for d, lst in POR_DEP.items():
     pagina(ruta, f"Filtros de Agua {NOM} en {d} | Contra Entrega"[:68], f"Filtros de agua {NOM} en {d}: {len(lst)} ciudades y municipios con pago contra entrega y asesoría por WhatsApp.", cuerpo, [bc_ld([("/", "Inicio"), ("/ciudades/", "Ciudades"), (ruta, d)])], pr="0.5")
 
 # ───────────────────────────── /ciudades/ ─────────────────────────────
-cuerpo = (crumbs([("/", "Inicio"), ("/ciudades/", "Ciudades")]) +
+cuerpo = (crumbs([("/", "Inicio"), ("/ciudades/", "Ciudades")]) + LOCBOX +
           f'<section class="bl"><div class="w"><h1>Filtros de agua {esc(NOM)} en toda Colombia</h1><p class="lead">Elige tu ciudad o municipio. Todas las entregas se pagan contra entrega.</p>{buscador()}'
           '<h2 style="margin-top:34px">Por departamento</h2>' + "".join(f'<details class="dep"><summary>{esc(d)} <span>{len(l)} ciudades</span></summary><div class="pills">' + "".join(f'<a href="{C_URL(m)}">{esc(m["c"])}</a>' for m in sorted(l, key=lambda x: x["c"])) + f'<a href="/{slug(d)}-filtros/"><b>Ver {esc(d)} →</b></a></div></details>' for d, l in sorted(POR_DEP.items())) + '</div></section>')
 pagina("/ciudades/", f"Filtros de Agua {NOM} en Todas las Ciudades de Colombia", f"Encuentra tu ciudad o municipio: filtros de agua {NOM} con asesoría por WhatsApp y pago contra entrega en {len(MUN)} ciudades de Colombia.", cuerpo, [bc_ld([("/", "Inicio"), ("/ciudades/", "Ciudades")])], pr="0.8")
-w("ciudades.json", json.dumps([[m["c"], m["d"], C_URL(m), DIAS(m)] for m in MUN], ensure_ascii=False, separators=(",", ":")))
+w("ciudades.json", json.dumps([[m["c"], m["d"], C_URL(m), DIAS(m)] + ([round(m["coord"][0], 3), round(m["coord"][1], 3)] if m.get("coord") and m["coord"][0] is not None else []) for m in MUN], ensure_ascii=False, separators=(",", ":")))
 
 # ───────────────────────────── modelos de nevecón ─────────────────────────────
 filas = "".join(f'<tr><td>{esc(mod)}</td><td><a href="/{p["slug"]}/">{esc(NOM)} {esc(p["corto"])} {esc(p["ref"])}</a></td></tr>' for p in PRODS for mod in p["modelos"])
@@ -349,7 +358,7 @@ cuerpo = (crumbs([("/", "Inicio"), ("/pago-contra-entrega/", "Pago contra entreg
           f'<h2>Preguntas frecuentes</h2>{faq_html(fq_p)}<div class="cta">{btn_wa(f"Hola, quiero pedir un filtro {NOM} con pago contra entrega")}</div></div></section>')
 pagina("/pago-contra-entrega/", f"Pago Contra Entrega | Filtros de Agua {NOM} Colombia", f"Cómo funciona el pago contra entrega de filtros {NOM}: pides por WhatsApp, un asesor confirma la referencia y pagas al recibir.", cuerpo, [bc_ld([("/", "Inicio"), ("/pago-contra-entrega/", "Pago contra entrega")]), faq_ld(fq_p)], pr="0.8")
 cuerpo = (crumbs([("/", "Inicio"), ("/envios/", "Envíos")]) +
-          f'<section class="bl"><div class="w tx2"><h1>Envíos de filtros {esc(NOM)} a todo Colombia</h1><p>Enviamos a ciudades y municipios del país. El tiempo depende del destino y se muestra como un estimado en días hábiles en la página de cada ciudad.</p>{buscador()}'
+          LOCBOX + f'<section class="bl"><div class="w tx2"><h1>Envíos de filtros {esc(NOM)} a todo Colombia</h1><p>Enviamos a ciudades y municipios del país. El tiempo depende del destino y se muestra como un estimado en días hábiles en la página de cada ciudad.</p>{buscador()}'
           '<div class="pills">' + "".join(f'<a href="{C_URL(m)}">{esc(m["c"])}</a>' for m in TOP) + '<a href="/ciudades/">Ver todas →</a></div>'
           '<h2>Tiempos aproximados</h2><p>Las capitales y ciudades principales suelen ser las más rápidas. Los municipios lejanos o de difícil acceso pueden demorar más. El asesor te confirma el tiempo exacto antes de enviar.</p></div></section>')
 pagina("/envios/", f"Envíos de Filtros de Agua {NOM} a Todo Colombia", f"Envíos de filtros de agua {NOM} a {len(MUN)} ciudades y municipios de Colombia. Tiempo estimado y pago contra entrega.", cuerpo, [bc_ld([("/", "Inicio"), ("/envios/", "Envíos")])], pr="0.7")
