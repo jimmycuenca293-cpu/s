@@ -32,6 +32,7 @@
   var EMPTY=res.innerHTML;
   function vacio(){res.className='cov-out dres';res.innerHTML=EMPTY}
   function elige(c,cerca){
+    try{window.dataLayer=window.dataLayer||[];dataLayer.push({event:'cobertura_ciudad',ciudad:c.n,departamento:c.d,por_ubicacion:cerca?1:0})}catch(e){}
     q.value=c.n;sug.hidden=true;res.hidden=false;res.className='cov-out dres on';
     var h='<div class="cov-head"><span class="cov-ok">Cobertura confirmada</span><h3>'+esc(c.n)+'</h3><p>'+esc(c.d)+(cerca?' · ciudad más cercana a tu ubicación':'')+'</p></div>'
      +'<dl class="cov-dl"><div><dt>Entrega estimada</dt><dd>'+esc(c.t)+'</dd></div><div><dt>Forma de pago</dt><dd>Contra entrega</dd></div><div><dt>Valor y envío</dt><dd>Los confirma un asesor</dd></div></dl>'
