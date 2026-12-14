@@ -13,7 +13,7 @@ import urllib.parse
 
 import cb_data as D
 from cb_data import CFG, DOM, GSC, MUN, NOM, PRE, PROD, PRODS, SITIO, TEL, WA, cop, slug
-from PIL import Image, ImageFilter
+from PIL import Image, ImageFilter, ImageOps
 
 OUT = pathlib.Path(sys.argv[1]).resolve()
 HOY = datetime.date.today().isoformat()
@@ -179,10 +179,17 @@ def buscador():
     return ""   # el buscador vive dentro del consultor de disponibilidad (DISP)
 
 
-DISP = ('<section class="disp" id="disponibilidad"><div class="w"><div class="dcard"><div class="dh"><span class="sec-k">Consulta de disponibilidad</span><h2>¿Llegamos a tu ciudad? Escríbela y míralo al instante</h2>'
-        '<p>Escribe tu ciudad o municipio. Te mostramos si hay disponibilidad, cuánto demora la entrega y los filtros que puedes pedir.</p></div>'
-        '<div class="dq"><input type="search" id="dq" placeholder="Ej: Medellín, Cali, Soacha…" autocomplete="off" aria-label="Escribe tu ciudad o municipio"><button type="button" class="btn o s" id="dloc">Usar mi ubicación</button>'
-        '<div class="dsug" id="dsug" role="listbox" hidden></div></div><div id="dres" class="dres" aria-live="polite" hidden></div></div></div></section>')
+_SRCH = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.500-3.500"/></svg>'
+DISP = ('<section class="disp" id="disponibilidad"><div class="w"><div class="cov"><div class="cov-form"><span class="cov-k">Cobertura de entrega</span>'
+        '<h2>Verifica la entrega en tu ciudad</h2>'
+        f'<p>Cobertura en {format(len(MUN), ",").replace(",", ".")} ciudades y municipios de Colombia. Escribe el tuyo y consulta el tiempo estimado, la forma de pago y los filtros que puedes pedir.</p>' +
+        f'<div class="dq"><label class="dqf" for="dq">{_SRCH}<input type="search" id="dq" placeholder="Escribe tu ciudad o municipio" autocomplete="off" aria-label="Ciudad o municipio de entrega"></label>'
+        '<div class="dsug" id="dsug" role="listbox" hidden></div></div>'
+        '<div class="cov-ch"><span>Ciudades frecuentes</span>' + "".join(f'<button type="button" data-s="{m["s"]}">{esc(m["c"])}</button>' for m in TOP[:6]) + '</div>'
+        '<button type="button" class="cov-loc" id="dloc">Usar mi ubicación</button></div>'
+        '<div class="cov-out dres" id="dres" aria-live="polite"><div class="cov-empty"><b>Resumen de entrega</b>'
+        '<ul><li><span>Tiempo estimado</span><i>Según tu ciudad</i></li><li><span>Forma de pago</span><i>Contra entrega</i></li><li><span>Valor y envío</span><i>Los confirma un asesor por WhatsApp</i></li></ul>'
+        '<p>Escribe tu ciudad a la izquierda para ver el resumen y los filtros disponibles.</p></div></div></div></div></section>')
 LOCBOX = DISP
 IC_CHECK = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M8 12.500l2.700 2.700L16 9.500"/></svg>'
 IC_BOX = '<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.500 12 3l9 4.500v9L12 21l-9-4.500z"/><path d="M3 7.500 12 12l9-4.500M12 12v9"/></svg>'
@@ -197,13 +204,13 @@ PASOS = (f'<div class="steps"><div><b>Escríbenos</b>Cuéntanos el modelo de tu 
 ESC = bool(CFG.get("escenas"))
 if ESC:
     for _n in ("entrega", "asesoria", "cambio"):
-        _im = Image.open(pathlib.Path(__file__).parent / "escenas" / f"{_n}.webp").convert("RGB")
-        _im.resize((1200, 800), Image.LANCZOS).save(OUT / "img" / f"{_n}.webp", "WEBP", quality=84, method=6)
-        _im.resize((640, 427), Image.LANCZOS).save(OUT / "img" / f"{_n}-640.webp", "WEBP", quality=82, method=6)
+        _im = Image.open(pathlib.Path(__file__).parent / "escenas" / D.MARCA / f"{_n}.webp").convert("RGB")
+        ImageOps.fit(_im, (1200, 800), Image.LANCZOS, centering=(0.5, 0.45)).save(OUT / "img" / f"{_n}.webp", "WEBP", quality=84, method=6)
+        ImageOps.fit(_im, (640, 427), Image.LANCZOS, centering=(0.5, 0.45)).save(OUT / "img" / f"{_n}-640.webp", "WEBP", quality=82, method=6)
     for _n in ("familia", "cocina"):   # fondos de sección: grandes y con compresión más alta
-        _im = Image.open(pathlib.Path(__file__).parent / "escenas" / f"fondo-{_n}.webp").convert("RGB")
-        _im.resize((1600, 1067), Image.LANCZOS).save(OUT / "img" / f"fondo-{_n}.webp", "WEBP", quality=68, method=6)
-        _im.resize((800, 533), Image.LANCZOS).save(OUT / "img" / f"fondo-{_n}-800.webp", "WEBP", quality=66, method=6)
+        _im = Image.open(pathlib.Path(__file__).parent / "escenas" / D.MARCA / f"fondo-{_n}.webp").convert("RGB")
+        ImageOps.fit(_im, (1600, 1067), Image.LANCZOS, centering=(0.5, 0.45)).save(OUT / "img" / f"fondo-{_n}.webp", "WEBP", quality=68, method=6)
+        ImageOps.fit(_im, (800, 533), Image.LANCZOS, centering=(0.5, 0.45)).save(OUT / "img" / f"fondo-{_n}-800.webp", "WEBP", quality=66, method=6)
 
 
 def escena(n, alt, titulo, items, kicker="", cta="", alt_bg=False):
@@ -219,6 +226,10 @@ def escena(n, alt, titulo, items, kicker="", cta="", alt_bg=False):
 ALT_ENT = "Mensajera entregando a una clienta la caja del filtro de agua de su nevecón en la puerta de su casa"
 ALT_ASE = "Mensajera y clienta frente al dispensador de un nevecón con el aviso de cambiar el filtro, con la caja del filtro en la mano"
 ALT_CAM = "Clienta cambiando el filtro de agua dentro de la puerta abierta de su nevecón"
+if D.MARCA == "lg":
+    ALT_ENT = "Mensajero entregando a una clienta la caja del filtro de agua de su nevecón LG en la puerta de su casa"
+    ALT_ASE = "Caja del filtro de agua LG sobre la encimera de la cocina, junto a un nevecón LG"
+    ALT_CAM = "Clienta colocando un filtro de agua LG en su nevecón abierto"
 ESC_ENT = escena("entrega", ALT_ENT, "Lo recibes en la puerta de tu casa y pagas al recibir",
                  ["Un asesor confirma la referencia y la dirección antes de despachar.", "El filtro llega en su empaque, a tu ciudad.",
                   "Pagas contra entrega: no pedimos datos de tarjeta ni consignaciones por adelantado."], "Entrega", f'<div class="cta">{btn_wa(f"Hola, quiero pedir un filtro {NOM} con pago contra entrega")}</div>')
