@@ -56,8 +56,8 @@ MARCAS = {  # número de WhatsApp de cada marca (10 dígitos, sin +57)
            "lineas": "French door y side by side", "etiqueta": "dentro de la nevera, en la pared lateral o en el techo; empieza por GFE, GNE, GSS, PFE, PYE o CFE"},
 }
 
-ESCENAS = {"Samsung": "samsung", "LG": "lg"}   # fotos propias de ESTA tienda (purofiltro/fotos/<marca>-<nombre>.webp); no son las de las otras tiendas
-ESC_DISP = {"Samsung": ("entrega", "cambio", "agua"), "LG": ("entrega", "cambio", "agua")}
+ESCENAS = {"Samsung": "samsung", "LG": "lg", "Whirlpool": "whirlpool", "GE": "ge"}   # fotos propias de ESTA tienda (purofiltro/fotos/<marca>-<nombre>.webp); no son las de las otras tiendas
+ESC_DISP = {"Samsung": ("entrega", "cambio", "agua"), "LG": ("entrega", "cambio", "agua"), "Whirlpool": ("entrega", "cambio", "agua"), "GE": ("entrega", "cambio", "agua")}
 
 
 def foto_esc(marca, nombre, alt, ancho, alto, clase="foto-ads", leyenda="", eager=False):
@@ -325,7 +325,7 @@ CSS_NUEVO = """
 /* fotos de escena dentro de las secciones */
 .escena-foto{margin:0;border-radius:22px;overflow:hidden;border:1px solid var(--line);box-shadow:var(--sombra)}.escena-foto img{width:100%;height:auto;display:block}
 /* banner de ancho completo */
-.banda{position:relative;color:#fff;background:var(--pri2) var(--bg) center/cover no-repeat;overflow:hidden}
+.banda{position:relative;color:#fff;background:var(--pri2) var(--bg) var(--bgpos,center)/cover no-repeat;overflow:hidden}
 .banda::before{content:"";position:absolute;inset:0;background:linear-gradient(95deg,var(--pri2) 0%,var(--pri2) 40%,rgba(0,0,0,.05) 100%);opacity:.92}
 .banda .w{position:relative;padding-top:64px;padding-bottom:64px;max-width:1100px}.banda h2{font-size:clamp(26px,3.6vw,38px);line-height:1.12;margin:0 0 10px;max-width:560px;color:#fff}.banda p{max-width:520px;opacity:.95;margin:0 0 20px}
 /* ciudades: buscador, principales y departamentos plegables */
@@ -783,7 +783,7 @@ def pagina_marca(marca, cfg, ps, ciud):
     <div><h3>Pregunta por el pack de 2 filtros</h3><p>Un filtro dura 6 meses: con el pack tienes agua limpia todo el año y pagas menos por cada uno. El precio especial te lo damos por WhatsApp.</p></div>
     <a class="btn wa" data-wa="pack" href="{esc(wa(n, f'Hola, quiero el precio del pack de 2 filtros para mi nevecón {marca} con pago contra entrega.'))}" target="_blank" rel="noopener">{ICONO_WA}Precio del pack</a></div>''')
     if marca in ESCENAS and "agua" in ESC_DISP.get(marca, ()):
-        c += (f'<section class="banda" style="--bg:url(/purofiltro-img/esc-{ESCENAS[marca]}-agua-800.webp)"><div class="w"><h2>Agua limpia y fresca desde tu nevecón {esc(marca)}</h2>'
+        c += (f'<section class="banda" style="--bg:url(/purofiltro-img/esc-{ESCENAS[marca]}-agua-800.webp){';--bgpos:center 14%' if marca in ('Whirlpool', 'GE') else ''}"><div class="w"><h2>Agua limpia y fresca desde tu nevecón {esc(marca)}</h2>'
               f'<p>Cambia el filtro cada 6 meses y el agua del nevecón vuelve a saber bien. Te decimos cuál es el tuyo y pagas al recibir.</p>'
               f'<a class="btn wa" data-wa="banda" href="{esc(wa(n, hola))}" target="_blank" rel="noopener">{ICONO_WA}Pedir por WhatsApp</a></div></section>\n')
     c += sec(cab("Preguntas frecuentes", "Resolvemos tus dudas", centrado=True) + faq_html(preguntas), alt=True, id_="faq")
