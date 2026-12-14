@@ -56,6 +56,21 @@ MARCAS = {  # número de WhatsApp de cada marca (10 dígitos, sin +57)
            "lineas": "French door y side by side", "etiqueta": "dentro de la nevera, en la pared lateral o en el techo; empieza por GFE, GNE, GSS, PFE, PYE o CFE"},
 }
 
+ESCENAS = {"Samsung": "samsung", "LG": "lg"}   # fotos propias de ESTA tienda (purofiltro/fotos/<marca>-<nombre>.webp); no son las de las otras tiendas
+ESC_DISP = {"Samsung": ("entrega", "cambio", "agua"), "LG": ("entrega", "cambio", "agua")}
+
+
+def foto_esc(marca, nombre, alt, ancho, alto, clase="foto-ads", leyenda="", eager=False):
+    """Foto de escena de la marca (None si la marca no tiene)."""
+    d = ESCENAS.get(marca)
+    if not d or nombre not in ESC_DISP.get(marca, ()):
+        return None
+    base = f"/purofiltro-img/esc-{d}-{nombre}"
+    cap = f"<figcaption>{leyenda}</figcaption>" if leyenda else ""
+    return (f'<figure class="{clase}"><picture><source srcset="{base}-800.webp 800w, {base}.webp 1400w" sizes="(max-width:860px) 92vw, 560px" type="image/webp">'
+            f'<img src="{base}.webp" alt="{esc(alt)}" width="{ancho}" height="{alto}" {"fetchpriority=" + chr(34) + "high" + chr(34) if eager else "loading=" + chr(34) + "lazy" + chr(34)}></picture>{cap}</figure>')
+
+
 esc = lambda s: html.escape(str(s), quote=True)
 norm = lambda s: re.sub(r"[^A-Z0-9]", "", s.upper())
 
@@ -282,8 +297,51 @@ def css(cfg):
             f"--eye:{cfg.get('eye', cfg['pri'])};--chip:{cfg.get('chip', cfg['pri'])};--chip-ink:{cfg.get('chip_ink', '#fff')};--linea:{cfg.get('subrayado', cfg['pri'])};"
             f"--ink:#121726;--muted:#596074;--line:#e3e6ee;--fondo:#ffffff;--panel:#f5f7fb;--wa:#148c48;--wa2:#0f7a3d;"
             f"--sombra:0 1px 2px rgba(18,23,38,.05),0 12px 28px -14px rgba(18,23,38,.22);--f:\"{cfg['fuente']}\",system-ui,-apple-system,\"Segoe UI\",sans-serif}}")
-    return raiz + CSS + NAV_CSS
+    return raiz + CSS + NAV_CSS + CSS_NUEVO
 
+
+CSS_NUEVO = """
+/* franja debajo de los productos (antes tapaba el final de las tarjetas) */
+.franja{margin-top:26px}
+/* portada: texto y abanico de filtros de la marca */
+.intro{position:relative;overflow:hidden}.intro::after{content:"";position:absolute;right:-90px;top:-120px;width:480px;height:480px;border-radius:50%;background:radial-gradient(circle,rgba(255,255,255,.16),rgba(255,255,255,0) 68%)}
+.intro .w{display:grid;grid-template-columns:1.15fr .85fr;gap:30px;align-items:center;padding-top:44px;padding-bottom:44px;position:relative;z-index:1}
+.intro-eye{display:inline-block;font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.28);border-radius:999px;padding:6px 14px;margin-bottom:14px}
+.intro-acc{display:flex;gap:18px;align-items:center;flex-wrap:wrap;margin-top:22px}.intro-sec{color:#fff;font-weight:700;text-decoration:underline;text-underline-offset:4px}
+.fan{position:relative;height:280px}.fan picture{position:absolute;display:block;width:190px;height:240px;border-radius:22px;background:#fff;box-shadow:0 22px 44px -14px rgba(0,0,0,.5);padding:10px}
+.fan img{width:100%;height:100%;object-fit:contain;display:block}.fan .fan0{left:6%;top:30px;transform:rotate(-8deg)}.fan .fan1{left:34%;top:0;transform:rotate(2deg);z-index:2}.fan .fan2{left:62%;top:36px;transform:rotate(9deg)}
+/* verificador de cobertura: banda de color */
+.cv{background:linear-gradient(120deg,var(--pri2),var(--pri));color:#fff;border-radius:28px;padding:30px 34px;box-shadow:var(--sombra)}
+.cv-top{display:flex;gap:26px;align-items:flex-end;justify-content:space-between;flex-wrap:wrap}.cv .eye{display:block;font-size:12.5px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--acento);margin-bottom:6px}
+.cv h2{font-size:clamp(22px,3vw,30px);line-height:1.15;margin:0;color:#fff;max-width:420px}
+.cv-in{position:relative;flex:1;min-width:260px;max-width:520px}.cv-in input{width:100%;font:inherit;font-size:17px;padding:16px 20px;border:0;border-radius:999px;background:#fff;color:var(--ink);box-shadow:0 10px 26px -10px rgba(0,0,0,.45)}.cv-in input:focus{outline:3px solid var(--acento)}
+.cv-sug{position:absolute;left:0;right:0;top:calc(100% + 8px);background:#fff;color:var(--ink);border-radius:16px;box-shadow:0 18px 40px -12px rgba(0,0,0,.4);z-index:5;overflow:hidden}
+.cv-sug button{display:flex;justify-content:space-between;gap:10px;width:100%;text-align:left;font:inherit;background:#fff;border:0;border-bottom:1px solid var(--line);padding:12px 18px;cursor:pointer;color:var(--ink)}.cv-sug button:last-child{border-bottom:0}.cv-sug button:hover{background:var(--suave)}.cv-sug small{color:var(--muted)}
+.cv-chips{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:16px 0 18px}.cv-chips span{font-size:13px;opacity:.85;margin-right:2px}.cv-chips button{font:inherit;font-size:14px;font-weight:600;background:rgba(255,255,255,.14);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:6px 14px;cursor:pointer;color:#fff}.cv-chips button:hover{background:#fff;color:var(--pri2)}
+.cv-res{background:#fff;color:var(--ink);border-radius:18px;padding:16px 20px;display:flex;gap:18px;align-items:center;flex-wrap:wrap}
+.cv-ok{display:flex;flex-direction:column;gap:2px;min-width:200px}.cv-ok b{font-size:18px;color:#0f7a3d}.cv-ok.no b{color:var(--ink)}.cv-ok span{font-size:14px;color:var(--muted)}
+.cv-pill{list-style:none;margin:0;padding:0;display:flex;gap:10px;flex-wrap:wrap;flex:1}.cv-pill li{display:flex;gap:8px;align-items:center;font-size:14px;background:var(--panel);border-radius:12px;padding:8px 12px}.cv-pill i{font-style:normal}
+.cv-acc{display:flex;gap:10px;flex-wrap:wrap}.cv-acc .btn.claro{background:#fff;color:var(--ink);border:2px solid var(--line);box-shadow:none}.cv-acc .btn.claro:hover{border-color:var(--pri);color:var(--pri)}
+/* fotos de escena dentro de las secciones */
+.escena-foto{margin:0;border-radius:22px;overflow:hidden;border:1px solid var(--line);box-shadow:var(--sombra)}.escena-foto img{width:100%;height:auto;display:block}
+/* banner de ancho completo */
+.banda{position:relative;color:#fff;background:var(--pri2) var(--bg) center/cover no-repeat;overflow:hidden}
+.banda::before{content:"";position:absolute;inset:0;background:linear-gradient(95deg,var(--pri2) 0%,var(--pri2) 40%,rgba(0,0,0,.05) 100%);opacity:.92}
+.banda .w{position:relative;padding-top:64px;padding-bottom:64px;max-width:1100px}.banda h2{font-size:clamp(26px,3.6vw,38px);line-height:1.12;margin:0 0 10px;max-width:560px;color:#fff}.banda p{max-width:520px;opacity:.95;margin:0 0 20px}
+/* ciudades: buscador, principales y departamentos plegables */
+.cbusca{max-width:560px;margin:0 auto 22px}.cbusca input{width:100%;font:inherit;font-size:16px;padding:14px 18px;border:2px solid var(--line);border-radius:14px;background:#fff;color:var(--ink)}.cbusca input:focus{outline:none;border-color:var(--pri)}
+.cprinc{margin:0 0 26px}.cprinc h3,.deps>h3{font-size:13px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin:0 0 12px;text-align:center}
+.cgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;max-width:980px;margin:0 auto}
+.cgrid a{display:flex;flex-direction:column;gap:2px;text-decoration:none;background:#fff;border:1px solid var(--line);border-radius:14px;padding:13px 15px;color:var(--ink);box-shadow:0 1px 2px rgba(15,23,42,.04);transition:border-color .15s,box-shadow .15s}
+.cgrid a b{font-size:16px}.cgrid a small{font-size:12.5px;color:var(--muted)}.cgrid a:hover,.cgrid a[aria-current]{border-color:var(--pri);box-shadow:0 4px 14px rgba(15,23,42,.08)}
+.dgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(270px,1fr));gap:12px;align-items:start;max-width:1100px;margin:0 auto}
+.dep{background:#fff;border:1px solid var(--line);border-radius:14px;overflow:hidden;margin:0!important;box-shadow:none!important}.dep>summary{list-style:none;cursor:pointer;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:13px 16px;font-weight:700;color:var(--ink)}
+.dep>summary::-webkit-details-marker{display:none}.dep>summary em{font-style:normal;font-size:12px;font-weight:700;color:var(--pri);background:rgba(15,23,42,.06);border-radius:999px;padding:2px 9px;margin-left:auto}
+.dep>summary::after{content:"+";font-size:20px;line-height:1;color:var(--muted);font-weight:400;width:14px;text-align:center}.dep[open]>summary::after{content:"−"}.dep[open]>summary{border-bottom:1px solid var(--line)}
+.dep .chips{padding:12px 14px 14px}.dep .chips a[aria-current]{border-color:var(--pri);color:var(--pri)}
+@media (max-width:860px){.intro .w{grid-template-columns:1fr}.fan{height:230px;max-width:420px;margin:0 auto;width:100%}.fan picture{width:36%;height:200px}.cv{padding:22px}}
+@media (max-width:560px){.cgrid{grid-template-columns:repeat(2,1fr)}.dgrid{grid-template-columns:1fr 1fr;gap:8px}.dep>summary{padding:12px 12px;font-size:14px}.dep>summary::after{display:none}.dep[open]{grid-column:1/-1}.dep .chips{padding:10px 12px 12px}.intro .w{padding-top:30px;padding-bottom:30px}.fan{height:190px}.fan picture{height:170px;padding:7px}}
+"""
 
 NAV_CSS = """
 header .mnav{border-top:1px solid var(--line);background:#fff}
@@ -338,19 +396,73 @@ def migas(marca, items):
     return f'<div class="w"><nav class="miguitas" aria-label="Migas de pan">{" › ".join(partes)}</nav></div>\n'
 
 
+PRINCIPALES = ["Bogotá", "Medellín", "Cali", "Barranquilla", "Cartagena", "Bucaramanga", "Cúcuta", "Pereira", "Manizales", "Armenia", "Ibagué", "Santa Marta"]
+
+
 def bloque_ciudades(marca, ciudad_actual=None, titulo="Llegamos a tu ciudad", texto=None, depto_actual=None):
-    """Buscador de ciudad y lista agrupada por departamento (todas las ciudades enlazadas)."""
+    """Buscador, ciudades principales y departamentos plegables (todas las ciudades quedan enlazadas)."""
     base = f"/purofiltro-marca/{slug(marca)}/"
     grupos = {}
     for c, d in CIUDADES_TODAS:
         grupos.setdefault(d, []).append(c)
     orden = sorted(grupos, key=lambda d: (d != depto_actual, d))
-    html_g = "".join(f'<div class="depto" data-d><h3>{esc(d)}</h3><div class="chips">' + "".join(f'<a href="{base}{slug(c)}/"{" aria-current=page" if c == ciudad_actual else ""} data-c="{esc(c.lower())}">{esc(c)}</a>' for c in sorted(grupos[d])) + '</div></div>' for d in orden)
+    dep = ""
+    for d in orden:
+        abierto = ciudad_actual and ciudad_actual in grupos[d]
+        chips = "".join(f'<a href="{base}{slug(c)}/"{" aria-current=page" if c == ciudad_actual else ""} data-c="{esc(c.lower())}">{esc(c)}</a>' for c in sorted(grupos[d]))
+        dep += f'<details class="dep" data-d{" open" if abierto else ""}><summary><span>{esc(d)}</span><em>{len(grupos[d])}</em></summary><div class="chips">{chips}</div></details>'
+    nombres = {c for c, _ in CIUDADES_TODAS}
+    princ = "".join(f'<a href="{base}{slug(c)}/"{" aria-current=page" if c == ciudad_actual else ""}><b>{esc(c)}</b><small>Pagas al recibir</small></a>' for c in PRINCIPALES if c in nombres)
     texto = texto or f"Escribe tu ciudad o búscala por departamento. En todas pagas al recibir tu filtro {esc(marca)}."
     return (cab("Envíos contra entrega", titulo, texto, True)
-            + '<div class="buscaciudad"><input type="search" id="q-ciudad" placeholder="Busca tu ciudad: Cali, Medellín, Tunja…" aria-label="Buscar ciudad" autocomplete="off"></div>'
-            + f'<div id="lista-ciudades">{html_g}</div><p class="vacio" id="sin-ciudad" hidden>No encontramos esa ciudad. Escríbenos por WhatsApp: llegamos a más municipios de Colombia.</p>'
-            + """<script>(function(){var q=document.getElementById('q-ciudad');if(!q)return;q.addEventListener('input',function(){var v=q.value.trim().toLowerCase(),n=0;document.querySelectorAll('#lista-ciudades [data-d]').forEach(function(g){var s=0;g.querySelectorAll('a').forEach(function(a){var ok=!v||a.dataset.c.indexOf(v)>-1;a.style.display=ok?'':'none';if(ok)s++;});g.style.display=s?'':'none';n+=s;});document.getElementById('sin-ciudad').hidden=n>0;});})();</script>""")
+            + '<div class="cbusca"><input type="search" id="q-ciudad" placeholder="Busca tu ciudad: Cali, Medellín, Tunja…" aria-label="Buscar ciudad" autocomplete="off"></div>'
+            + f'<div class="cprinc"><h3>Ciudades principales</h3><div class="cgrid">{princ}</div></div>'
+            + f'<div class="deps"><h3>Todos los departamentos · {len(CIUDADES_TODAS)} ciudades</h3><div class="dgrid" id="lista-ciudades">{dep}</div></div>'
+            + '<p class="vacio" id="sin-ciudad" hidden>No encontramos esa ciudad. Escríbenos por WhatsApp: llegamos a más municipios de Colombia.</p>'
+            + """<script>(function(){var q=document.getElementById('q-ciudad');if(!q)return;var P=document.querySelector('.cprinc'),deps=document.querySelectorAll('#lista-ciudades [data-d]'),init=[];deps.forEach(function(g){init.push(g.open)});q.addEventListener('input',function(){var v=q.value.trim().toLowerCase(),n=0;if(P)P.style.display=v?'none':'';deps.forEach(function(g,i){var s=0;g.querySelectorAll('a').forEach(function(a){var ok=!v||a.dataset.c.indexOf(v)>-1;a.style.display=ok?'':'none';if(ok)s++});g.style.display=s?'':'none';g.open=v?s>0:init[i];n+=s});document.getElementById('sin-ciudad').hidden=n>0})})();</script>""")
+
+
+def bloque_cobertura(marca, cfg):
+    """Verificador de cobertura: la persona escribe su ciudad y ve si llegamos, en cuánto tiempo y cómo pide."""
+    datos = [[c, d, slug(c)] for c, d in CIUDADES_TODAS]
+    chips = "".join(f'<button type="button" data-cv="{esc(c)}">{esc(c)}</button>' for c in PRINCIPALES[:6])
+    return sec(f'''<div class="cv">
+  <div class="cv-top">
+    <div><span class="eye">¿Llegamos a tu ciudad?</span><h2>Escribe tu ciudad y te lo confirmamos</h2></div>
+    <div class="cv-in"><input type="search" id="cv-q" placeholder="Cali, Medellín, Tunja…" aria-label="Escribe tu ciudad" autocomplete="off" role="combobox" aria-expanded="false" aria-controls="cv-sug"><div class="cv-sug" id="cv-sug" role="listbox" hidden></div></div>
+  </div>
+  <div class="cv-chips"><span>Más buscadas:</span>{chips}</div>
+  <div class="cv-res" id="cv-res" aria-live="polite"><ul class="cv-pill"><li><i>💵</i>Pagas en efectivo al recibir</li><li><i>⏱️</i>2 a 3 días hábiles en las principales ciudades</li><li><i>💬</i>Un asesor confirma tu filtro y el valor por WhatsApp</li></ul></div>
+</div>
+<script type="application/json" id="cv-datos">{json.dumps(datos, ensure_ascii=False)}</script>''', id_="cobertura")
+
+
+def script_cobertura(marca, cfg):
+    return """
+  const cvq = document.getElementById("cv-q");
+  if (cvq) {
+    const D = JSON.parse(document.getElementById("cv-datos").textContent), sug = document.getElementById("cv-sug"), res = document.getElementById("cv-res");
+    const base = "/purofiltro-marca/%s/", vacio = res.innerHTML;
+    const sinTilde = t => t.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    const mostrar = (c, d, sl) => {
+      sug.hidden = true; cvq.setAttribute("aria-expanded", "false"); cvq.value = c;
+      res.innerHTML = '<div class="cv-ok"><b>✔ Llegamos a ' + c + '</b><span>' + d + '</span></div><ul class="cv-pill"><li><i>💵</i>Pagas al recibir</li><li><i>⏱️</i>2 a 3 días hábiles (en municipios lejanos puede tardar un poco más)</li><li><i>💬</i>Un asesor confirma el valor</li></ul>'
+        + '<div class="cv-acc"><a class="btn wa" data-wa="cobertura" target="_blank" rel="noopener" href="' + wa("Hola, quiero un filtro de agua para mi nevecón " + MARCA + " con pago contra entrega en " + c + ".") + '">%s Pedir en ' + c + '</a><a class="btn claro" href="' + base + sl + '/">Ver la página de ' + c + '</a></div>';
+      dataLayer.push({ event: "cobertura_ciudad", ciudad: c, departamento: d, marca: MARCA });
+    };
+    const buscar = () => {
+      const v = sinTilde(cvq.value.trim()); if (!v) { sug.hidden = true; res.innerHTML = vacio; return; }
+      const r = D.filter(x => sinTilde(x[0]).indexOf(v) > -1).slice(0, 6);
+      if (!r.length) { sug.hidden = true; res.innerHTML = '<div class="cv-ok no"><b>No encontramos «' + cvq.value.replace(/</g, "") + '» en la lista</b><span>Llegamos a más municipios. Escríbenos y te confirmamos si llegamos y en cuánto tiempo.</span></div><div class="cv-acc"><a class="btn wa" data-wa="cobertura" target="_blank" rel="noopener" href="' + wa("Hola, quiero saber si llegan a " + cvq.value.trim() + " con el filtro para mi nevecón " + MARCA + ".") + '">%s Preguntar por WhatsApp</a></div>'; return; }
+      sug.innerHTML = r.map(x => '<button type="button" role="option" data-i="' + D.indexOf(x) + '"><b>' + x[0] + '</b><small>' + x[1] + '</small></button>').join(""); sug.hidden = false; cvq.setAttribute("aria-expanded", "true");
+    };
+    cvq.addEventListener("input", buscar);
+    cvq.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); const f = sug.querySelector("button"); if (f) f.click(); } });
+    sug.addEventListener("click", e => { const b = e.target.closest("button"); if (b) { const x = D[+b.dataset.i]; mostrar(x[0], x[1], x[2]); } });
+    document.querySelectorAll("[data-cv]").forEach(b => b.addEventListener("click", () => { const x = D.find(y => y[0] === b.dataset.cv); if (x) mostrar(x[0], x[1], x[2]); }));
+    document.addEventListener("click", e => { if (!e.target.closest(".cv-in")) { sug.hidden = true; } });
+  }
+""" % (slug(marca), ICONO_WA.replace('"', '\\"'), ICONO_WA.replace('"', '\\"'))
 
 
 def bloque_otras_marcas(marca, ciudad=None):
@@ -391,7 +503,7 @@ def cabeza(marca, cfg, titulo, desc, ruta, ld, imagen):
 </head>
 <body>
 <noscript><iframe src="https://www.googletagmanager.com/ns.html?id={GTM}" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>
-<div class="barra"><span>💵 Pagas al recibir</span><span>🚚 {envio} a toda Colombia</span><span>💬 Asesoría por WhatsApp</span></div>
+<div class="barra"><span>💵 Pagas al recibir</span><span>💬 Asesoría por WhatsApp</span></div>
 <header><div class="w">
   <a class="marca" href="/purofiltro-marca/{slug(marca)}/">{gota(cfg)}<span><b>{esc(NEGOCIO)}</b><small>Nevecones {esc(marca)}</small></span></a>
   <a class="btn wa" data-wa="encabezado" href="{esc(wa(n, hola))}" target="_blank" rel="noopener">{ICONO_WA}<span>Escríbenos</span></a>
@@ -417,7 +529,7 @@ def pie(marca, cfg, fija_texto="Te decimos cuál es tu filtro"):
 """
 
 
-def script(marca, cfg, con_picks=False, con_sintomas=False, total_sintomas=0):
+def script(marca, cfg, con_picks=False, con_sintomas=False, total_sintomas=0, con_cobertura=False):
     n = cfg["whatsapp"]
     s = f"""
 <script>
@@ -431,6 +543,8 @@ def script(marca, cfg, con_picks=False, con_sintomas=False, total_sintomas=0):
   document.querySelectorAll("[data-lupa]").forEach(b => b.addEventListener("click", () => {{ const d = document.getElementById(b.dataset.lupa); if (d && d.showModal) d.showModal(); }}));
   document.querySelectorAll("dialog.lupa").forEach(d => {{ d.addEventListener("click", e => {{ if (e.target === d || e.target.closest("[data-cerrar]")) d.close(); }}); }});
 """
+    if con_cobertura:
+        s += script_cobertura(marca, cfg)
     if con_picks:
         s += """
   const box = document.getElementById("elegido");
@@ -511,7 +625,7 @@ def bloque_alerta(marca, cfg, ps):
     info = marcas_exclusivas.MARCAS_INFO[marca]
     filas = "".join(f'<tr><td><b>{esc(p["ref"])}</b></td><td>{esc(p["datos"]["reset"])}</td></tr>' for p in ps)
     return sec(f'''<div class="alerta">
-    <div>{display_mock(cfg, marca)}</div>
+    <div>{foto_esc(marca, "aviso", f"Panel del nevecón {marca} con el aviso rojo de cambio de filtro", 1400, 1050, clase="escena-foto") or display_mock(cfg, marca)}</div>
     <div>{cab("Pantalla del nevecón", f"La alerta del filtro en tu nevecón {marca}", esc(info["aviso"]) + " El nevecón no mide qué tan sucio está el filtro: cuenta el tiempo de uso. Por eso, <b>después de cambiarlo hay que reiniciar el aviso</b>.")}</div>
   </div>
   <h3 style="margin:34px 0 14px;font-size:22px">Cómo apagar la alerta según tu filtro</h3>
@@ -567,8 +681,8 @@ def lupa_dialog(p, marca, cfg):
   </dialog>'''
 
 
-def bloque_entrega():
-    return sec(f'''<div class="entrega">{figura("entrega")}<div>{cab("Así de fácil", "Pides hoy, pagas cuando te llega")}<div class="pasos">
+def bloque_entrega(marca=None):
+    return sec(f'''<div class="entrega">{(marca and foto_esc(marca, "entrega", f"Mensajero entregando a un cliente la caja del filtro {marca} en la puerta de su casa", 2000, 1500, clase="escena-foto")) or figura("entrega")}<div>{cab("Así de fácil", "Pides hoy, pagas cuando te llega")}<div class="pasos">
     <div class="paso"><h3>Escríbenos</h3><p>Por WhatsApp, con el filtro que tocaste o una foto del tuyo.</p></div>
     <div class="paso"><h3>Confirmamos</h3><p>Te decimos cuál es, el precio de hoy y tomamos tu dirección.</p></div>
     <div class="paso"><h3>Recibe y paga</h3><p>Te llega en 2 a 3 días hábiles y le pagas en efectivo al mensajero.</p></div></div></div></div>''', alt=True)
@@ -601,7 +715,7 @@ def tarjeta_marca(p, marca, cfg, ciudad=None):
           <p>{esc((p.get("desc") or "").split(". ")[0])}.</p>
           <a class="btn ver" href="{ficha}">Ver producto</a>
           <a class="btn wa" data-wa="tarjeta" href="{esc(wa(n, f'Hola, quiero el precio de hoy del {p["largo"]} para mi nevecón {marca}, con pago contra entrega{donde}.'))}" target="_blank" rel="noopener">{ICONO_WA}Pedir por WhatsApp</a>
-          <div class="pie-card"><span>💵 Pagas al recibir</span><span>🚚 {envio}</span></div>
+          <div class="pie-card"><span>💵 Pagas al recibir</span><span>💬 Asesoría por WhatsApp</span></div>
         </div>
         {lupa_dialog(p, marca, cfg)}
       </article>'''
@@ -612,7 +726,7 @@ def pagina_marca(marca, cfg, ps, ciud):
     hola = f"Hola, quiero un filtro de agua para mi nevecón {marca} con pago contra entrega."
     ruta = f"/purofiltro-marca/{slug(marca)}/"
     titulo = f"Filtro de agua para nevecón {marca} | Paga contra entrega"
-    desc = (f"Filtros de agua para nevecones {marca} ({', '.join(p['ref'] for p in ps)}). Pagas al recibir, {envio.lower()} a toda Colombia. "
+    desc = (f"Filtros de agua para nevecones {marca} ({', '.join(p['ref'] for p in ps)}). Pagas al recibir. "
             "Cuándo cambiarlo, qué significa la alerta de la pantalla y cómo instalar cada referencia.")
     tarjetas = "".join(tarjeta_marca(p, marca, cfg) for p in ps)
     elegir = "".join(f'''<button type="button" class="pick" data-msg="{esc(f'Hola, mi filtro se parece al {p["largo"]}. ¿Me confirman si es el de mi nevecón {marca} y el precio de hoy con pago contra entrega?')}"><img src="/purofiltro-img/{p["id"]}-400.webp" alt="" width="120" height="120" loading="lazy"><b>{esc(p["ref"])}</b><small>{"Va en la manguera" if p["externo"] else "Va adentro"}</small></button>''' for p in ps)
@@ -634,9 +748,10 @@ def pagina_marca(marca, cfg, ps, ciud):
     c += migas(marca, [("Inicio", "/"), (f"Filtros {marca}", None)])
     c += f"""
 <section class="intro"><div class="w">
-  <div><h1>Filtros de agua para nevecón <em>{esc(marca)}</em></h1>
-  <p>Escoge tu filtro, mira su foto y su referencia, y pídelo por WhatsApp. <b>Pagas al recibir</b>, {envio.lower()} a toda Colombia. Para {esc(cfg["lineas"])}.</p></div>
-  <a class="btn wa" data-wa="portada" href="{esc(wa(n, hola))}" target="_blank" rel="noopener">{ICONO_WA}Pedir por WhatsApp</a>
+  <div class="intro-tx"><span class="intro-eye">Pago contra entrega · asesoría por WhatsApp</span><h1>Filtros de agua para nevecón <em>{esc(marca)}</em></h1>
+  <p>Escoge tu filtro, mira su foto y su referencia, y pídelo por WhatsApp. <b>Pagas al recibir</b>. Para {esc(cfg["lineas"])}.</p>
+  <div class="intro-acc"><a class="btn wa" data-wa="portada" href="{esc(wa(n, hola))}" target="_blank" rel="noopener">{ICONO_WA}Pedir por WhatsApp</a><a class="intro-sec" href="#cobertura">Ver si llegamos a mi ciudad →</a></div></div>
+  <div class="fan" aria-hidden="true">{"".join(f'<picture class="fan{i}"><source srcset="/purofiltro-img/{p["id"]}-400.webp" type="image/webp"><img src="/purofiltro-img/{p["id"]}.jpg" alt="" width="260" height="260"></picture>' for i, p in enumerate(ps[:3]))}</div>
 </div></section>
 <p class="saltos w">Ir a: <a href="#cual">¿Cuál es el mío?</a> · <a href="#instalar">Cómo instalar</a> · <a href="#faq">Preguntas</a> · <a href="#ciudades">Ciudades</a> · <a href="#marcas">Otras marcas</a></p>
 """
@@ -644,11 +759,12 @@ def pagina_marca(marca, cfg, ps, ciud):
     c += f"""
 <section class="franja"><div class="w"><div>
   <div class="it"><span class="ic">💵</span><span><b>Pagas al recibir</b><small>Efectivo, sin adelantos</small></span></div>
-  <div class="it"><span class="ic">🚚</span><span><b>{envio}</b><small>A toda Colombia</small></span></div>
+  <div class="it"><span class="ic">💬</span><span><b>Asesoría por WhatsApp</b><small>Te confirmamos todo</small></span></div>
   <div class="it"><span class="ic">📸</span><span><b>Te asesoramos</b><small>Mándanos una foto del filtro</small></span></div>
   <div class="it"><span class="ic">⏱️</span><span><b>Llega en 2 a 3 días</b><small>Principales ciudades</small></span></div>
 </div></div></section>
 """
+    c += bloque_cobertura(marca, cfg)
     c += sec(cab("Encuéntralo en 10 segundos", "¿A cuál se parece tu filtro?", f"Toca el que se parece al de tu nevecón {esc(marca)}. Te confirmamos por WhatsApp que sea el correcto y te damos el precio de hoy. Si no sabes cuál es, mándanos una foto.", True)
              + f'<div class="picks">{elegir}<button type="button" class="pick nose" data-msg="{esc(f"Hola, no sé cuál es el filtro de mi nevecón {marca}. Les mando una foto del filtro viejo o de la etiqueta para que me digan cuál es y el precio contra entrega.")}"><span>📷</span><b>No sé cuál es</b><small>Te mando una foto</small></button></div>'
              + f'<div class="elegido" id="elegido" hidden><p id="elegido-txt"></p><a class="btn wa" data-wa="elegir" id="elegido-btn" href="#" target="_blank" rel="noopener">{ICONO_WA}Confirmar por WhatsApp</a></div>', id_="cual")
@@ -659,19 +775,23 @@ def pagina_marca(marca, cfg, ps, ciud):
     <div class="veredicto"><span class="n" id="v-n">0/{len(SINTOMAS)}</span><b id="v-t" style="font-size:20px">Marca lo que te pasa</b><p id="v-p">Si marcas una o más, tu filtro ya está saturado y el agua y el hielo no se están filtrando bien.</p>
       <a class="btn wa" data-wa="sintomas" id="v-btn" href="{esc(wa(n, hola))}" target="_blank" rel="noopener">{ICONO_WA}Quiero cambiarlo</a></div></div>''')
     c += bloque_alerta(marca, cfg, ps)
-    c += sec(f'<div class="dos"><div>{cab("Paso a paso", f"Cómo instalar cada filtro de nevecón {marca}", "Toca tu referencia y sigue los pasos. Cada una trae dónde va, cuánto tarda, qué necesitas y cómo apagar la alerta. Al terminar, el agua y el hielo salen limpios otra vez.")}</div>{figura("agua")}</div>'
+    c += sec(f'<div class="dos"><div>{cab("Paso a paso", f"Cómo instalar cada filtro de nevecón {marca}", "Toca tu referencia y sigue los pasos. Cada una trae dónde va, cuánto tarda, qué necesitas y cómo apagar la alerta. Al terminar, el agua y el hielo salen limpios otra vez.")}</div>{foto_esc(marca, "cambio", f"Cliente cambiando el filtro de agua de su nevecón {marca}", 1650, 1100, clase="escena-foto") or figura("agua")}</div>'
              + "".join(detalle_instalacion(p, marca, cfg) for p in ps), alt=True, id_="instalar")
     c += sec(cab("Referencias", f"Referencias, equivalencias y nevecones {marca}", f"Busca la referencia impresa en tu filtro viejo o el modelo de tu nevecón. La etiqueta del modelo está {esc(cfg['etiqueta'])}.") + tabla_compat(ps))
-    c += bloque_entrega()
+    c += bloque_entrega(marca)
     c += sec(f'''<div class="promo"><span class="sello"><span><b>2x</b>Pack anual</span></span>
     <div><h3>Pregunta por el pack de 2 filtros</h3><p>Un filtro dura 6 meses: con el pack tienes agua limpia todo el año y pagas menos por cada uno. El precio especial te lo damos por WhatsApp.</p></div>
     <a class="btn wa" data-wa="pack" href="{esc(wa(n, f'Hola, quiero el precio del pack de 2 filtros para mi nevecón {marca} con pago contra entrega.'))}" target="_blank" rel="noopener">{ICONO_WA}Precio del pack</a></div>''')
+    if marca in ESCENAS and "agua" in ESC_DISP.get(marca, ()):
+        c += (f'<section class="banda" style="--bg:url(/purofiltro-img/esc-{ESCENAS[marca]}-agua-800.webp)"><div class="w"><h2>Agua limpia y fresca desde tu nevecón {esc(marca)}</h2>'
+              f'<p>Cambia el filtro cada 6 meses y el agua del nevecón vuelve a saber bien. Te decimos cuál es el tuyo y pagas al recibir.</p>'
+              f'<a class="btn wa" data-wa="banda" href="{esc(wa(n, hola))}" target="_blank" rel="noopener">{ICONO_WA}Pedir por WhatsApp</a></div></section>\n')
     c += sec(cab("Preguntas frecuentes", "Resolvemos tus dudas", centrado=True) + faq_html(preguntas), alt=True, id_="faq")
     c += sec(bloque_ciudades(marca), id_="ciudades")
     c += sec(bloque_otras_marcas(marca), alt=True, id_="marcas")
     c += sec(f'''<div class="final"><h2>¿Listo para tener agua limpia otra vez?</h2><p>Escríbenos y te decimos cuál es tu filtro y el precio de hoy. Pagas cuando te llega.</p>
     <a class="btn wa" data-wa="final" href="{esc(wa(n, hola))}" target="_blank" rel="noopener">{ICONO_WA}Escribir por WhatsApp</a></div>''', estilo="padding-top:0")
-    return c + pie(marca, cfg) + script(marca, cfg, con_picks=True, con_sintomas=True, total_sintomas=len(SINTOMAS))
+    return c + pie(marca, cfg) + script(marca, cfg, con_picks=True, con_sintomas=True, total_sintomas=len(SINTOMAS), con_cobertura=True)
 
 
 def pagina_ciudad(marca, cfg, ps, ciudad, depto, ciud):
@@ -702,7 +822,7 @@ def pagina_ciudad(marca, cfg, ps, ciudad, depto, ciud):
     <h1>Filtro de agua para tu nevecón <em>{esc(marca)}</em> en {esc(ciudad)}</h1>
     <p class="lead">Recibe el filtro en {esc(ciudad)} ({esc(depto)}) y págalo en efectivo cuando llegue. No adelantas nada. Por WhatsApp te confirmamos cuál es el que necesita tu nevecón.</p>
     <div class="acc"><a class="btn wa" data-wa="portada" href="{esc(wa(n, hola))}" target="_blank" rel="noopener">{ICONO_WA}Pedir por WhatsApp</a><a class="btn claro" href="{base}">Ver todos los filtros {esc(marca)}</a></div>
-    <ul><li>Pagas al recibir</li><li>{envio}</li><li>Llega en {dias}</li><li>Para {esc(cfg["lineas"])}</li></ul>
+    <ul><li>Pagas al recibir</li><li>Llega en {dias}</li><li>Para {esc(cfg["lineas"])}</li></ul>
   </div>
   <div class="vis">
     <span class="f f1"><picture><source srcset="/purofiltro-img/{ps[0]['id']}.webp" type="image/webp"><img src="/purofiltro-img/{ps[0]['id']}.jpg" alt="Filtro de agua para nevecón {esc(marca)} en {esc(ciudad)}" width="600" height="600"></picture></span>
@@ -711,7 +831,7 @@ def pagina_ciudad(marca, cfg, ps, ciudad, depto, ciud):
 </div></section>
 """
     c += sec(cab(f"Catálogo {marca} en {ciudad}", "Escoge tu filtro y pide el precio de hoy", f"Internos y externos para {esc(cfg['lineas'])}. Toca la lupa de cada foto para ver sus especificaciones y cómo se instala. Pagas al recibir en {esc(ciudad)}.") + f'<div class="grid">{tarjetas}</div>')
-    c += bloque_entrega()
+    c += bloque_entrega(marca)
     c += sec(cab("Preguntas frecuentes", f"Filtros {marca} en {ciudad}", centrado=True) + faq_html(preguntas), alt=True)
     cerca = [x for x, d in ciud if d == depto and x != ciudad]
     bloque_cerca = (cab("Cerca de ti", f"Filtros {marca} en ciudades de {depto}", "También llegamos a estas ciudades cercanas, pagando al recibir.") + '<div class="chips">' + "".join(f'<a href="{base}{slug(x)}/">{esc(x)}</a>' for x in cerca) + '</div>') if cerca else ""
@@ -735,7 +855,7 @@ def pagina_producto(p, marca, cfg, ps):
     info = marcas_exclusivas.MARCAS_INFO[marca]
     msg = f'Hola, quiero el precio de hoy del {p["largo"]} para mi nevecón {marca}, con pago contra entrega.'
     titulo = f'{p["largo"]} para nevecón {marca} | Paga contra entrega'
-    desc = (f'Filtro de agua {p["largo"]} para nevecón {marca}: pagas al recibir y {envio.lower()} a toda Colombia. Cuándo cambiarlo, qué significa la alerta '
+    desc = (f'Filtro de agua {p["largo"]} para nevecón {marca}: pagas al recibir. Cuándo cambiarlo, qué significa la alerta '
             f'de la pantalla y cómo se instala paso a paso.')
     preguntas = [
         (f"¿Para qué nevecones sirve el {p['ref']}?", (f"Sirve en nevecones {marca} como: {', '.join(p['modelos'])}, entre otros. " if p["modelos"] else "") + "Compara la referencia impresa en tu filtro viejo o escríbenos por WhatsApp con el modelo de tu nevecón."),
@@ -759,7 +879,7 @@ def pagina_producto(p, marca, cfg, ps):
     <span class="eye">Filtro de agua para nevecón {esc(marca)} · {"Externo, va en la manguera" if p["externo"] else "Interno"}</span>
     <h1>{esc(p["largo"])}</h1>
     <p class="sub">Referencia <b>{esc(p["ref"])}</b>{(" · también aparece como " + esc(", ".join(alias[:4]))) if alias else ""}</p>
-    <div class="cod-big"><span>💵</span><span><b>Paga contra entrega</b><small>Pagas en efectivo cuando te llega. {envio} a toda Colombia.</small></span></div>
+    <div class="cod-big"><span>💵</span><span><b>Paga contra entrega</b><small>Pagas en efectivo cuando te llega.</small></span></div>
     <a class="btn wa" data-wa="ficha" href="{esc(wa(n, msg))}" target="_blank" rel="noopener">{ICONO_WA}Precio de hoy por WhatsApp</a>
     <p>{esc(p.get("desc") or "")}</p>
     <ul class="lista"><li>Te confirmamos por WhatsApp que es el de tu nevecón antes de enviarlo.</li><li>{"Se instala en 10 a 15 minutos en la manguera del agua" if p["externo"] else "Se cambia en 2 minutos y sin herramientas"}: paso a paso más abajo.</li><li>Llega en 2 a 3 días hábiles a las principales ciudades.</li></ul>
@@ -859,6 +979,11 @@ def main():
         im.save(SALIDA / "purofiltro-img" / f"{nombre}.jpg", quality=84, optimize=True, progressive=True)
         im.save(SALIDA / "purofiltro-img" / f"{nombre}.webp", "WEBP", quality=80, method=6)
         im.resize((640, round(640 * im.height / im.width)), Image.LANCZOS).save(SALIDA / "purofiltro-img" / f"{nombre}-640.webp", "WEBP", quality=80, method=6)
+    for marca_, d_ in ESCENAS.items():
+        for nom in ESC_DISP[marca_]:
+            im = Image.open(AQUI / "purofiltro" / "fotos" / f"{d_}-{nom}.webp").convert("RGB")
+            im.save(SALIDA / "purofiltro-img" / f"esc-{d_}-{nom}.webp", "WEBP", quality=80, method=6)
+            im.resize((800, round(800 * im.height / im.width)), Image.LANCZOS).save(SALIDA / "purofiltro-img" / f"esc-{d_}-{nom}-800.webp", "WEBP", quality=78, method=6)
     d = SALIDA / "purofiltro-contraentrega"
     d.mkdir(parents=True)
     (d / "datos.html").write_text(legal("datos"), encoding="utf-8")
