@@ -290,3 +290,13 @@ h1{font-weight:800}
 footer{background:#101217}
 @media(max-width:900px){.feat{grid-template-columns:1fr 1fr}.feat>div{border-bottom:1px solid #e4e7ee}.hero .w{padding:36px 0 40px}}
 @media(max-width:560px){.feat{grid-template-columns:1fr}.feat>div{border-right:0}}
+
+/* escenas: foto + texto */
+.split{display:grid;grid-template-columns:1.05fr 1fr;gap:48px;align-items:center}
+.split figure{margin:0}
+.split img{width:100%;height:auto;aspect-ratio:3/2;object-fit:cover;border-radius:20px;display:block;box-shadow:0 30px 60px -38px rgba(0,0,0,.45)}
+.split h2{margin:6px 0 14px}
+.split .ck{list-style:none;margin:0 0 18px;padding:0}
+.split .ck li{padding:8px 0 8px 28px;position:relative;line-height:1.5}
+.split .ck li::before{content:"";position:absolute;left:0;top:14px;width:14px;height:8px;border-left:3px solid var(--c);border-bottom:3px solid var(--c);transform:rotate(-45deg)}
+@media(max-width:900px){.split{grid-template-columns:1fr;gap:22px}.split img{border-radius:16px}}

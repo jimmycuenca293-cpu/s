@@ -29,7 +29,7 @@ _CFG = {
     "samsung": dict(
         nombre="Samsung", sitio="Filtros Samsung", dom="https://filtro-samsung.com", wa="573233910828", tel="323 391 0828",
         c="#1428a0", c2="#0a1a6b", tint="#eef2ff", acc="#00a0e9", ink="#0e1330", pre="filtro-samsung",
-        fotos={"cin": ("repuestos/sr/sam-cin-o.png", False), "qin": ("repuestos/fotos/sam-qin-o.jpg", True), "ext": ("repuestos/sr/sam-ex-o.png", False)},
+        escenas=True, fotos={"cin": ("repuestos/sr/sam-cin-o.png", False), "qin": ("repuestos/fotos/sam-qin-o.jpg", True), "ext": ("repuestos/sr/sam-ex-o.png", False)},
     ),
     "lg": dict(
         nombre="LG", sitio="Filtros LG", dom="https://filtro-lg.com", wa="573206317302", tel="320 631 7302",

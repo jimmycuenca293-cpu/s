@@ -193,6 +193,39 @@ PASOS = (f'<div class="steps"><div><b>Escríbenos</b>Cuéntanos el modelo de tu 
          '<div><b>Despachamos</b>Enviamos el filtro a tu ciudad. Te damos un tiempo estimado.</div>'
          '<div><b>Pagas al recibir</b>Pagas contra entrega cuando el filtro llega a tus manos.</div></div>')
 
+# fotos de escena (entrega y asesoría), solo para las marcas que las traen
+ESC = bool(CFG.get("escenas"))
+if ESC:
+    for _n in ("entrega", "asesoria", "cambio"):
+        _im = Image.open(pathlib.Path(__file__).parent / "escenas" / f"{_n}.webp").convert("RGB")
+        _im.resize((1200, 800), Image.LANCZOS).save(OUT / "img" / f"{_n}.webp", "WEBP", quality=84, method=6)
+        _im.resize((640, 427), Image.LANCZOS).save(OUT / "img" / f"{_n}-640.webp", "WEBP", quality=82, method=6)
+
+
+def escena(n, alt, titulo, items, kicker="", cta="", alt_bg=False):
+    """Bloque foto + texto. Vacío si la marca no tiene fotos de escena."""
+    if not ESC:
+        return ""
+    lis = "".join(f"<li>{t}</li>" for t in items)
+    return (f'<section class="bl{" alt" if alt_bg else ""}"><div class="w split"><figure><img src="/img/{n}.webp" srcset="/img/{n}-640.webp 640w, /img/{n}.webp 1200w" '
+            f'sizes="(max-width:900px) 100vw, 560px" width="1200" height="800" alt="{esc(alt)}" loading="lazy"></figure>'
+            f'<div>{"<span class=sec-k>" + kicker + "</span>" if kicker else ""}<h2>{titulo}</h2><ul class="ck">{lis}</ul>{cta}</div></div></section>')
+
+
+ALT_ENT = "Mensajera entregando a una clienta la caja del filtro de agua de su nevecón en la puerta de su casa"
+ALT_ASE = "Mensajera y clienta frente al dispensador de un nevecón con el aviso de cambiar el filtro, con la caja del filtro en la mano"
+ESC_ENT = escena("entrega", ALT_ENT, "Lo recibes en la puerta de tu casa y pagas al recibir",
+                 ["Un asesor confirma la referencia y la dirección antes de despachar.", "El filtro llega en su empaque, a tu ciudad.",
+                  "Pagas contra entrega: no pedimos datos de tarjeta ni consignaciones por adelantado."], "Entrega", f'<div class="cta">{btn_wa(f"Hola, quiero pedir un filtro {NOM} con pago contra entrega")}</div>')
+ESC_ASE = escena("asesoria", ALT_ASE, "¿Te salió el aviso de cambiar el filtro?",
+                 ["Mira la etiqueta del filtro actual o el modelo dentro de tu nevecón.", "Escríbenos por WhatsApp con la referencia o una foto.",
+                  "Un asesor te dice qué filtro lleva tu nevecón antes de enviarlo."], "Asesoría", f'<div class="cta">{btn_wa(f"Hola, mi nevecón {NOM} pide cambiar el filtro. ¿Cuál necesito?")}</div>', True)
+
+ALT_CAM = "Clienta cambiando el filtro de agua dentro de la puerta abierta de su nevecón"
+ESC_CAM = escena("cambio", ALT_CAM, "Cambiar el filtro toma pocos minutos",
+                 ["Ubica el compartimento del filtro en tu nevecón.", "Retira el filtro viejo según su forma, sin forzarlo.",
+                  "Coloca el nuevo hasta que quede firme y deja correr agua unos minutos."], "Instalación")
+
 # ───────────────────────────── portada ─────────────────────────────
 p0 = PRODS[0]
 desc_h = f"Filtros de agua {NOM} para nevecón: {', '.join(p['corto'] for p in PRODS[:4])}. Asesoría por WhatsApp y pago contra entrega en toda Colombia."
@@ -211,6 +244,7 @@ home = (f'<section class="hero"><div class="w"><div><span class="kk">Solo {esc(N
         f'<div>{IC_BOX}<b>Pago contra entrega</b><span>Sin pasarela ni datos de tarjeta: pagas cuando recibes el filtro.</span></div>'
         f'<div>{IC_MAP}<b>Cobertura nacional</b><span>Enviamos a ciudades y municipios de todo Colombia.</span></div>'
         f'<div>{IC_CHAT}<b>Atención por WhatsApp</b><span>Resolvemos tus dudas de referencia, instalación y entrega.</span></div></div></div></section>'
+        + ESC_ASE + ESC_ENT +
         f'<section class="bl alt"><div class="w"><div class="sh"><div><span class="sec-k">Así se pide</span><h2>Pides por WhatsApp, pagas al recibir</h2></div></div>{PASOS}</div></section>'
         f'<section class="bl dk"><div class="w cbox"><div><span class="sec-k" style="color:#fff;opacity:.7">Pago contra entrega</span><h2>No pagas nada hasta tener el filtro</h2>'
         f'<p>Este sitio no tiene pasarela de pagos ni carrito: no te pedimos datos de tarjeta. Hablas con un asesor, confirmas la referencia de tu nevecón {esc(NOM)} y pagas cuando el filtro llega.</p>'
@@ -349,6 +383,7 @@ cuerpo = (crumbs([("/", "Inicio"), ("/modelos-de-nevecon/", "Mi modelo de nevec�
           f'<section class="bl"><div class="w tx2"><h1>¿Qué filtro lleva mi nevecón {esc(NOM)}?</h1><p>Esta tabla muestra algunos modelos de nevecón {esc(NOM)} y el filtro que usan. No es una lista completa: si tu modelo no aparece, escríbenos por WhatsApp.</p>'
           f'<table class="sp"><tr><th>Modelo de nevecón</th><th>Filtro</th></tr>{filas}</table>' + (f'<h2>Filtros sin lista de modelos</h2><ul>{sinmod}</ul>' if sinmod else "") +
           f'<h2>¿Tu modelo no está?</h2><p>Envíanos el modelo (lo ves en la etiqueta dentro del nevecón) o una foto del filtro actual. Un asesor confirma la referencia antes de enviar.</p><div class="cta">{btn_wa(f"Hola, mi nevecón {NOM} es el modelo ____. ¿Qué filtro necesita?", "Preguntar por WhatsApp")}</div></div></section>')
+cuerpo += ESC_ASE
 pagina("/modelos-de-nevecon/", f"Qué Filtro Lleva Mi Nevecón {NOM} | Modelos y Referencias", f"Modelos de nevecón {NOM} y su filtro de agua: referencias, equivalencias y cómo confirmar la tuya por WhatsApp.", cuerpo, [bc_ld([("/", "Inicio"), ("/modelos-de-nevecon/", "Mi modelo de nevecón")])], pr="0.8")
 
 # ───────────────────────────── guía de cambio ─────────────────────────────
@@ -360,6 +395,7 @@ cuerpo = (crumbs([("/", "Inicio"), ("/cambiar-el-filtro/", "Cómo cambiar el fil
           '<ol><li>Identifica la referencia de tu filtro actual y consigue el nuevo.</li><li>Ubica el compartimento del filtro, dentro del nevecón o en la línea de agua si es externo.</li>'
           '<li>Retira el filtro viejo según su forma (girando o con un tirón recto).</li><li>Coloca el filtro nuevo hasta que quede firme.</li><li>Deja correr agua por el dispensador unos minutos.</li><li>Anota la fecha del cambio.</li></ol>'
           f'<h2>Forma de cada filtro {esc(NOM)}</h2><ul>' + "".join(f'<li><b>{esc(p["corto"])} ({esc(p["ref"])})</b>: {esc(p["forma"])}</li>' for p in PRODS) + f'</ul><h2>Preguntas frecuentes</h2>{faq_html(fq_c)}</div></section>')
+cuerpo += ESC_CAM
 pagina("/cambiar-el-filtro/", f"Cómo Cambiar el Filtro de Agua de la Nevecón {NOM}", f"Pasos generales para cambiar el filtro de agua de tu nevecón {NOM}, según su forma: interno o externo.", cuerpo, [bc_ld([("/", "Inicio"), ("/cambiar-el-filtro/", "Cambiar el filtro")]), faq_ld(fq_c)], pr="0.7")
 
 # ───────────────────────────── pago contra entrega, envíos, FAQ ─────────────────────────────
@@ -369,6 +405,7 @@ cuerpo = (crumbs([("/", "Inicio"), ("/pago-contra-entrega/", "Pago contra entreg
           f'<section class="bl"><div class="w tx2"><h1>Pago contra entrega de filtros {esc(NOM)}</h1><p>Aquí no hay carrito ni pasarela de pagos. Pides por WhatsApp, un asesor confirma la referencia y pagas cuando recibes el filtro.</p>{PASOS}'
           f'<h2>Qué nunca te pedimos</h2><ul><li>El número de tu tarjeta, la clave o el código de seguridad.</li><li>Consignaciones a cuentas personales antes de recibir el filtro.</li></ul>'
           f'<h2>Preguntas frecuentes</h2>{faq_html(fq_p)}<div class="cta">{btn_wa(f"Hola, quiero pedir un filtro {NOM} con pago contra entrega")}</div></div></section>')
+cuerpo += ESC_ENT
 pagina("/pago-contra-entrega/", f"Pago Contra Entrega | Filtros de Agua {NOM} Colombia", f"Cómo funciona el pago contra entrega de filtros {NOM}: pides por WhatsApp, un asesor confirma la referencia y pagas al recibir.", cuerpo, [bc_ld([("/", "Inicio"), ("/pago-contra-entrega/", "Pago contra entrega")]), faq_ld(fq_p)], pr="0.8")
 cuerpo = (crumbs([("/", "Inicio"), ("/envios/", "Envíos")]) +
           LOCBOX + f'<section class="bl"><div class="w tx2"><h1>Envíos de filtros {esc(NOM)} a todo Colombia</h1><p>Enviamos a ciudades y municipios del país. El tiempo depende del destino y se muestra como un estimado en días hábiles en la página de cada ciudad.</p>{buscador()}'
