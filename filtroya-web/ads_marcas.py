@@ -60,6 +60,16 @@ ESCENAS = {"Samsung": "samsung", "LG": "lg", "Whirlpool": "whirlpool", "GE": "ge
 ESC_DISP = {"Samsung": ("entrega", "cambio", "agua"), "LG": ("entrega", "cambio", "agua"), "Whirlpool": ("entrega", "cambio", "agua"), "GE": ("entrega", "cambio", "agua")}
 
 
+def fondo_intro(marca):
+    """Fondo de fotos de la marca que cambia solo (3 fotos propias)."""
+    d = ESCENAS.get(marca)
+    if not d:
+        return ""
+    al = {"entrega": "Entrega de un filtro " + marca + " en la puerta de casa", "cambio": "Cambio del filtro de un nevecón " + marca, "agua": "Persona tomando agua de su nevecón " + marca}
+    it = "".join(f'<i style="--i:{k};--s:url(/purofiltro-img/esc-{d}-{n}-800.webp);--l:url(/purofiltro-img/esc-{d}-{n}.webp)" role="img" aria-label="{esc(al[n])}"></i>' for k, n in enumerate(("agua", "entrega", "cambio")))
+    return f'<div class="intro-bg" aria-hidden="true">{it}</div>'
+
+
 def foto_esc(marca, nombre, alt, ancho, alto, clase="foto-ads", leyenda="", eager=False):
     """Foto de escena de la marca (None si la marca no tiene)."""
     d = ESCENAS.get(marca)
@@ -297,8 +307,30 @@ def css(cfg):
             f"--eye:{cfg.get('eye', cfg['pri'])};--chip:{cfg.get('chip', cfg['pri'])};--chip-ink:{cfg.get('chip_ink', '#fff')};--linea:{cfg.get('subrayado', cfg['pri'])};"
             f"--ink:#121726;--muted:#596074;--line:#e3e6ee;--fondo:#ffffff;--panel:#f5f7fb;--wa:#148c48;--wa2:#0f7a3d;"
             f"--sombra:0 1px 2px rgba(18,23,38,.05),0 12px 28px -14px rgba(18,23,38,.22);--f:\"{cfg['fuente']}\",system-ui,-apple-system,\"Segoe UI\",sans-serif}}")
-    return raiz + CSS + NAV_CSS + CSS_NUEVO
+    return raiz + CSS + NAV_CSS + CSS_NUEVO + CSS_FONDO
 
+
+CSS_FONDO = """
+/* fondo de fotos que cambia (portada de cada marca) */
+.intro-bg{position:absolute;inset:0;z-index:0;overflow:hidden}
+.intro-bg i{position:absolute;inset:0;background-size:cover;background-position:center 20%;background-repeat:no-repeat;opacity:0;animation:introFade 18s infinite;animation-delay:calc(var(--i)*6s - 1s)}
+.intro-bg i:first-child{opacity:1}
+.intro-bg::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(8,12,24,.84),rgba(8,12,24,.74));background:linear-gradient(180deg,color-mix(in srgb,var(--pri2) 90%,transparent),color-mix(in srgb,var(--pri2) 80%,transparent))}
+@keyframes introFade{0%{opacity:0}6%{opacity:1}33%{opacity:1}39%{opacity:0}100%{opacity:0}}
+@media (prefers-reduced-motion:reduce){.intro-bg i{animation:none}.intro-bg i:not(:first-child){display:none}}
+.intro.conbg{background:var(--pri2)}
+.intro.conbg::after{display:none}
+.intro.conbg .fan{display:none}
+.intro.conbg .w{display:block;padding-top:46px;padding-bottom:46px}
+.intro.conbg .intro-tx{max-width:640px}
+.intro-bg i{background-image:var(--s)}
+@media (min-width:900px){
+ .intro-bg i{background-image:var(--l)}
+ .intro-bg::after{background:linear-gradient(90deg,rgba(8,12,24,.94) 0%,rgba(8,12,24,.82) 40%,rgba(8,12,24,.25) 72%,rgba(8,12,24,.08) 100%);background:linear-gradient(90deg,color-mix(in srgb,var(--pri2) 95%,transparent) 0%,color-mix(in srgb,var(--pri) 78%,transparent) 42%,color-mix(in srgb,var(--pri) 16%,transparent) 74%,transparent 100%)}
+ .intro.conbg .w{padding-top:74px;padding-bottom:74px}
+ .intro.conbg h1{font-size:clamp(34px,3.8vw,52px)}
+}
+"""
 
 CSS_NUEVO = """
 /* franja debajo de los productos (antes tapaba el final de las tarjetas) */
@@ -747,7 +779,7 @@ def pagina_marca(marca, cfg, ps, ciud):
     c = cabeza(marca, cfg, titulo, desc, ruta, ld, f"/purofiltro-img/{ps[0]['id']}.jpg")
     c += migas(marca, [("Inicio", "/"), (f"Filtros {marca}", None)])
     c += f"""
-<section class="intro"><div class="w">
+<section class="intro{' conbg' if ESCENAS.get(marca) else ''}">{fondo_intro(marca)}<div class="w">
   <div class="intro-tx"><span class="intro-eye">Pago contra entrega · asesoría por WhatsApp</span><h1>Filtros de agua para nevecón <em>{esc(marca)}</em></h1>
   <p>Escoge tu filtro, mira su foto y su referencia, y pídelo por WhatsApp. <b>Pagas al recibir</b>. Para {esc(cfg["lineas"])}.</p>
   <div class="intro-acc"><a class="btn wa" data-wa="portada" href="{esc(wa(n, hola))}" target="_blank" rel="noopener">{ICONO_WA}Pedir por WhatsApp</a><a class="intro-sec" href="#cobertura">Ver si llegamos a mi ciudad →</a></div></div>
