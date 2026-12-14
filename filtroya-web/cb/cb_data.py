@@ -73,15 +73,15 @@ else:
         _p("lt1000p", "LT1000P", "ADQ74793501", P_LT1000, "interno", ["LT1000PC", "LT1000PCS", "ADQ74793502", "ADQ747935", "MDJ64844601"],
            ["LRMVS3006S", "LRFVS3006S", "LRMVC2306S"], "1000", "Interno: se gira para sacarlo y se gira el nuevo hasta que quede firme."),
         _p("lt700p", "LT700P", "ADQ36006101", P_INT, "interno", ["LT700PC", "ADQ36006102", "ADQ360061", "46-9690"],
-           ["LFX28968ST", "LFX25973ST", "LMX25964ST", "LFX31925ST"], "700", "Interno: se cambia en el compartimento del filtro de la nevera."),
+           ["LFX28968ST", "LFX25973ST", "LMX25964ST", "LFX31925ST"], "700", "Interno: se cambia en el compartimento del filtro de el nevecón."),
         _p("lt800p", "LT800P", "ADQ73613401", P_INT, "interno", ["LT800PC", "LT800PCS", "ADQ73613402", "ADQ75795104"],
-           ["LFXS26973S", "LFXS28968S", "LMXS28626S"], "800", "Interno: se cambia en el compartimento del filtro de la nevera."),
+           ["LFXS26973S", "LFXS28968S", "LMXS28626S"], "800", "Interno: se cambia en el compartimento del filtro de el nevecón."),
         _p("lt500p", "LT500P", "5231JA2002A", P_INT, "interno", ["5231JA2002B", "GEN11042F-08", "GEN11042FR-08", "ADQ72910901", "46-9890"],
-           ["LRSC26925TT", "LSC27925ST", "LSC27910ST"], "500", "Interno: va dentro de la nevera, en su compartimento."),
+           ["LRSC26925TT", "LSC27925ST", "LSC27910ST"], "500", "Interno: va dentro de el nevecón, en su compartimento."),
         _p("lt600p", "LT600P", "5231JA2006", P_INT, "interno", ["5231JA2006A", "5231JA2006B", "5231JA2006F", "LT600", "46-9990"],
            [], "600", "Interno: alargado, se cambia en su compartimento."),
         _p("ext", "Externo", "ADQ73693903", P_INT, "externo", ["FSS-002", "FSS002", "5231JA2012A", "5231JA2012B"],
-           [], "ex", "Externo: se conecta en la línea de agua, por fuera de la nevera."),
+           [], "ex", "Externo: se conecta en la línea de agua, por fuera de el nevecón."),
     ]
 PROD = {p["k"]: p for p in PRODS}
 

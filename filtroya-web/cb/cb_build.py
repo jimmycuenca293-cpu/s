@@ -86,13 +86,13 @@ def crumbs(items):
 
 ORG = {"@type": ["Organization", "OnlineStore"], "@id": DOM + "/#org", "name": SITIO, "url": DOM + "/", "logo": DOM + "/img/logo.svg", "telephone": "+" + WA,
        "areaServed": {"@type": "Country", "name": "Colombia"}, "sameAs": [f"https://wa.me/{WA}"],
-       "description": f"Filtros de agua {NOM} para nevera y nevecón con asesoría por WhatsApp y pago contra entrega en toda Colombia."}
+       "description": f"Filtros de agua {NOM} para nevecón con asesoría por WhatsApp y pago contra entrega en toda Colombia."}
 w("img/logo.svg", f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" width="512" height="512"><rect width="48" height="48" rx="13" fill="{CFG["c"]}"/><path d="M24 8c6 8 10 13 10 18a10 10 0 0 1-20 0c0-5 4-10 10-18z" fill="#fff"/><path d="M19 27a5 5 0 0 0 5 5" stroke="{CFG["c"]}" stroke-width="2.5" fill="none" stroke-linecap="round"/></svg>')
 
-NAV = (f'<nav class="nav" aria-label="Menú"><a href="/#filtros">Filtros</a><a href="/modelos-de-nevera/">Mi nevera</a><a href="/pago-contra-entrega/">Pago contra entrega</a>'
-       f'<a href="/ciudades/">Ciudades</a><a href="/preguntas-frecuentes/">Preguntas</a>{btn_wa(f"Hola, necesito asesoría para el filtro de mi nevera {NOM}", "WhatsApp", "btn wa s")}</nav>')
+NAV = (f'<nav class="nav" aria-label="Menú"><a href="/#filtros">Filtros</a><a href="/modelos-de-nevecon/">Mi nevecón</a><a href="/pago-contra-entrega/">Pago contra entrega</a>'
+       f'<a href="/ciudades/">Ciudades</a><a href="/preguntas-frecuentes/">Preguntas</a>{btn_wa(f"Hola, necesito asesoría para el filtro de mi nevecón {NOM}", "WhatsApp", "btn wa s")}</nav>')
 HEADER = (f'<div class="top"><div class="w"><span><b>Pago contra entrega</b> · pagas cuando recibes tu filtro</span><span>Asesoría por WhatsApp <a href="https://wa.me/{WA}">{esc(TEL)}</a></span></div></div>'
-          f'<header class="hd"><div class="w"><a class="logo" href="/">{LOGO}<span>{esc(SITIO)}<small>filtros de agua para nevera · Colombia</small></span></a>{NAV}</div></header>')
+          f'<header class="hd"><div class="w"><a class="logo" href="/">{LOGO}<span>{esc(SITIO)}<small>filtros de agua para nevecón · Colombia</small></span></a>{NAV}</div></header>')
 
 POR_DEP = {}
 for m in MUN:
@@ -103,14 +103,14 @@ if len(TOP) < 8:
     TOP = MAIN[:12]
 C_URL = lambda m: f"/{PRE}-en-{m['s']}/"  # noqa: E731
 FOOT = (f'<footer><div class="w"><div class="grid g4"><div><a class="logo" href="/" style="color:#fff">{LOGO}<span>{esc(SITIO)}</span></a>'
-        f'<p style="margin-top:14px">Filtros de agua {esc(NOM)} para nevera y nevecón. Asesoría por WhatsApp y pago contra entrega en Colombia.</p></div>'
+        f'<p style="margin-top:14px">Filtros de agua {esc(NOM)} para nevecón. Asesoría por WhatsApp y pago contra entrega en Colombia.</p></div>'
         f'<div><h3>Filtros {esc(NOM)}</h3><ul>' + "".join(f'<li><a href="/{p["slug"]}/">{esc(p["corto"])} {esc(p["ref"])}</a></li>' for p in PRODS) + '</ul></div>'
-        f'<div><h3>Ayuda</h3><ul><li><a href="/modelos-de-nevera/">Mi modelo de nevera</a></li><li><a href="/cambiar-el-filtro/">Cómo cambiar el filtro</a></li><li><a href="/pago-contra-entrega/">Pago contra entrega</a></li>'
+        f'<div><h3>Ayuda</h3><ul><li><a href="/modelos-de-nevecon/">Mi modelo de nevecón</a></li><li><a href="/cambiar-el-filtro/">Cómo cambiar el filtro</a></li><li><a href="/pago-contra-entrega/">Pago contra entrega</a></li>'
         '<li><a href="/envios/">Envíos y tiempos</a></li><li><a href="/preguntas-frecuentes/">Preguntas frecuentes</a></li><li><a href="/contacto/">Contacto</a></li></ul></div>'
         f'<div><h3>Ciudades</h3><ul>' + "".join(f'<li><a href="{C_URL(m)}">Filtro {esc(NOM)} en {esc(m["c"])}</a></li>' for m in TOP[:8]) + '<li><a href="/ciudades/">Todas las ciudades de Colombia</a></li></ul></div></div>'
         f'<div class="cp"><a href="/terminos/">Términos y condiciones</a> · <a href="/privacidad/">Privacidad</a> · <a href="/garantia-y-retracto/">Garantía y retracto</a> · <a href="/quienes-somos/">Quiénes somos</a><br>'
         f'© {datetime.date.today().year} {esc(SITIO)} · Colombia. {esc(NOM)} es una marca de su propietario; este sitio vende filtros de repuesto y no es el sitio oficial de la marca.</div></div></footer>'
-        f'<a class="fwa" href="{wa_url(f"Hola, necesito asesoría para el filtro de mi nevera {NOM}")}" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp">{WA_SVG}<span>Asesoría por WhatsApp</span></a>')
+        f'<a class="fwa" href="{wa_url(f"Hola, necesito asesoría para el filtro de mi nevecón {NOM}")}" target="_blank" rel="noopener" aria-label="Escribir por WhatsApp">{WA_SVG}<span>Asesoría por WhatsApp</span></a>')
 
 
 def pagina(ruta, titulo, desc, cuerpo, graph=None, og=None, pr="0.6", pre=""):
@@ -150,11 +150,11 @@ DIAS = lambda m: f'{m["dias"]} día{"s" if m["dias"] != 1 else ""} hábil{"es" i
 
 # ───────────────────────────── preguntas ─────────────────────────────
 Q_PCE = ("¿Cómo funciona el pago contra entrega?",
-         "Escribes por WhatsApp, un asesor confirma tu referencia y tu dirección, y despacha el filtro. Pagas cuando lo recibes. El asesor te confirma el valor final y el medio de pago aceptado en tu ciudad antes de enviarlo.")
+         "Escribes por WhatsApp, un asesor confirma tu referencia y tu dirección, y despacha el filtro. Pagas cuando lo recibes. El asesor te indica el valor, el envío y el medio de pago aceptado en tu ciudad antes de enviarlo.")
 Q_SEG = ("¿Tienen pasarela de pagos o pago en línea?", "No. Este sitio no cobra en línea: no te pedimos datos de tarjeta ni cuentas. Pides la asesoría por WhatsApp y pagas contra entrega cuando recibes el filtro.")
-Q_REF = ("¿Cómo sé qué referencia lleva mi nevera?", f"Busca la etiqueta del filtro actual o del interior de la nevera y escríbenos la referencia o el modelo por WhatsApp. También puedes mirar la tabla de modelos de este sitio. Si dudas, el asesor lo confirma contigo antes de enviar.")
+Q_REF = ("¿Cómo sé qué referencia lleva mi nevecón?", f"Busca la etiqueta del filtro actual o del interior del nevecón y escríbenos la referencia o el modelo por WhatsApp. También puedes mirar la tabla de modelos de este sitio. Si dudas, el asesor lo confirma contigo antes de enviar.")
 FAQ_GEN = [Q_PCE, Q_SEG, Q_REF,
-           ("¿Cada cuánto se cambia el filtro?", f"Muchos fabricantes recomiendan cambiarlo cada 6 meses, o antes si la nevera lo indica con una luz o un aviso. Revisa el manual de tu nevera {NOM}."),
+           ("¿Cada cuánto se cambia el filtro?", f"Muchos fabricantes recomiendan cambiarlo cada 6 meses, o antes si el nevecón lo indica con una luz o un aviso. Revisa el manual de tu nevecón {NOM}."),
            ("¿Hacen envíos a todo Colombia?", "Sí, a ciudades y municipios del país. El tiempo depende del destino: en las páginas de cada ciudad ves un estimado en días hábiles."),
            ("¿Puedo devolver el filtro?", "Como en toda venta a distancia en Colombia, tienes derecho de retracto de 5 días hábiles si el producto llega sin usar y en su empaque. Lee la página de garantía y retracto."),
            (f"¿Venden filtros de otras marcas?", f"No. Este sitio es solo de filtros {NOM}.")]
@@ -163,39 +163,39 @@ FAQ_GEN = [Q_PCE, Q_SEG, Q_REF,
 def card(p, ciudad=None):
     href = f'/{p["slug"]}/' + (f'{ciudad["s"]}/' if ciudad else "")
     msg = f'Hola, quiero el filtro {NOM} {p["corto"]} ({p["ref"]})' + (f' en {ciudad["c"]}' if ciudad else "") + ". ¿Me asesoran?"
-    return (f'<article class="pc"><a class="ph" href="{href}"><span class="tg">{esc(p["tipo"].upper())}</span><img src="{p["img_s"]}" alt="Filtro de agua {esc(NOM)} {esc(p["corto"])} {esc(p["ref"])} para nevera" width="480" height="480" loading="lazy"></a>'
+    return (f'<article class="pc"><a class="ph" href="{href}"><span class="tg">{esc(p["tipo"].upper())}</span><img src="{p["img_s"]}" alt="Filtro de agua {esc(NOM)} {esc(p["corto"])} {esc(p["ref"])} para nevecón" width="480" height="480" loading="lazy"></a>'
             f'<div class="tx"><span class="rf">{esc(p["ref"])}</span><h3><a href="{href}" style="color:inherit;text-decoration:none">Filtro {esc(NOM)} {esc(p["corto"])}</a></h3>'
-            f'<div class="pr">{cop(p["precio"])} <small>COP · pago contra entrega</small></div><div class="row"><a class="btn o s" href="{href}">Ver detalles</a>{btn_wa(msg, "Asesoría", "btn wa s")}</div></div></article>')
+            f'<div class="vl">Valor y envío: te los indica un asesor por WhatsApp</div><div class="row"><a class="btn o s" href="{href}">Ver detalles</a>{btn_wa(msg, "Asesoría", "btn wa s")}</div></div></article>')
 
 
 def buscador():
     return ('<div class="find"><input type="search" id="q" placeholder="Escribe tu ciudad o municipio…" aria-label="Buscar mi ciudad" autocomplete="off" data-find></div><div class="hits" id="hits" aria-live="polite"></div>')
 
 
-PASOS = (f'<div class="steps"><div><b>Escríbenos</b>Cuéntanos el modelo de tu nevera {esc(NOM)} o la referencia del filtro.</div>'
+PASOS = (f'<div class="steps"><div><b>Escríbenos</b>Cuéntanos el modelo de tu nevecón {esc(NOM)} o la referencia del filtro.</div>'
          '<div><b>Confirmamos</b>Un asesor revisa contigo la referencia y la dirección de entrega.</div>'
          '<div><b>Despachamos</b>Enviamos el filtro a tu ciudad. Te damos un tiempo estimado.</div>'
          '<div><b>Pagas al recibir</b>Pagas contra entrega cuando el filtro llega a tus manos.</div></div>')
 
 # ───────────────────────────── portada ─────────────────────────────
 p0 = PRODS[0]
-desc_h = f"Filtros de agua {NOM} para nevera y nevecón: {', '.join(p['corto'] for p in PRODS[:4])}. Asesoría por WhatsApp y pago contra entrega en toda Colombia."
+desc_h = f"Filtros de agua {NOM} para nevecón: {', '.join(p['corto'] for p in PRODS[:4])}. Asesoría por WhatsApp y pago contra entrega en toda Colombia."
 FAQ_HOME = FAQ_GEN[:5]
-home = (f'<section class="hero"><div class="w"><div><span class="kk">Solo {esc(NOM)} · Colombia</span><h1>Filtros de agua {esc(NOM)} para tu nevera</h1>'
-        f'<p class="lead">Elige la referencia de tu nevera {esc(NOM)}, escríbenos por WhatsApp y recíbela en tu ciudad. <b>Pagas cuando llega.</b></p>'
-        f'<div class="cta">{btn_wa(f"Hola, necesito asesoría para el filtro de mi nevera {NOM}")}<a class="btn o" href="#filtros">Ver los filtros</a></div>'
+home = (f'<section class="hero"><div class="w"><div><span class="kk">Solo {esc(NOM)} · Colombia</span><h1>Filtros de agua {esc(NOM)} para tu nevecón</h1>'
+        f'<p class="lead">Elige la referencia de tu nevecón {esc(NOM)}, escríbenos por WhatsApp y recíbela en tu ciudad. <b>Pagas cuando llega.</b></p>'
+        f'<div class="cta">{btn_wa(f"Hola, necesito asesoría para el filtro de mi nevecón {NOM}")}<a class="btn o" href="#filtros">Ver los filtros</a></div>'
         f'<ul class="ticks"><li>Pago contra entrega</li><li>Asesoría por WhatsApp</li><li>A todo Colombia</li></ul></div>'
-        f'<div class="stage"><img src="{p0["img"]}" alt="Filtro de agua {esc(NOM)} {esc(p0["corto"])} {esc(p0["ref"])}" width="430" height="430" fetchpriority="high"><div class="badge">Desde<b>{cop(min(p["precio"] for p in PRODS))}</b></div></div></div></section>'
+        f'<div class="stage"><img src="{p0["img"]}" alt="Filtro de agua {esc(NOM)} {esc(p0["corto"])} {esc(p0["ref"])}" width="430" height="430" fetchpriority="high"><div class="badge">Asesoría<b>por WhatsApp</b></div></div></div></section>'
         f'<div class="cod"><div class="w"><span>Pago contra entrega</span><span>Sin pasarela ni datos de tarjeta</span><span>Un asesor confirma tu referencia</span></div></div>'
         f'<section class="bl" id="filtros"><div class="w"><div class="sh"><div><span class="sec-k">Catálogo {esc(NOM)}</span><h2>Filtros de agua {esc(NOM)}</h2></div>'
-        f'<p>Cada filtro lleva su referencia y las neveras compatibles. Si no sabes cuál es el tuyo, escríbenos con una foto de la etiqueta.</p></div>'
+        f'<p>Cada filtro lleva su referencia y los nevecones compatibles. Si no sabes cuál es el tuyo, escríbenos con una foto de la etiqueta.</p></div>'
         f'<div class="grid g{min(len(PRODS), 3) if len(PRODS) < 4 else 3}">' + "".join(card(p) for p in PRODS) + '</div></div></section>'
         f'<section class="bl alt"><div class="w"><div class="sh"><div><span class="sec-k">Así se pide</span><h2>Pides por WhatsApp, pagas al recibir</h2></div></div>{PASOS}</div></section>'
         f'<section class="bl dk"><div class="w cbox"><div><span class="sec-k" style="color:#fff;opacity:.7">Pago contra entrega</span><h2>No pagas nada hasta tener el filtro</h2>'
-        f'<p>Este sitio no tiene pasarela de pagos ni carrito: no te pedimos datos de tarjeta. Hablas con un asesor, confirmas la referencia de tu nevera {esc(NOM)} y pagas cuando el filtro llega.</p>'
+        f'<p>Este sitio no tiene pasarela de pagos ni carrito: no te pedimos datos de tarjeta. Hablas con un asesor, confirmas la referencia de tu nevecón {esc(NOM)} y pagas cuando el filtro llega.</p>'
         f'<p><a href="/pago-contra-entrega/"><b>Cómo funciona el pago contra entrega →</b></a></p></div>'
         f'<ul><li><b>1. Sin riesgo de referencia equivocada</b>Un asesor revisa contigo el modelo antes de enviar.</li><li><b>2. Sin datos de tarjeta</b>No se pide número de tarjeta, clave ni código de seguridad.</li>'
-        f'<li><b>3. Pagas en tu puerta</b>El valor final y el medio de pago se confirman por WhatsApp antes del despacho.</li></ul></div></section>'
+        f'<li><b>3. Pagas en tu puerta</b>El medio de pago y los datos de entrega se confirman por WhatsApp antes del despacho.</li></ul></div></section>'
         f'<section class="bl"><div class="w"><div class="sh"><div><span class="sec-k">Envíos</span><h2>¿A qué ciudad lo enviamos?</h2></div><p>Escribe tu ciudad o municipio y ve el tiempo estimado de entrega.</p></div>{buscador()}'
         f'<div class="pills">' + "".join(f'<a href="{C_URL(m)}">{esc(m["c"])}</a>' for m in TOP) + '<a href="/ciudades/">Ver todas las ciudades →</a></div></div></section>'
         f'<section class="bl alt"><div class="w tx2"><span class="sec-k">Preguntas frecuentes</span><h2>Antes de pedir tu filtro {esc(NOM)}</h2>{faq_html(FAQ_HOME)}<p><a href="/preguntas-frecuentes/">Ver todas las preguntas →</a></p></div></section>')
@@ -209,16 +209,15 @@ pagina("/", f"Filtro de Agua {NOM} Colombia | Pago Contra Entrega", desc_h, home
 def prod_ld(p, url, ciudad=None):
     n = f"Filtro de agua {NOM} {p['corto']} {p['ref']}" if p["corto"] != "Externo" else f"Filtro de agua externo {NOM} {p['ref']}"
     return {"@type": "Product", "@id": url + "#producto", "name": n, "sku": p["ref"], "mpn": p["ref"], "brand": {"@type": "Brand", "name": NOM}, "image": DOM + p["img"],
-            "description": f"Filtro de agua {NOM} {p['corto']} ({p['ref']}) para nevera. Asesoría por WhatsApp y pago contra entrega.", "category": "Filtros de agua para nevera",
-            "offers": {"@type": "Offer", "url": url, "priceCurrency": "COP", "price": str(p["precio"]), "availability": "https://schema.org/InStock", "itemCondition": "https://schema.org/NewCondition",
-                       "seller": {"@id": DOM + "/#org"}, **({"areaServed": {"@type": "City", "name": ciudad["c"]}} if ciudad else {})}}
+            "description": f"Filtro de agua {NOM} {p['corto']} ({p['ref']}) para nevecón. Asesoría por WhatsApp y pago contra entrega.", "category": "Filtros de agua para nevecón",
+            **({"areaServed": {"@type": "City", "name": ciudad["c"]}} if ciudad else {})}
 
 
 def specs(p):
     f = [("Marca", NOM), ("Referencia", p["ref"]), ("Se conoce también como", ", ".join([p["corto"]] + p["alias"]) if p["corto"] != "Externo" else ", ".join(p["alias"])),
-         ("Tipo", "Filtro " + p["tipo"] + " de agua para nevera"), ("Instalación", p["forma"]), ("Cada cuánto cambiarlo", "Muchos fabricantes recomiendan cada 6 meses; confirma en el manual de tu nevera.")]
+         ("Tipo", "Filtro " + p["tipo"] + " de agua para nevecón"), ("Instalación", p["forma"]), ("Cada cuánto cambiarlo", "Muchos fabricantes recomiendan cada 6 meses; confirma en el manual de tu nevecón.")]
     if p["modelos"]:
-        f.insert(3, ("Neveras donde se usa", ", ".join(p["modelos"]) + " y otras. Confirma tu modelo con el asesor."))
+        f.insert(3, ("Nevecones donde se usa", ", ".join(p["modelos"]) + " y otras. Confirma tu modelo con el asesor."))
     return '<table class="sp">' + "".join(f"<tr><th>{esc(a)}</th><td>{esc(b)}</td></tr>" for a, b in f if b) + "</table>"
 
 
@@ -228,10 +227,10 @@ def otros(p, ciudad=None):
 
 def faq_prod(p, ciudad=None):
     c = f" en {ciudad['c']}" if ciudad else ""
-    f = [(f"¿Para qué neveras sirve el filtro {NOM} {p['corto']} ({p['ref']})?", (f"Se usa en modelos como {', '.join(p['modelos'][:4])}, entre otros. " if p["modelos"] else "") + "Para estar seguro, envíanos por WhatsApp el modelo de tu nevera o una foto de la etiqueta del filtro."),
-         (f"¿Cuánto cuesta el filtro {p['corto']}{c}?", f"El valor de referencia es {cop(p['precio'])} COP. El asesor te confirma el valor final y el envío a tu ciudad antes de despachar."),
+    f = [(f"¿Para qué nevecones sirve el filtro {NOM} {p['corto']} ({p['ref']})?", (f"Se usa en modelos como {', '.join(p['modelos'][:4])}, entre otros. " if p["modelos"] else "") + "Para estar seguro, envíanos por WhatsApp el modelo de tu nevecón o una foto de la etiqueta del filtro."),
+         (f"¿Cuánto cuesta el filtro {p['corto']}{c}?", "En este sitio no mostramos precios: el valor y el envío a tu ciudad te los indica un asesor por WhatsApp, antes de despachar."),
          (f"¿Puedo pagar el filtro {p['corto']} contra entrega{c}?", "Sí. Pagas cuando recibes el filtro. Este sitio no cobra en línea."),
-         (f"¿Cómo se instala el {p['corto']}?", p["forma"] + " Sigue el manual de tu nevera y deja correr agua unos minutos después del cambio.")]
+         (f"¿Cómo se instala el {p['corto']}?", p["forma"] + " Sigue el manual de tu nevecón y deja correr agua unos minutos después del cambio.")]
     if ciudad:
         f.append((f"¿Cuánto demora el envío a {ciudad['c']}?", f"El estimado es de {DIAS(ciudad)} para {ciudad['c']}, {ciudad['d']}. El asesor te confirma el tiempo exacto al coordinar."))
     return f
@@ -244,14 +243,14 @@ for p in PRODS:
     fq = faq_prod(p)
     ciu = "".join(f'<a href="/{p["slug"]}/{m["s"]}/">{esc(m["c"])}</a>' for m in MAIN)
     cuerpo = (crumbs([("/", "Inicio"), (f'/{p["slug"]}/', n)]) +
-              f'<div class="w fi"><div class="ph"><img src="{p["img"]}" alt="{esc(n)} para nevera" width="700" height="700" fetchpriority="high"></div><div><span class="kk">Original {esc(NOM)} · {esc(p["tipo"])}</span><h1>{esc(n)}</h1>'
-              f'<div class="pr">{cop(p["precio"])} <small>COP · pago contra entrega</small></div><p>{esc(p["forma"])} Referencia {esc(p["ref"])}' + (f', también conocida como {esc(", ".join([p["corto"]] + p["alias"][:3]))}.' if p["corto"] != "Externo" else f', también conocida como {esc(", ".join(p["alias"][:3]))}.') + '</p>'
+              f'<div class="w fi"><div class="ph"><img src="{p["img"]}" alt="{esc(n)} para nevecón" width="700" height="700" fetchpriority="high"></div><div><span class="kk">Original {esc(NOM)} · {esc(p["tipo"])}</span><h1>{esc(n)}</h1>'
+              f'<div class="vl">Valor y envío: te los indica un asesor por WhatsApp</div><p>{esc(p["forma"])} Referencia {esc(p["ref"])}' + (f', también conocida como {esc(", ".join([p["corto"]] + p["alias"][:3]))}.' if p["corto"] != "Externo" else f', también conocida como {esc(", ".join(p["alias"][:3]))}.') + '</p>'
               f'<div class="cta">{btn_wa(msg)}</div><div class="mini"><div><b>Pagas al recibir</b>Pago contra entrega</div><div><b>Sin datos de tarjeta</b>No hay pasarela de pago</div><div><b>5 días de retracto</b>Producto sin usar</div></div>{specs(p)}</div></div>'
-              f'<section class="bl"><div class="w tx2"><h2>Cómo pedir el {esc(p["corto"])} por WhatsApp</h2><ol><li>Pulsa «Pedir asesoría por WhatsApp».</li><li>Escribe el modelo de tu nevera {esc(NOM)} o envía una foto de la etiqueta.</li>'
-              f'<li>El asesor confirma que {esc(p["ref"])} es el filtro correcto y te dice el valor final y el tiempo de entrega.</li><li>Recibes el filtro y pagas contra entrega.</li></ol>'
+              f'<section class="bl"><div class="w tx2"><h2>Cómo pedir el {esc(p["corto"])} por WhatsApp</h2><ol><li>Pulsa «Pedir asesoría por WhatsApp».</li><li>Escribe el modelo de tu nevecón {esc(NOM)} o envía una foto de la etiqueta.</li>'
+              f'<li>El asesor confirma que {esc(p["ref"])} es el filtro correcto y te indica el valor y el tiempo de entrega.</li><li>Recibes el filtro y pagas contra entrega.</li></ol>'
               f'<h2>Otros filtros {esc(NOM)}</h2><div class="chips">{otros(p)}</div><h2>Pídelo para tu ciudad</h2><div class="chips">{ciu}</div>'
               f'<h2>Preguntas frecuentes</h2>{faq_html(fq)}</div></section>')
-    pagina(f"/{p['slug']}/", f"{n} | Pago Contra Entrega"[:68], f"{n} para nevera: {cop(p['precio'])} COP, asesoría por WhatsApp y pago contra entrega en toda Colombia.", cuerpo,
+    pagina(f"/{p['slug']}/", f"{n} | Pago Contra Entrega"[:68], f"{n} para nevecón: asesoría por WhatsApp y pago contra entrega en toda Colombia.", cuerpo,
            [prod_ld(p, url), bc_ld([("/", "Inicio"), (f"/{p['slug']}/", n)]), faq_ld(fq)], og=DOM + p["img"], pr="0.9", pre=f'<link rel="preload" as="image" href="{p["img"]}">')
 
     # una subpágina por ciudad principal
@@ -260,22 +259,22 @@ for p in PRODS:
         vec = MAINVEC[m["s"]]
         fqc = faq_prod(p, m)
         intro = pick(p["k"] + m["s"], [
-            f"¿Buscas el filtro {NOM} {p['corto']} en {m['c']}? Lo pides por WhatsApp, un asesor confirma que {p['ref']} es el correcto para tu nevera y lo recibes en {m['c']}, {m['d']}. Pagas cuando llega.",
+            f"¿Buscas el filtro {NOM} {p['corto']} en {m['c']}? Lo pides por WhatsApp, un asesor confirma que {p['ref']} es el correcto para tu nevecón y lo recibes en {m['c']}, {m['d']}. Pagas cuando llega.",
             f"En {m['c']} ({m['d']}) puedes pedir el filtro de agua {NOM} {p['corto']} sin pagar en línea: hablas con un asesor, confirmas la referencia {p['ref']} y pagas contra entrega.",
-            f"El filtro {NOM} {p['corto']} ({p['ref']}) llega a {m['c']} con pago contra entrega. Escribe el modelo de tu nevera y te confirmamos si es el que necesitas antes de enviarlo."])
+            f"El filtro {NOM} {p['corto']} ({p['ref']}) llega a {m['c']} con pago contra entrega. Escribe el modelo de tu nevecón y te confirmamos si es el que necesitas antes de enviarlo."])
         msg = f"Hola, quiero el filtro {NOM} {p['corto']} ({p['ref']}) en {m['c']}. ¿Me asesoran?"
         cuerpo = (crumbs([("/", "Inicio"), (f'/{p["slug"]}/', f'{p["corto"]} {p["ref"]}'), (ruta, m["c"])]) +
                   f'<div class="w fi"><div class="ph"><img src="{p["img"]}" alt="Filtro de agua {esc(NOM)} {esc(p["corto"])} {esc(p["ref"])} en {esc(m["c"])}" width="700" height="700"></div><div>'
                   f'<span class="kk">{esc(m["c"])} · {esc(m["d"])}</span><h1>Filtro {esc(NOM)} {esc(p["corto"])} {esc(p["ref"])} en {esc(m["c"])}</h1><p>{esc(intro)}</p>'
-                  f'<div class="pr">{cop(p["precio"])} <small>COP · pago contra entrega</small></div><div class="cta">{btn_wa(msg)}</div>'
+                  f'<div class="vl">Valor y envío: te los indica un asesor por WhatsApp</div><div class="cta">{btn_wa(msg)}</div>'
                   f'<div class="mini"><div><b>Entrega en {esc(m["c"])}</b>{esc(DIAS(m))} (estimado)</div><div><b>Pagas al recibir</b>Pago contra entrega</div><div><b>Sin tarjeta</b>No hay pasarela de pago</div></div>{specs(p)}</div></div>'
-                  f'<section class="bl"><div class="w tx2"><h2>Cómo recibirlo en {esc(m["c"])}</h2><ol><li>Escríbenos por WhatsApp el modelo de tu nevera o la referencia {esc(p["ref"])}.</li>'
-                  f'<li>El asesor confirma la referencia, la dirección en {esc(m["c"])} y el valor final del envío.</li><li>Despachamos el filtro y lo recibes en unos {esc(DIAS(m))}.</li><li>Pagas cuando lo recibes.</li></ol>'
+                  f'<section class="bl"><div class="w tx2"><h2>Cómo recibirlo en {esc(m["c"])}</h2><ol><li>Escríbenos por WhatsApp el modelo de tu nevecón o la referencia {esc(p["ref"])}.</li>'
+                  f'<li>El asesor confirma la referencia, la dirección en {esc(m["c"])} y los datos del envío.</li><li>Despachamos el filtro y lo recibes en unos {esc(DIAS(m))}.</li><li>Pagas cuando lo recibes.</li></ol>'
                   f'<h2>Otros filtros {esc(NOM)} en {esc(m["c"])}</h2><div class="chips">{otros(p, m)}</div>'
                   f'<p><a href="{C_URL(m)}">Todos los filtros {esc(NOM)} en {esc(m["c"])} →</a></p>'
                   f'<h2>El {esc(p["corto"])} en ciudades cercanas</h2><div class="chips">' + "".join(f'<a href="/{p["slug"]}/{x["s"]}/">{esc(x["c"])}{KM(d)}</a>' for d, x in vec) + '</div>'
                   f'<h2>Preguntas frecuentes en {esc(m["c"])}</h2>{faq_html(fqc)}</div></section>')
-        pagina(ruta, f"Filtro {NOM} {p['corto']} en {m['c']} | Contra Entrega"[:68], f"Filtro de agua {NOM} {p['corto']} ({p['ref']}) en {m['c']}, {m['d']}: {cop(p['precio'])} COP. Asesoría por WhatsApp y pago contra entrega.", cuerpo,
+        pagina(ruta, f"Filtro {NOM} {p['corto']} en {m['c']} | Contra Entrega"[:68], f"Filtro de agua {NOM} {p['corto']} ({p['ref']}) en {m['c']}, {m['d']}. Asesoría por WhatsApp y pago contra entrega.", cuerpo,
                [prod_ld(p, DOM + ruta, m), bc_ld([("/", "Inicio"), (f"/{p['slug']}/", f"{p['corto']} {p['ref']}"), (ruta, m["c"])]), faq_ld(fqc)], og=DOM + p["img"], pr="0.7")
 
 # ───────────────────────────── una página por ciudad o municipio (todas) ─────────────────────────────
@@ -284,19 +283,19 @@ for m in MUN:
     vec = VEC[m["s"]]
     reg = D.REGION.get(m["d"], "Colombia")
     fq = [(f"¿Cuánto demora el envío a {m['c']}?", f"El estimado es de {DIAS(m)} para {m['c']}, {m['d']}. El asesor te confirma el tiempo exacto al coordinar."),
-          (f"¿Puedo pagar contra entrega en {m['c']}?", f"Sí, ofrecemos pago contra entrega para {m['c']}. El asesor te confirma el medio de pago aceptado y el valor final antes de despachar."),
-          (f"¿Qué filtro {NOM} necesita mi nevera en {m['c']}?", "Depende del modelo. Escríbenos por WhatsApp el modelo o una foto de la etiqueta del filtro y te confirmamos la referencia.")]
+          (f"¿Puedo pagar contra entrega en {m['c']}?", f"Sí, ofrecemos pago contra entrega para {m['c']}. El asesor te confirma el medio de pago aceptado y los datos de entrega antes de despachar."),
+          (f"¿Qué filtro {NOM} necesita mi nevecón en {m['c']}?", "Depende del modelo. Escríbenos por WhatsApp el modelo o una foto de la etiqueta del filtro y te confirmamos la referencia.")]
     kmini = f'{vec[0][0]} km de {vec[0][1]["c"]}' if vec and vec[0][0] else ""
     intro = pick(m["s"], [
-        f"Si estás en {m['c']}, {m['d']}, puedes pedir aquí el filtro de agua de tu nevera {NOM}. Hablas con un asesor por WhatsApp, confirmas la referencia y pagas contra entrega cuando recibes el filtro.",
+        f"Si estás en {m['c']}, {m['d']}, puedes pedir aquí el filtro de agua de tu nevecón {NOM}. Hablas con un asesor por WhatsApp, confirmas la referencia y pagas contra entrega cuando recibes el filtro.",
         f"Filtros de agua {NOM} para {m['c']} ({m['d']}): elige la referencia, escríbenos y te lo enviamos con pago contra entrega. Sin pasarela de pago y sin datos de tarjeta.",
         f"En {m['c']}, en la región {reg}, atendemos pedidos de filtros {NOM} por WhatsApp. El pago es contra entrega: pagas cuando el filtro llega a tu dirección."])
-    tabla = '<table class="sp"><tr><th>Filtro</th><th>Referencia</th><th>Valor de referencia</th></tr>' + "".join(
-        f'<tr><td><a href="/{p["slug"]}/' + (f'{m["s"]}/' if m["main"] else "") + f'">{esc(NOM)} {esc(p["corto"])}</a></td><td>{esc(p["ref"])}</td><td>{cop(p["precio"])}</td></tr>' for p in PRODS) + "</table>"
+    tabla = '<table class="sp"><tr><th>Filtro</th><th>Referencia</th><th>Asesoría</th></tr>' + "".join(
+        f'<tr><td><a href="/{p["slug"]}/' + (f'{m["s"]}/' if m["main"] else "") + f'">{esc(NOM)} {esc(p["corto"])}</a></td><td>{esc(p["ref"])}</td><td>Valor por WhatsApp</td></tr>' for p in PRODS) + "</table>"
     cuerpo = (crumbs([("/", "Inicio"), ("/ciudades/", "Ciudades"), (ruta, m["c"])]) +
               f'<section class="hero" style="margin-top:12px"><div class="w"><div><span class="kk">{esc(m["d"])} · {esc(reg)}</span><h1>Filtro de agua {esc(NOM)} en {esc(m["c"])}</h1><p class="lead">{esc(intro)}</p>'
-              f'<div class="cta">{btn_wa("Hola, necesito asesoría para el filtro de mi nevera " + NOM + " en " + m["c"])}</div><ul class="ticks"><li>Entrega en {esc(DIAS(m))}</li><li>Pago contra entrega</li></ul></div>'
-              f'<div class="stage"><img src="{PRODS[0]["img"]}" alt="Filtro de agua {esc(NOM)} para nevera en {esc(m["c"])}" width="430" height="430"></div></div></section>'
+              f'<div class="cta">{btn_wa("Hola, necesito asesoría para el filtro de mi nevecón " + NOM + " en " + m["c"])}</div><ul class="ticks"><li>Entrega en {esc(DIAS(m))}</li><li>Pago contra entrega</li></ul></div>'
+              f'<div class="stage"><img src="{PRODS[0]["img"]}" alt="Filtro de agua {esc(NOM)} para nevecón en {esc(m["c"])}" width="430" height="430"></div></div></section>'
               f'<section class="bl"><div class="w tx2"><h2>Filtros {esc(NOM)} disponibles para {esc(m["c"])}</h2>{tabla}'
               f'<h2>Datos de entrega en {esc(m["c"])}</h2><table class="sp"><tr><th>Municipio</th><td>{esc(m["c"])}</td></tr><tr><th>Departamento</th><td>{esc(m["d"])}</td></tr><tr><th>Región</th><td>{esc(reg)}</td></tr>'
               f'<tr><th>Entrega estimada</th><td>{esc(DIAS(m))}</td></tr><tr><th>Pago</th><td>Contra entrega, al recibir el filtro</td></tr>' + (f'<tr><th>Municipio más cercano</th><td>{esc(kmini)}</td></tr>' if kmini else "") + '</table>'
@@ -321,29 +320,29 @@ cuerpo = (crumbs([("/", "Inicio"), ("/ciudades/", "Ciudades")]) +
 pagina("/ciudades/", f"Filtros de Agua {NOM} en Todas las Ciudades de Colombia", f"Encuentra tu ciudad o municipio: filtros de agua {NOM} con asesoría por WhatsApp y pago contra entrega en {len(MUN)} ciudades de Colombia.", cuerpo, [bc_ld([("/", "Inicio"), ("/ciudades/", "Ciudades")])], pr="0.8")
 w("ciudades.json", json.dumps([[m["c"], m["d"], C_URL(m), DIAS(m)] for m in MUN], ensure_ascii=False, separators=(",", ":")))
 
-# ───────────────────────────── modelos de nevera ─────────────────────────────
+# ───────────────────────────── modelos de nevecón ─────────────────────────────
 filas = "".join(f'<tr><td>{esc(mod)}</td><td><a href="/{p["slug"]}/">{esc(NOM)} {esc(p["corto"])} {esc(p["ref"])}</a></td></tr>' for p in PRODS for mod in p["modelos"])
 sinmod = "".join(f'<li><a href="/{p["slug"]}/">{esc(p["corto"])} {esc(p["ref"])}</a>: {esc(p["forma"])}</li>' for p in PRODS if not p["modelos"])
-cuerpo = (crumbs([("/", "Inicio"), ("/modelos-de-nevera/", "Mi modelo de nevera")]) +
-          f'<section class="bl"><div class="w tx2"><h1>¿Qué filtro lleva mi nevera {esc(NOM)}?</h1><p>Esta tabla muestra algunos modelos de nevera {esc(NOM)} y el filtro que usan. No es una lista completa: si tu modelo no aparece, escríbenos por WhatsApp.</p>'
-          f'<table class="sp"><tr><th>Modelo de nevera</th><th>Filtro</th></tr>{filas}</table>' + (f'<h2>Filtros sin lista de modelos</h2><ul>{sinmod}</ul>' if sinmod else "") +
-          f'<h2>¿Tu modelo no está?</h2><p>Envíanos el modelo (lo ves en la etiqueta dentro de la nevera) o una foto del filtro actual. Un asesor confirma la referencia antes de enviar.</p><div class="cta">{btn_wa(f"Hola, mi nevera {NOM} es el modelo ____. ¿Qué filtro necesita?", "Preguntar por WhatsApp")}</div></div></section>')
-pagina("/modelos-de-nevera/", f"Qué Filtro Lleva Mi Nevera {NOM} | Modelos y Referencias", f"Modelos de nevera {NOM} y su filtro de agua: referencias, equivalencias y cómo confirmar la tuya por WhatsApp.", cuerpo, [bc_ld([("/", "Inicio"), ("/modelos-de-nevera/", "Mi modelo de nevera")])], pr="0.8")
+cuerpo = (crumbs([("/", "Inicio"), ("/modelos-de-nevecon/", "Mi modelo de nevecón")]) +
+          f'<section class="bl"><div class="w tx2"><h1>¿Qué filtro lleva mi nevecón {esc(NOM)}?</h1><p>Esta tabla muestra algunos modelos de nevecón {esc(NOM)} y el filtro que usan. No es una lista completa: si tu modelo no aparece, escríbenos por WhatsApp.</p>'
+          f'<table class="sp"><tr><th>Modelo de nevecón</th><th>Filtro</th></tr>{filas}</table>' + (f'<h2>Filtros sin lista de modelos</h2><ul>{sinmod}</ul>' if sinmod else "") +
+          f'<h2>¿Tu modelo no está?</h2><p>Envíanos el modelo (lo ves en la etiqueta dentro del nevecón) o una foto del filtro actual. Un asesor confirma la referencia antes de enviar.</p><div class="cta">{btn_wa(f"Hola, mi nevecón {NOM} es el modelo ____. ¿Qué filtro necesita?", "Preguntar por WhatsApp")}</div></div></section>')
+pagina("/modelos-de-nevecon/", f"Qué Filtro Lleva Mi Nevecón {NOM} | Modelos y Referencias", f"Modelos de nevecón {NOM} y su filtro de agua: referencias, equivalencias y cómo confirmar la tuya por WhatsApp.", cuerpo, [bc_ld([("/", "Inicio"), ("/modelos-de-nevecon/", "Mi modelo de nevecón")])], pr="0.8")
 
 # ───────────────────────────── guía de cambio ─────────────────────────────
-fq_c = [("¿Cada cuánto debo cambiar el filtro?", f"Muchos fabricantes recomiendan cada 6 meses o cuando la nevera {NOM} lo indique. Revisa el manual de tu modelo."),
+fq_c = [("¿Cada cuánto debo cambiar el filtro?", f"Muchos fabricantes recomiendan cada 6 meses o cuando el nevecón {NOM} lo indique. Revisa el manual de tu modelo."),
         ("¿Qué pasa si no lo cambio?", "El filtro pierde capacidad con el uso. Cambiarlo a tiempo ayuda a mantener el sabor y el caudal del agua."),
-        ("¿Debo purgar el filtro nuevo?", "Es común dejar correr agua por el dispensador unos minutos después del cambio. Sigue la indicación del manual de tu nevera.")]
+        ("¿Debo purgar el filtro nuevo?", "Es común dejar correr agua por el dispensador unos minutos después del cambio. Sigue la indicación del manual de tu nevecón.")]
 cuerpo = (crumbs([("/", "Inicio"), ("/cambiar-el-filtro/", "Cómo cambiar el filtro")]) +
-          f'<section class="bl"><div class="w tx2"><h1>Cómo cambiar el filtro de agua de tu nevera {esc(NOM)}</h1><p>Estos son los pasos generales. Cada modelo tiene su compartimento y su forma de girar o empujar el filtro: sigue el manual de tu nevera.</p>'
-          '<ol><li>Identifica la referencia de tu filtro actual y consigue el nuevo.</li><li>Ubica el compartimento del filtro, dentro de la nevera o en la línea de agua si es externo.</li>'
+          f'<section class="bl"><div class="w tx2"><h1>Cómo cambiar el filtro de agua de tu nevecón {esc(NOM)}</h1><p>Estos son los pasos generales. Cada modelo tiene su compartimento y su forma de girar o empujar el filtro: sigue el manual de tu nevecón.</p>'
+          '<ol><li>Identifica la referencia de tu filtro actual y consigue el nuevo.</li><li>Ubica el compartimento del filtro, dentro del nevecón o en la línea de agua si es externo.</li>'
           '<li>Retira el filtro viejo según su forma (girando o con un tirón recto).</li><li>Coloca el filtro nuevo hasta que quede firme.</li><li>Deja correr agua por el dispensador unos minutos.</li><li>Anota la fecha del cambio.</li></ol>'
           f'<h2>Forma de cada filtro {esc(NOM)}</h2><ul>' + "".join(f'<li><b>{esc(p["corto"])} ({esc(p["ref"])})</b>: {esc(p["forma"])}</li>' for p in PRODS) + f'</ul><h2>Preguntas frecuentes</h2>{faq_html(fq_c)}</div></section>')
-pagina("/cambiar-el-filtro/", f"Cómo Cambiar el Filtro de Agua de la Nevera {NOM}", f"Pasos generales para cambiar el filtro de agua de tu nevera {NOM}, según su forma: interno o externo.", cuerpo, [bc_ld([("/", "Inicio"), ("/cambiar-el-filtro/", "Cambiar el filtro")]), faq_ld(fq_c)], pr="0.7")
+pagina("/cambiar-el-filtro/", f"Cómo Cambiar el Filtro de Agua de la Nevecón {NOM}", f"Pasos generales para cambiar el filtro de agua de tu nevecón {NOM}, según su forma: interno o externo.", cuerpo, [bc_ld([("/", "Inicio"), ("/cambiar-el-filtro/", "Cambiar el filtro")]), faq_ld(fq_c)], pr="0.7")
 
 # ───────────────────────────── pago contra entrega, envíos, FAQ ─────────────────────────────
 fq_p = [Q_PCE, Q_SEG, ("¿Qué medio de pago aceptan al recibir?", "Lo confirma el asesor por WhatsApp según tu ciudad antes de despachar. Nunca te pedimos datos de tarjeta, claves ni consignaciones por adelantado."),
-        ("¿Y si el filtro no es el de mi nevera?", "Por eso un asesor revisa contigo el modelo antes de enviar. Si llega sin usar y en su empaque, tienes derecho de retracto de 5 días hábiles.")]
+        ("¿Y si el filtro no es el de mi nevecón?", "Por eso un asesor revisa contigo el modelo antes de enviar. Si llega sin usar y en su empaque, tienes derecho de retracto de 5 días hábiles.")]
 cuerpo = (crumbs([("/", "Inicio"), ("/pago-contra-entrega/", "Pago contra entrega")]) +
           f'<section class="bl"><div class="w tx2"><h1>Pago contra entrega de filtros {esc(NOM)}</h1><p>Aquí no hay carrito ni pasarela de pagos. Pides por WhatsApp, un asesor confirma la referencia y pagas cuando recibes el filtro.</p>{PASOS}'
           f'<h2>Qué nunca te pedimos</h2><ul><li>El número de tu tarjeta, la clave o el código de seguridad.</li><li>Consignaciones a cuentas personales antes de recibir el filtro.</li></ul>'
@@ -360,14 +359,14 @@ pagina("/preguntas-frecuentes/", f"Preguntas Frecuentes | Filtros de Agua {NOM}"
 # ───────────────────────────── contacto, quiénes somos y legales ─────────────────────────────
 ident = "".join(f"<li><b>{a}:</b> {esc(b)}</li>" for a, b in (("Razón social", D.RAZON), ("NIT", D.NIT), ("Dirección", D.DIR), ("Correo", D.CORREO)) if b)
 ident = ident or "<li>Los datos del comercio se confirman por WhatsApp antes de cada pedido.</li>"
-cuerpo = (crumbs([("/", "Inicio"), ("/contacto/", "Contacto")]) + f'<section class="bl"><div class="w tx2"><h1>Contacto</h1><p>Toda la atención es por WhatsApp.</p><div class="cta">{btn_wa(f"Hola, necesito asesoría para el filtro de mi nevera {NOM}")}</div>'
+cuerpo = (crumbs([("/", "Inicio"), ("/contacto/", "Contacto")]) + f'<section class="bl"><div class="w tx2"><h1>Contacto</h1><p>Toda la atención es por WhatsApp.</p><div class="cta">{btn_wa(f"Hola, necesito asesoría para el filtro de mi nevecón {NOM}")}</div>'
           f'<ul><li><b>WhatsApp:</b> <a href="https://wa.me/{WA}">{esc(TEL)}</a></li>{ident}</ul></div></section>')
 pagina("/contacto/", f"Contacto | {SITIO}", f"Contacta a {SITIO} por WhatsApp para pedir tu filtro de agua {NOM} con pago contra entrega.", cuerpo, [bc_ld([("/", "Inicio"), ("/contacto/", "Contacto")])], pr="0.4")
-cuerpo = (crumbs([("/", "Inicio"), ("/quienes-somos/", "Quiénes somos")]) + f'<section class="bl"><div class="w tx2"><h1>Quiénes somos</h1><p>{esc(SITIO)} vende filtros de agua para neveras y nevecones {esc(NOM)} en Colombia. Solo trabajamos con esta marca: así podemos ayudarte a elegir la referencia correcta para tu modelo.</p>'
+cuerpo = (crumbs([("/", "Inicio"), ("/quienes-somos/", "Quiénes somos")]) + f'<section class="bl"><div class="w tx2"><h1>Quiénes somos</h1><p>{esc(SITIO)} vende filtros de agua para nevecones y nevecones {esc(NOM)} en Colombia. Solo trabajamos con esta marca: así podemos ayudarte a elegir la referencia correcta para tu modelo.</p>'
           f'<p>Atendemos por WhatsApp y despachamos a todo el país con pago contra entrega. Este sitio no es el sitio oficial de {esc(NOM)}.</p></div></section>')
 pagina("/quienes-somos/", f"Quiénes Somos | {SITIO}", f"{SITIO}: filtros de agua {NOM} con asesoría por WhatsApp y pago contra entrega en Colombia.", cuerpo, [bc_ld([("/", "Inicio"), ("/quienes-somos/", "Quiénes somos")])], pr="0.4")
 LEG = [("/terminos/", "Términos y condiciones", f'<p>Al pedir en {esc(SITIO)} aceptas estos términos.</p><h2>Cómo se compra</h2><p>Este sitio no cobra en línea. El pedido se coordina por WhatsApp con un asesor y se paga contra entrega.</p>'
-        f'<h2>Precios</h2><p>Los valores mostrados son de referencia y el asesor confirma el valor final y el envío antes de despachar.</p><h2>Marcas</h2><p>{esc(NOM)} es una marca de su propietario. Este sitio no es su sitio oficial.</p>'
+        f'<h2>Precios</h2><p>Este sitio no publica precios: el asesor te indica el valor y el envío por WhatsApp antes de despachar.</p><h2>Marcas</h2><p>{esc(NOM)} es una marca de su propietario. Este sitio no es su sitio oficial.</p>'
         f'<h2>Consumidor</h2><p>Aplica el Estatuto del Consumidor (Ley 1480 de 2011). Puedes acudir a la Superintendencia de Industria y Comercio (sic.gov.co).</p><h2>Datos del comercio</h2><ul>{ident}</ul>'),
        ("/privacidad/", "Política de privacidad", '<p>Usamos tus datos (nombre, celular, dirección y ciudad) solo para coordinar tu pedido por WhatsApp y entregarlo. No vendemos tus datos. Puedes pedir que los corrijamos o eliminemos por el mismo WhatsApp. Se rige por la Ley 1581 de 2012. Este sitio no recibe datos de tarjeta.</p>'),
        ("/garantia-y-retracto/", "Garantía y derecho de retracto", '<p>En ventas a distancia en Colombia tienes derecho de retracto dentro de los 5 días hábiles siguientes a la entrega, si el producto llega sin usar y en su empaque. Escríbenos por WhatsApp para gestionarlo. La garantía legal se rige por la Ley 1480 de 2011.</p>')]
@@ -399,7 +398,7 @@ shutil.copy(pathlib.Path(__file__).parent / "cb.js", OUT / "cb.js")
 sm = '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">' + "".join(f"<url><loc>{DOM}{r}</loc><lastmod>{HOY}</lastmod><priority>{pr}</priority></url>" for r, pr in PAGES) + "</urlset>"
 w("sitemap.xml", sm)
 w("robots.txt", f"User-agent: *\nAllow: /\nContent-Signal: search=yes, ai-input=yes, ai-train=no\nSitemap: {DOM}/sitemap.xml\n")
-w("llms.txt", f"# {SITIO}\n> Filtros de agua {NOM} para nevera y nevecón en Colombia. Asesoría por WhatsApp y pago contra entrega; no hay pasarela de pago.\n\n## Filtros\n" + "\n".join(f"- [{NOM} {p['corto']} {p['ref']}]({DOM}/{p['slug']}/): {cop(p['precio'])} COP" for p in PRODS) + f"\n\n## Ayuda\n- [Pago contra entrega]({DOM}/pago-contra-entrega/)\n- [Ciudades]({DOM}/ciudades/)\n- [Modelos de nevera]({DOM}/modelos-de-nevera/)\n")
+w("llms.txt", f"# {SITIO}\n> Filtros de agua {NOM} para nevecón en Colombia. Asesoría por WhatsApp y pago contra entrega; no hay pasarela de pago.\n\n## Filtros\n" + "\n".join(f"- [{NOM} {p['corto']} {p['ref']}]({DOM}/{p['slug']}/)" for p in PRODS) + f"\n\n## Ayuda\n- [Pago contra entrega]({DOM}/pago-contra-entrega/)\n- [Ciudades]({DOM}/ciudades/)\n- [Modelos de nevecón]({DOM}/modelos-de-nevecon/)\n")
 w(".htaccess", 'RewriteEngine On\nRewriteCond %{HTTPS} !=on\nRewriteCond %{HTTP:X-Forwarded-Proto} !https\nRewriteCond %{HTTP_HOST} !^$\nRewriteRule ^ https://%{HTTP_HOST}%{REQUEST_URI} [L,R=301]\nErrorDocument 404 /404.html\nDirectoryIndex index.html\n'
   '<IfModule mod_expires.c>\nExpiresActive On\nExpiresByType image/webp "access plus 1 year"\nExpiresByType text/css "access plus 1 month"\nExpiresByType application/javascript "access plus 1 month"\n</IfModule>\n')
 w("404.html", f'<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Página no encontrada | {esc(SITIO)}</title><meta name="robots" content="noindex"><body style="font:16px system-ui;padding:40px;text-align:center"><h1>Página no encontrada</h1><p><a href="/">Volver al inicio</a> · <a href="https://wa.me/{WA}">Escribir por WhatsApp</a></p></body></html>')
