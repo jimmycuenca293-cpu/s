@@ -112,7 +112,7 @@ C_URL = lambda m: f"/{PRE}-en-{m['s']}/"  # noqa: E731
 FOOT = (f'<footer><div class="w"><div class="grid g4"><div><a class="logo" href="/" style="color:#fff">{LOGO}<span>{esc(SITIO)}</span></a>'
         f'<p style="margin-top:14px">Filtros de agua {esc(NOM)} para nevecón. Asesoría por WhatsApp y pago contra entrega en Colombia.</p></div>'
         f'<div><h3>Filtros {esc(NOM)}</h3><ul>' + "".join(f'<li><a href="/{p["slug"]}/">{esc(p["corto"])} {esc(p["ref"])}</a></li>' for p in PRODS) + '</ul></div>'
-        f'<div><h3>Ayuda</h3><ul><li><a href="/modelos-de-nevecon/">Mi modelo de nevecón</a></li><li><a href="/cambiar-el-filtro/">Cómo cambiar el filtro</a></li><li><a href="/pago-contra-entrega/">Pago contra entrega</a></li>'
+        f'<div><h3>Ayuda</h3><ul><li><a href="/modelos-de-nevecon/">Mi modelo de nevecón</a></li><li><a href="/panel-rojo-cambio-de-filtro/">Panel rojo: cambio de filtro</a></li><li><a href="/cambiar-el-filtro/">Cómo cambiar el filtro</a></li><li><a href="/pago-contra-entrega/">Pago contra entrega</a></li>'
         '<li><a href="/envios/">Envíos y tiempos</a></li><li><a href="/preguntas-frecuentes/">Preguntas frecuentes</a></li><li><a href="/contacto/">Contacto</a></li></ul></div>'
         f'<div><h3>Ciudades</h3><ul>' + "".join(f'<li><a href="{C_URL(m)}">Filtro {esc(NOM)} en {esc(m["c"])}</a></li>' for m in TOP[:8]) + '<li><a href="/ciudades/">Todas las ciudades de Colombia</a></li></ul></div></div>'
         f'<div class="cp"><a href="/terminos/">Términos y condiciones</a> · <a href="/privacidad/">Privacidad</a> · <a href="/garantia-y-retracto/">Garantía y retracto</a> · <a href="/quienes-somos/">Quiénes somos</a><br>'
@@ -203,7 +203,7 @@ PASOS = (f'<div class="steps"><div><b>Escríbenos</b>Cuéntanos el modelo de tu 
 # fotos de escena (entrega y asesoría), solo para las marcas que las traen
 ESC = bool(CFG.get("escenas"))
 if ESC:
-    for _n in ("entrega", "asesoria", "cambio"):
+    for _n in ("entrega", "asesoria", "cambio", "aviso"):
         _im = Image.open(pathlib.Path(__file__).parent / "escenas" / D.MARCA / f"{_n}.webp").convert("RGB")
         ImageOps.fit(_im, (1200, 800), Image.LANCZOS, centering=(0.5, 0.45)).save(OUT / "img" / f"{_n}.webp", "WEBP", quality=84, method=6)
         ImageOps.fit(_im, (640, 427), Image.LANCZOS, centering=(0.5, 0.45)).save(OUT / "img" / f"{_n}-640.webp", "WEBP", quality=82, method=6)
@@ -257,6 +257,16 @@ ESC_CAM = escena("cambio", ALT_CAM, "Cambiar el filtro toma pocos minutos",
                  ["Ubica el compartimento del filtro en tu nevecón.", "Retira el filtro viejo según su forma, sin forzarlo.",
                   "Coloca el nuevo hasta que quede firme y deja correr agua unos minutos."], "Instalación")
 
+AVISO_URL = "/panel-rojo-cambio-de-filtro/"
+ALT_AVI = f"Panel del dispensador de un nevecón {NOM} con el aviso en rojo de cambiar el filtro de agua"
+AVISO = ""
+if ESC:
+    AVISO = (f'<section class="bl aviso"><div class="w split"><figure><img src="/img/aviso-640.webp" srcset="/img/aviso-640.webp 640w, /img/aviso.webp 1200w" sizes="(max-width:900px) 100vw, 560px" width="1200" height="800" alt="{esc(ALT_AVI)}" loading="lazy"><figcaption><i></i>Aviso de cambio de filtro</figcaption></figure>'
+             f'<div><span class="sec-k">Aviso en el panel</span><h2>¿Por qué el panel de tu nevecón {esc(NOM)} se puso rojo?</h2>'
+             '<p>Es el recordatorio de cambio del filtro de agua. No significa que el nevecón esté dañado: avisa que llegó la hora de cambiar el filtro.</p>'
+             '<ol class="mini-pasos"><li><b>Confirma la referencia</b> de tu filtro con un asesor.</li><li><b>Cambia el filtro</b> siguiendo el manual de tu nevecón.</li><li><b>Reinicia el aviso</b> desde el panel, según tu modelo.</li></ol>'
+             f'<div class="cta">{btn_wa(f"Hola, el panel de mi nevecón {NOM} está en rojo por el filtro. ¿Cuál necesito?", "Mi panel está en rojo")}<a class="btn o" href="{AVISO_URL}">Ver la explicación completa</a></div></div></div></section>')
+
 # ───────────────────────────── portada ─────────────────────────────
 p0 = PRODS[0]
 desc_h = f"Filtros de agua {NOM} para nevecón: {', '.join(p['corto'] for p in PRODS[:4])}. Asesoría por WhatsApp y pago contra entrega en toda Colombia."
@@ -270,6 +280,7 @@ home = (f'<section class="hero{" fondo" if ESC else ""}"><div class="w"><div><sp
         f'<section class="bl" id="filtros"><div class="w"><div class="sh"><div><span class="sec-k">Catálogo {esc(NOM)}</span><h2>Filtros de agua {esc(NOM)}</h2></div>'
         f'<p>Cada filtro lleva su referencia y los nevecones compatibles. Si no sabes cuál es el tuyo, escríbenos con una foto de la etiqueta.</p></div>'
         f'<div class="grid g{min(len(PRODS), 3) if len(PRODS) < 4 else 3}">' + "".join(card(p) for p in PRODS) + '</div></div></section>'
+        + AVISO +
         f'<section class="bl"><div class="w"><div class="feat">'
         f'<div>{IC_CHECK}<b>Referencia confirmada</b><span>Un asesor revisa contigo el modelo de tu nevecón antes de enviar.</span></div>'
         f'<div>{IC_BOX}<b>Pago contra entrega</b><span>Sin pasarela ni datos de tarjeta: pagas cuando recibes el filtro.</span></div>'
@@ -338,7 +349,7 @@ for p in PRODS:
               f'<section class="bl"><div class="w ficha2"><div><span class="sec-k">Ficha técnica</span><h2>Datos del {esc(p["corto"])}</h2>{specs(p)}</div>'
               + (f'<div><span class="sec-k">Compatibilidad</span><h2>Nevecones donde se usa</h2><div class="mods">{mod}</div><p class="nota">Esta lista no es completa. Escríbenos el modelo de tu nevecón, que está en la etiqueta interior, y un asesor lo confirma antes de enviar.</p></div>' if mod else
                  f'<div><span class="sec-k">Compatibilidad</span><h2>¿Es el de tu nevecón?</h2><p>Escríbenos el modelo de tu nevecón, que está en la etiqueta interior, o una foto del filtro actual, y un asesor confirma la referencia antes de enviar.</p></div>') + '</div></section>'
-              + ESC_CAM +
+              + AVISO + ESC_CAM +
               f'<section class="bl alt"><div class="w"><div class="sh"><div><span class="sec-k">Así se pide</span><h2>Pedir el {esc(p["corto"])} por WhatsApp</h2></div></div>{PASOS}</div></section>'
               + DISP +
               f'<section class="bl"><div class="w"><div class="sh"><div><span class="sec-k">Pídelo en tu ciudad</span><h2>{esc(p["corto"])} en las ciudades principales</h2></div></div><div class="pills">{top12}</div>'
@@ -437,6 +448,27 @@ cuerpo = (crumbs([("/", "Inicio"), ("/cambiar-el-filtro/", "Cómo cambiar el fil
           f'<h2>Forma de cada filtro {esc(NOM)}</h2><ul>' + "".join(f'<li><b>{esc(p["corto"])} ({esc(p["ref"])})</b>: {esc(p["forma"])}</li>' for p in PRODS) + f'</ul><h2>Preguntas frecuentes</h2>{faq_html(fq_c)}</div></section>')
 cuerpo += ESC_CAM
 pagina("/cambiar-el-filtro/", f"Cómo Cambiar el Filtro de Agua de la Nevecón {NOM}", f"Pasos generales para cambiar el filtro de agua de tu nevecón {NOM}, según su forma: interno o externo.", cuerpo, [bc_ld([("/", "Inicio"), ("/cambiar-el-filtro/", "Cambiar el filtro")]), faq_ld(fq_c)], pr="0.7")
+
+# ───────────────────────────── aviso rojo del panel ─────────────────────────────
+fq_a = [(f"¿Por qué el panel de mi nevecón {NOM} está en rojo?", "Porque llegó el momento de cambiar el filtro de agua. El nevecón lleva la cuenta del uso y enciende el aviso. No es una falla del equipo."),
+        ("¿El color del aviso es siempre rojo?", "No siempre. En muchos modelos es rojo o naranja y a veces dice «Replace Filter» o «Change Filter». El color y el mensaje dependen del modelo."),
+        ("¿Puedo seguir usando el agua con el aviso encendido?", "El dispensador suele seguir funcionando, pero un filtro que ya cumplió su tiempo pierde capacidad: puede cambiar el sabor o bajar el caudal. Lo recomendable es cambiarlo."),
+        ("Cambié el filtro y el aviso sigue en rojo, ¿qué hago?", "Casi siempre falta reiniciar el aviso desde el panel. En muchos modelos se mantiene pulsado el botón del filtro unos 3 segundos; confirma el procedimiento en el manual de tu modelo. Si sigue, revisa que el filtro haya quedado bien colocado."),
+        ("¿Cada cuánto debo cambiar el filtro?", "Muchos fabricantes recomiendan cada 6 meses, o antes si el agua sale con menos caudal o con sabor distinto. Confirma en el manual de tu nevecón.")]
+_img_av = (f'<figure class="avf"><img src="/img/aviso.webp" width="1200" height="800" alt="{esc(ALT_AVI)}"></figure>' if ESC else "")
+cuerpo = (crumbs([("/", "Inicio"), (AVISO_URL, "Panel rojo")]) +
+          f'<section class="bl"><div class="w tx2"><h1>¿Por qué el panel de mi nevecón {esc(NOM)} está en rojo? Aviso de cambio de filtro</h1>'
+          f'<p>Si en el panel del dispensador de tu nevecón {esc(NOM)} se encendió un aviso rojo (a veces naranja) con el dibujo de un filtro o el texto «Replace Filter» o «Change Filter», el equipo te está recordando que toca cambiar el filtro de agua. No es una falla.</p>{_img_av}'
+          '<h2>Qué significa el aviso</h2><p>El nevecón cuenta el tiempo de uso del filtro y enciende el indicador cuando se cumple el plazo. Muchos fabricantes recomiendan el cambio cada 6 meses. El filtro retiene partículas y mejora el sabor y el olor del agua; con el uso pierde capacidad y el agua puede salir con menos caudal.</p>'
+          '<h2>Qué hacer, paso a paso</h2><ol><li>Identifica la referencia del filtro que usa tu nevecón. Si no la sabes, un asesor la confirma con el modelo o con una foto de la etiqueta.</li>'
+          f'<li>Pide el filtro por WhatsApp. {esc(NOM)} original, con pago contra entrega.</li><li>Cámbialo según el manual de tu modelo y deja correr agua por el dispensador unos minutos.</li>'
+          '<li>Reinicia el aviso desde el panel. En muchos modelos se mantiene pulsado el botón del filtro unos 3 segundos; en el tuyo confirma el procedimiento en el manual.</li></ol>'
+          '<h2>Si cambiaste el filtro y sigue en rojo</h2><ul><li>No se reinició el aviso desde el panel.</li><li>El filtro no quedó bien asentado.</li><li>El filtro no es la referencia de tu modelo.</li></ul>'
+          f'<div class="cta">{btn_wa(f"Hola, el panel de mi nevecón {NOM} está en rojo por el filtro. ¿Cuál necesito?", "Mi panel está en rojo: pedir asesoría")}</div>'
+          f'<h2>Filtros {esc(NOM)}</h2><div class="chips">' + "".join(f'<a href="/{p["slug"]}/">{esc(p["corto"])} {esc(p["ref"])}</a>' for p in PRODS) + '</div>'
+          f'<p><a href="/cambiar-el-filtro/">Cómo cambiar el filtro →</a> · <a href="/modelos-de-nevecon/">Qué filtro lleva mi nevecón →</a></p>'
+          f'<h2>Preguntas frecuentes</h2>{faq_html(fq_a)}</div></section>')
+pagina(AVISO_URL, f"Panel Rojo en Nevecón {NOM}: Aviso de Cambio de Filtro", f"Por qué el panel de tu nevecón {NOM} se pone rojo: es el aviso de cambio del filtro de agua. Qué significa, qué hacer y cómo reiniciarlo.", cuerpo, [bc_ld([("/", "Inicio"), (AVISO_URL, "Panel rojo")]), faq_ld(fq_a)], pr="0.8")
 
 # ───────────────────────────── pago contra entrega, envíos, FAQ ─────────────────────────────
 fq_p = [Q_PCE, Q_SEG, ("¿Qué medio de pago aceptan al recibir?", "Lo confirma el asesor por WhatsApp según tu ciudad antes de despachar. Nunca te pedimos datos de tarjeta, claves ni consignaciones por adelantado."),

@@ -440,3 +440,12 @@ details.mas .chips{padding-bottom:14px}
 .dqf input:focus{box-shadow:none;border:0;outline:0}
 .dqf input[type=search]::-webkit-search-cancel-button{cursor:pointer}
 .cov{box-sizing:border-box;max-width:100%}.cov>*{min-width:0;box-sizing:border-box}
+
+/* aviso rojo del panel */
+.aviso figure{position:relative}
+.aviso figcaption{position:absolute;left:16px;bottom:16px;display:flex;align-items:center;gap:8px;background:rgba(16,18,23,.88);color:#fff;font-size:.82rem;font-weight:700;padding:8px 12px;border-radius:9px;backdrop-filter:blur(4px)}
+.aviso figcaption i{width:10px;height:10px;border-radius:50%;background:#ff4b3a;box-shadow:0 0 0 4px rgba(255,75,58,.3)}
+.mini-pasos{list-style:none;counter-reset:mp;margin:14px 0 20px;padding:0}
+.mini-pasos li{counter-increment:mp;position:relative;padding:10px 0 10px 46px;line-height:1.45}
+.mini-pasos li::before{content:counter(mp);position:absolute;left:0;top:7px;width:32px;height:32px;border-radius:50%;background:var(--c);color:#fff;font-weight:800;display:grid;place-items:center}
+.avf{margin:22px 0}.avf img{width:100%;height:auto;border-radius:18px;display:block;box-shadow:0 24px 50px -34px rgba(0,0,0,.45)}
