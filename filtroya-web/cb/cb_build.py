@@ -271,7 +271,7 @@ if ESC:
 p0 = PRODS[0]
 desc_h = f"Filtros de agua {NOM} para nevecón: {', '.join(p['corto'] for p in PRODS[:4])}. Asesoría por WhatsApp y pago contra entrega en toda Colombia."
 FAQ_HOME = FAQ_GEN[:5]
-home = (f'<section class="hero{" fondo" if ESC else ""}"><div class="w"><div><span class="kk">Solo {esc(NOM)} · Colombia</span><h1>Filtros de agua {esc(NOM)} para tu nevecón</h1>'
+home = (f'<section class="hero{" fondo" if ESC else ""}"><div class="w"><div><h1>Filtros de agua {esc(NOM)} para tu nevecón</h1>'
         f'<p class="lead">Elige la referencia de tu nevecón {esc(NOM)}, escríbenos por WhatsApp y recíbela en tu ciudad. <b>Pagas cuando llega.</b></p>'
         f'<div class="cta">{btn_wa(f"Hola, necesito asesoría para el filtro de mi nevecón {NOM}")}<a class="btn o" href="#filtros">Ver los filtros</a></div>'
         f'<ul class="ticks"><li>Pago contra entrega</li><li>Asesoría por WhatsApp</li><li>A todo Colombia</li></ul></div>'

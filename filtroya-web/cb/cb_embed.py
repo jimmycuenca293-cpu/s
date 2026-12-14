@@ -9,11 +9,13 @@ Uso:  python3 -I cb_embed.py <carpeta_tienda_original> <carpeta_salida> [samsung
   Search Console y eventos (whatsapp, cobertura_ciudad, ViewContent, Contact). Los IDs se leen de la propia
   tienda (config.sample.php y lib.php), no se guardan en git.
 - Ajustes mínimos a la tienda: robots.php, llms.php y el pie (enlaces a los catálogos).
-- No incluye datos vivos: pedidos.sqlite, config.php, registros; y vacía los secretos de config.sample.php.
+- No incluye datos vivos: pedidos.sqlite, config.php, registros. config.sample.php no se toca.
+- Rehace el pago de carrito.php en 4 pasos (tienda_pasos.py).
 """
 import os, re, shutil, subprocess, sys
 
 AQUI = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, AQUI)
 MARCAS = {"samsung": ("filtro-samsung", "Samsung"), "lg": ("filtro-lg", "LG")}
 EXT_TXT = (".html", ".css", ".js", ".json", ".xml", ".txt", ".svg")
 
@@ -172,12 +174,7 @@ def ajustar_tienda(raiz, marcas):
             os.remove(os.path.join(raiz, rel))
         except FileNotFoundError:
             pass
-    # 2) config.sample.php sin secretos de Wompi (la llave pública no es secreta)
-    cs = os.path.join(raiz, "filtrosnevecones-api", "config.sample.php")
-    t = leer(cs)
-    t = re.sub(r"('integridad'\s*=>\s*)'[^']*'", r"\1''", t)
-    t = re.sub(r"('eventos'\s*=>\s*)'[^']*'", r"\1''", t)
-    escribir(cs, t)
+    # 2) config.sample.php se deja EXACTAMENTE como viene en la tienda (con tus llaves): el flujo de copiarlo a config.php sigue igual
     # 3) robots.php: los mapas del sitio de los catálogos
     mapas = "".join("Sitemap: <?= sitio()['base'] ?>/%s/sitemap.xml\n" % MARCAS[m][0] for m in marcas)
     editar(os.path.join(raiz, "robots.php"), "Sitemap: <?= sitio()['base'] ?>/sitemap.xml\n", "Sitemap: <?= sitio()['base'] ?>/sitemap.xml\n" + mapas)
@@ -204,6 +201,8 @@ def main():
     for m in marcas:
         construir(m, aj, salida)
     ajustar_tienda(salida, marcas)
+    import tienda_pasos
+    print('Pago paso a paso:', 'aplicado' if tienda_pasos.mejorar_carrito(salida) else 'ya estaba')
 
 
 if __name__ == "__main__":
