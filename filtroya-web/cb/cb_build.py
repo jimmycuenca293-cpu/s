@@ -218,6 +218,7 @@ def escena(n, alt, titulo, items, kicker="", cta="", alt_bg=False):
 
 ALT_ENT = "Mensajera entregando a una clienta la caja del filtro de agua de su nevecón en la puerta de su casa"
 ALT_ASE = "Mensajera y clienta frente al dispensador de un nevecón con el aviso de cambiar el filtro, con la caja del filtro en la mano"
+ALT_CAM = "Clienta cambiando el filtro de agua dentro de la puerta abierta de su nevecón"
 ESC_ENT = escena("entrega", ALT_ENT, "Lo recibes en la puerta de tu casa y pagas al recibir",
                  ["Un asesor confirma la referencia y la dirección antes de despachar.", "El filtro llega en su empaque, a tu ciudad.",
                   "Pagas contra entrega: no pedimos datos de tarjeta ni consignaciones por adelantado."], "Entrega", f'<div class="cta">{btn_wa(f"Hola, quiero pedir un filtro {NOM} con pago contra entrega")}</div>')
@@ -225,7 +226,22 @@ ESC_ASE = escena("asesoria", ALT_ASE, "¿Te salió el aviso de cambiar el filtro
                  ["Mira la etiqueta del filtro actual o el modelo dentro de tu nevecón.", "Escríbenos por WhatsApp con la referencia o una foto.",
                   "Un asesor te dice qué filtro lleva tu nevecón antes de enviarlo."], "Asesoría", f'<div class="cta">{btn_wa(f"Hola, mi nevecón {NOM} pide cambiar el filtro. ¿Cuál necesito?")}</div>', True)
 
-ALT_CAM = "Clienta cambiando el filtro de agua dentro de la puerta abierta de su nevecón"
+CIFRAS = (f'<section class="cifras"><div class="w"><div><b>{len(MUN):,}</b><span>ciudades y municipios con cobertura</span></div>'.replace(",", ".") +
+          f'<div><b>{len(PRODS)}</b><span>referencias de filtros {esc(NOM)}</span></div><div><b>100%</b><span>pago contra entrega</span></div><div><b>0</b><span>datos de tarjeta pedidos</span></div></div></section>')
+if ESC:
+    ALTS = {"asesoria": ALT_ASE, "entrega": ALT_ENT, "cambio": ALT_CAM}
+
+    def _pf(n, i, t, x):
+        return (f'<article class="pf"><img src="/img/{n}-640.webp" width="640" height="427" alt="{ALTS[n]}" loading="lazy"><span class="n">{i}</span><div><h3>{t}</h3><p>{x}</p></div></article>')
+    PASOS_FOTO = (f'<section class="bl pasos-foto"><div class="w"><div class="sh"><div><span class="sec-k">Así se pide</span><h2>Tres pasos y tu filtro {esc(NOM)} en casa</h2></div>'
+                  f'<p>Sin carrito, sin pasarela y sin datos de tarjeta.</p></div><div class="pfs">'
+                  + _pf("asesoria", 1, "Nos escribes", f"Cuéntanos el modelo de tu nevecón {esc(NOM)} o la referencia. Un asesor la confirma contigo.")
+                  + _pf("entrega", 2, "Lo recibes y pagas", "Enviamos el filtro a tu ciudad. Pagas contra entrega, cuando llega a tus manos.")
+                  + _pf("cambio", 3, "Lo cambias en minutos", "Retiras el filtro viejo, colocas el nuevo y dejas correr agua unos minutos.")
+                  + f'</div><div class="cta">{btn_wa(f"Hola, quiero pedir un filtro {NOM}")}</div></div></section>')
+else:
+    PASOS_FOTO = f'<section class="bl alt"><div class="w"><div class="sh"><div><span class="sec-k">Así se pide</span><h2>Pides por WhatsApp, pagas al recibir</h2></div></div>{PASOS}</div></section>'
+
 ESC_CAM = escena("cambio", ALT_CAM, "Cambiar el filtro toma pocos minutos",
                  ["Ubica el compartimento del filtro en tu nevecón.", "Retira el filtro viejo según su forma, sin forzarlo.",
                   "Coloca el nuevo hasta que quede firme y deja correr agua unos minutos."], "Instalación")
@@ -239,7 +255,7 @@ home = (f'<section class="hero{" fondo" if ESC else ""}"><div class="w"><div><sp
         f'<div class="cta">{btn_wa(f"Hola, necesito asesoría para el filtro de mi nevecón {NOM}")}<a class="btn o" href="#filtros">Ver los filtros</a></div>'
         f'<ul class="ticks"><li>Pago contra entrega</li><li>Asesoría por WhatsApp</li><li>A todo Colombia</li></ul></div>'
         f'<div class="stage"><img src="{p0["img"]}" alt="Filtro de agua {esc(NOM)} {esc(p0["corto"])} {esc(p0["ref"])}" width="430" height="430" fetchpriority="high"><div class="badge">Asesoría<b>por WhatsApp</b></div></div></div></section>'
-        f'<div class="cod"><div class="w"><span>Pago contra entrega</span><span>Sin pasarela ni datos de tarjeta</span><span>Un asesor confirma tu referencia</span></div></div>{LOCBOX}'
+        f'{LOCBOX}<div class="cod"><div class="w"><span>Pago contra entrega</span><span>Sin pasarela ni datos de tarjeta</span><span>Un asesor confirma tu referencia</span></div></div>'
         f'<section class="bl" id="filtros"><div class="w"><div class="sh"><div><span class="sec-k">Catálogo {esc(NOM)}</span><h2>Filtros de agua {esc(NOM)}</h2></div>'
         f'<p>Cada filtro lleva su referencia y los nevecones compatibles. Si no sabes cuál es el tuyo, escríbenos con una foto de la etiqueta.</p></div>'
         f'<div class="grid g{min(len(PRODS), 3) if len(PRODS) < 4 else 3}">' + "".join(card(p) for p in PRODS) + '</div></div></section>'
@@ -248,8 +264,7 @@ home = (f'<section class="hero{" fondo" if ESC else ""}"><div class="w"><div><sp
         f'<div>{IC_BOX}<b>Pago contra entrega</b><span>Sin pasarela ni datos de tarjeta: pagas cuando recibes el filtro.</span></div>'
         f'<div>{IC_MAP}<b>Cobertura nacional</b><span>Enviamos a ciudades y municipios de todo Colombia.</span></div>'
         f'<div>{IC_CHAT}<b>Atención por WhatsApp</b><span>Resolvemos tus dudas de referencia, instalación y entrega.</span></div></div></div></section>'
-        + ESC_ASE + ESC_ENT +
-        f'<section class="bl alt"><div class="w"><div class="sh"><div><span class="sec-k">Así se pide</span><h2>Pides por WhatsApp, pagas al recibir</h2></div></div>{PASOS}</div></section>'
+        + CIFRAS + PASOS_FOTO +
         f'<section class="bl dk"><div class="w cbox"><div><span class="sec-k" style="color:#fff;opacity:.7">Pago contra entrega</span><h2>No pagas nada hasta tener el filtro</h2>'
         f'<p>Este sitio no tiene pasarela de pagos ni carrito: no te pedimos datos de tarjeta. Hablas con un asesor, confirmas la referencia de tu nevecón {esc(NOM)} y pagas cuando el filtro llega.</p>'
         f'<p><a href="/pago-contra-entrega/"><b>Cómo funciona el pago contra entrega →</b></a></p></div>'
