@@ -779,6 +779,69 @@ for f in OUT.rglob("index.html"):
         escribir(f, t)
 print(f"ajustes: títulos acortados {n_t} · descripciones ampliadas {n_d} · fotos repetidas quitadas {n_i}")
 
+# ═══════════════════════════ tarjetas de equipo: iconos en vez de letras, fondo limpio y fotos de producto más nítidas ═══════════════════════════
+from PIL import ImageFilter as _IF   # noqa: E402
+
+_SV = 'fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"'
+ICONOS = {
+    "refrigeradoras": '<rect x="26" y="8" width="44" height="80" rx="6"/><path d="M26 38h44M34 18v14M34 46v18"/>',
+    "lavadoras": '<rect x="18" y="8" width="60" height="80" rx="6"/><path d="M18 26h60"/><circle cx="30" cy="17" r="2.5"/><circle cx="48" cy="58" r="19"/><circle cx="48" cy="58" r="11"/>',
+    "secadoras": '<rect x="18" y="8" width="60" height="80" rx="6"/><path d="M18 26h60"/><circle cx="30" cy="17" r="2.5"/><circle cx="48" cy="58" r="19"/><path d="M38 58q5-7 10 0t10 0"/>',
+    "centros-de-lavado": '<rect x="26" y="6" width="44" height="84" rx="5"/><path d="M26 48h44"/><circle cx="48" cy="27" r="11"/><circle cx="48" cy="69" r="13"/>',
+    "aires-acondicionados": '<rect x="8" y="22" width="80" height="30" rx="7"/><path d="M16 44h64M28 64q-4 7 0 14M48 64q-4 7 0 14M68 64q-4 7 0 14"/>',
+    "cocinas-y-hornos": '<rect x="16" y="10" width="64" height="76" rx="5"/><path d="M16 42h64"/><circle cx="36" cy="26" r="7"/><circle cx="60" cy="26" r="7"/><rect x="26" y="52" width="44" height="26" rx="3"/>',
+    "lavavajillas": '<rect x="16" y="8" width="64" height="80" rx="5"/><path d="M16 24h64M28 44h40M28 58h40M28 72h40"/><circle cx="28" cy="16" r="2.5"/><circle cx="68" cy="16" r="2.5"/>',
+    "microondas": '<rect x="8" y="24" width="80" height="48" rx="5"/><rect x="16" y="32" width="46" height="32" rx="3"/><path d="M69 28v40"/><circle cx="79" cy="40" r="3.5"/><circle cx="79" cy="56" r="3.5"/>',
+    "batidoras": '<rect x="22" y="74" width="52" height="10" rx="3"/><path d="M64 74V42q0-14-14-14"/><rect x="16" y="18" width="46" height="16" rx="6"/><path d="M26 58h28q0 16-14 16t-14-16z"/><path d="M38 34v14"/>',
+}
+CSS_TILES = (".tile .ti-img{background:#fff!important}.tile .ti-img:has(svg){background:linear-gradient(160deg,#fff,var(--soft))!important}"
+             ".tile .ti-img:has(svg){display:grid!important;place-items:center}.tile .ti-img svg{width:112px;height:112px;color:var(--c);display:block}.tile:hover .ti-img svg{transform:scale(1.06);transition:transform .2s}")
+_css = OUT / "assets" / "site.css"
+if _css.exists() and ".ti-img svg" not in leer(_css):
+    escribir(_css, leer(_css) + "\n" + CSS_TILES)
+TILE = re.compile(r'(<a class="tile[^"]*" href="[^"]*?reparacion-([a-z-]+)/">)<span class="ti-img">[A-Z]</span>')
+n_ic = 0
+for f in OUT.rglob("index.html"):
+    rel = f.relative_to(OUT).parts
+    if not (len(rel) == 1 or rel[0] in BL):
+        continue
+    t = o = leer(f)
+    if 'class="tile' not in t:
+        continue
+
+    def _ic(mm):
+        global n_ic
+        k = mm.group(2)
+        if k not in ICONOS:
+            return mm.group(0)
+        n_ic += 1
+        return mm.group(1) + f'<span class="ti-img"><svg viewBox="0 0 96 96" aria-hidden="true" {_SV}>{ICONOS[k]}</svg></span>'
+    t = TILE.sub(_ic, t)
+    t = t.replace("producto-refrigeradora-ge-profile-acero-combo", "producto-refrigeradora-ge-side-by-side-inox")
+    if t != o:
+        escribir(f, t)
+print("tarjetas de equipo con icono en vez de letra:", n_ic)
+
+# fotos de producto: el doble de tamaño con nitidez suave (mismos nombres de archivo)
+_prod = {}
+for p in sorted((OUT / "img").glob("*/producto-*.webp")):
+    if p.name.endswith("-w640.webp"):
+        continue
+    im = _PI.open(p).convert("RGB")
+    if im.width < 1000:
+        im = im.resize((im.width * 2, im.height * 2), _PI.LANCZOS).filter(_IF.UnsharpMask(radius=1.2, percent=70, threshold=3))
+        im.save(p, "WEBP", quality=90, method=6)
+    _prod[f"/img/{p.parent.name}/{p.name}"] = im.size
+_IMGP = re.compile(r'(<img\b[^>]*\bsrc=")(/img/[^"]+/producto-[^"]+\.webp)("[^>]*?)\bwidth="\d+" height="\d+"')
+for f in OUT.rglob("index.html"):
+    t = o = leer(f)
+    if "/producto-" not in t:
+        continue
+    t = _IMGP.sub(lambda mm: f'{mm.group(1)}{mm.group(2)}{mm.group(3)}width="{_prod[mm.group(2)][0]}" height="{_prod[mm.group(2)][1]}"' if mm.group(2) in _prod else mm.group(0), t)
+    if t != o:
+        escribir(f, t)
+print("fotos de producto afinadas:", len(_prod))
+
 # ═══════════════════════════ sitemap, robots, llms.txt, IndexNow ═══════════════════════════
 urls = [("/", "1.0")] + paginas_nuevas
 escribir(OUT / "sitemap-principal.xml", '<?xml version="1.0" encoding="UTF-8"?><urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">'
