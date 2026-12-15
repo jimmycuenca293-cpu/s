@@ -65,6 +65,8 @@ n_l = 0
 B = "|".join(re.escape(n) for n in BN.values())
 SUBS = [
     (re.compile(r"zonas y zonas con visita a domicilio"), "zonas y municipios con visita a domicilio"),
+    (re.compile(r"\b24 zonas y municipios"), "29 zonas y municipios"),                       # el sitio tiene 29 zonas con página propia
+    (re.compile(r"<b>24</b><span>zonas y municipios"), "<b>29</b><span>zonas y municipios"),
     (re.compile(r"Servicio técnico independiente\. "), ""),
     (re.compile(r"Somos un servicio técnico independiente en Quito, "), "Somos un servicio técnico en Quito, "),
     (re.compile(r" Somos un servicio técnico independiente: no somos el fabricante de (?:%s), y el nombre de la marca se usa solo para indicar qué equipos reparamos\." % B),
