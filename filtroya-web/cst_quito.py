@@ -779,6 +779,96 @@ for f in OUT.rglob("index.html"):
         escribir(f, t)
 print(f"ajustes: títulos acortados {n_t} · descripciones ampliadas {n_d} · fotos repetidas quitadas {n_i}")
 
+# ═══════════════════════════ búsquedas por marca: /<marca>/busquedas/ (solo esa marca) ═══════════════════════════
+_EQS = {"refrigeradoras": ("refrigeradoras", "refrigeradora"), "lavadoras": ("lavadoras", "lavadora"), "secadoras": ("secadoras", "secadora"),
+        "aires-acondicionados": ("aires acondicionados", "aire acondicionado"), "cocinas-y-hornos": ("cocinas y hornos", "cocina"),
+        "lavavajillas": ("lavavajillas", "lavavajillas"), "microondas": ("microondas", "microondas"), "centros-de-lavado": ("centros de lavado", "centro de lavado")}
+_ZSET = {z[0]: z[1] for z in ZONAS}
+
+def _busquedas_marca(b):
+    N = BN[b]; D = OUT / b; base = f"/{b}/"; home = BU(b)
+    plantilla = D / "cobertura" / "index.html"
+    if not plantilla.exists(): return
+    t = leer(plantilla)
+    nombres = {p.name for p in D.iterdir() if p.is_dir()}
+    ex = lambda slug: slug in nombres                                           # noqa: E731
+    pill = lambda txt, slug: f'<a class="pill" href="{base}{slug}/">{esc(txt)}</a>'   # noqa: E731
+    # 1) lo que más se busca (solo páginas que existen en esta marca)
+    gen = [(f"servicio técnico {N} Quito", None), (f"técnico {N} a domicilio en Quito", None), (f"reparación de electrodomésticos {N} en Quito", None)]
+    ps = [f'<a class="pill" href="{home}">{esc(x)}</a>' for x, _ in gen]
+    for txt, sl in [(f"servicio técnico {N} cerca de mí", "centro-de-servicio-cerca-de-mi"), (f"teléfono servicio técnico {N} Quito", "telefono-servicio-tecnico"),
+                    (f"cuánto cuesta reparar un equipo {N} en Quito", "cuanto-cuesta-la-reparacion"), (f"cuánto demora una reparación {N}", "cuanto-demora-una-reparacion"),
+                    (f"garantía {N} en Quito", "garantia"), (f"repuestos {N} Quito", "repuestos"), (f"cobertura servicio técnico {N} en Quito", "cobertura"),
+                    (f"códigos de error {N}", "codigos-de-error"), (f"diagnóstico por síntoma {N}", "diagnostico-por-sintoma")]:
+        if ex(sl): ps.append(pill(txt, sl))
+    cuerpo = sec(f"Lo que más se busca de {N} en Quito", f'<p>Así buscan los clientes de {esc(N)} en Quito. Toca la búsqueda que más se parece a la tuya y entras directo a esa página.</p><div class="pills">{"".join(ps)}</div>')
+    # 2) por equipo
+    eqs = [k for k in _EQS if ex(f"reparacion-{k}")]
+    bl = ""
+    for k in eqs:
+        pl, sg = _EQS[k]
+        bl += f'<h3 style="margin:22px 0 10px">{esc(pl.capitalize())} {esc(N)}</h3><div class="pills">' + "".join(pill(x, f"reparacion-{k}") for x in (
+            f"reparación de {pl} {N} en Quito", f"técnico de {sg} {N} en Quito", f"arreglar {sg} {N} Quito", f"{sg} {N} a domicilio")) + "</div>"
+    if bl: cuerpo += sec(f"Búsquedas por equipo {N}", bl, alt=True)
+    # 3) por zona
+    zs = [z for z in _ZSET if ex(f"servicio-tecnico-{z}")]
+    if zs: cuerpo += sec(f"Servicio técnico {N} por zona de Quito", '<div class="pills">' + "".join(pill(f"servicio técnico {N} en {_ZSET[z]}", f"servicio-tecnico-{z}") for z in zs) + "</div>")
+    # 4) equipo x zona
+    ez = ""
+    for k in eqs:
+        pl, sg = _EQS[k]
+        pz = [z for z in _ZSET if ex(f"reparacion-{k}-{z}")]
+        if pz: ez += f'<details><summary>{esc(pl.capitalize())} {esc(N)} por zona ({len(pz)})</summary><div class="pills">' + "".join(pill(f"{pl} {N} en {_ZSET[z]}", f"reparacion-{k}-{z}") for z in pz) + "</div></details>"
+    if ez: cuerpo += sec(f"{N}: equipo y zona", ez, alt=True)
+    # 5) fallas de esta marca (títulos de sus propias páginas)
+    fl = []
+    for sl in sorted(n for n in nombres if n.startswith("falla-")):
+        mh = re.search(r"<h1>(.*?)</h1>", leer(D / sl / "index.html"), re.S)
+        if mh: fl.append(pill(re.sub(r"<[^>]+>", "", mh.group(1)).strip(), sl))
+    if fl: cuerpo += sec(f"Fallas de equipos {N} que más se buscan", f'<div class="pills">{"".join(fl[:24])}</div>')
+    # 6) preguntas
+    faqs = [(f"¿Cómo encuentro el servicio técnico {N} en mi zona de Quito?", f"Elige tu zona en esta página o escríbenos tu dirección por WhatsApp. Te confirmamos si llegamos a tu barrio con equipos {N}."),
+            (f"¿Qué datos necesito para pedir una visita de {N}?", f"El tipo de equipo, el modelo (está en la etiqueta del equipo), lo que hace o el código que muestra, y tu zona de Quito."),
+            (f"¿Atienden todos los equipos {N}?", f"Atendemos los equipos {N} de las categorías que ves en esta página. Si dudas, escríbenos el modelo y te decimos si podemos revisarlo.")]
+    cuerpo += sec("Preguntas frecuentes", faq_html(faqs), alt=True)
+    # plantilla: cabecera, hero, migas, datos para Google
+    ti = f"Búsquedas de servicio técnico {N} en Quito"
+    de = f"Lo que más buscan los clientes de {N} en Quito: técnico a domicilio, reparación por equipo, fallas y zonas. Entra directo a la página que necesitas."
+    ant = {"ti": re.search(r"<title>(.*?)</title>", t).group(1), "de": re.search(r'<meta name="description" content="([^"]*)"', t).group(1)}
+    cab, resto = t.split("</head>", 1)
+    cab = cab.replace(ant["ti"], esc(ti)).replace(ant["de"], esc(de)).replace(f"{DOM}{base}cobertura/", f"{DOM}{base}busquedas/")
+    m = re.search(r'(<main id="contenido">)(<section class="hero".*?</section>)<div class="w bc">.*?</div>(.*)<!--/cierre--></main>', resto, re.S)
+    if not m: return
+    hero_n = re.sub(r'<span class="bd">[^<]*</span>', f'<span class="bd">{esc(N)} · Búsquedas</span>', m.group(2), count=1)
+    hero_n = re.sub(r"<h1>[^<]*</h1><p>[^<]*</p>", f"<h1>Búsquedas de servicio técnico {esc(N)} en Quito</h1><p>Encuentra rápido la página de tu equipo {esc(N)} o de tu zona de Quito.</p>", hero_n, count=1)
+    mig = f'<div class="w bc"><a href="{home}">Servicio Técnico {esc(N)} en Quito</a> › Búsquedas</div>'
+    resto = resto.replace(m.group(0), m.group(1) + hero_n + mig + cuerpo + "<!--/cierre--></main>")
+    def _ld(mm):
+        j = json.loads(mm.group(1)); g = j.get("@graph", [j])
+        for n in g:
+            if n.get("@type") == "WebPage": n.update({"@id": f"{DOM}{base}busquedas/#pagina", "url": f"{DOM}{base}busquedas/", "name": ti, "description": de})
+            elif n.get("@type") == "BreadcrumbList":
+                n["itemListElement"] = [{"@type": "ListItem", "position": 1, "name": f"Servicio Técnico {N} en Quito", "item": DOM + home},
+                                        {"@type": "ListItem", "position": 2, "name": "Búsquedas", "item": f"{DOM}{base}busquedas/"}]
+            elif n.get("@type") == "FAQPage":
+                n["mainEntity"] = [{"@type": "Question", "name": q, "acceptedAnswer": {"@type": "Answer", "text": a}} for q, a in faqs]
+        return '<script type="application/ld+json">' + json.dumps(j, ensure_ascii=False) + "</script>"
+    out = re.sub(r'<script type="application/ld\+json">(.*?)</script>', _ld, cab + "</head>" + resto, flags=re.S)
+    escribir(D / "busquedas" / "index.html", out)
+    # enlace desde la portada y la cobertura de la propia marca, y mapa del sitio de la marca
+    for pth in (D / "index.html" if b != "samsung" else OUT / "index.html", D / "cobertura" / "index.html"):
+        h = leer(pth); a = f"<h2>Búsquedas relacionadas con {N} en Quito</h2>"
+        if a in h and f'href="{base}busquedas/"' not in h:
+            escribir(pth, h.replace(a, a + f'<a class="pill" href="{base}busquedas/">todas las búsquedas de {esc(N)} en Quito</a>', 1))
+    sm = OUT / f"sitemap-{b}.xml"
+    if sm.exists():
+        x = leer(sm)
+        if f"{base}busquedas/" not in x:
+            escribir(sm, x.replace("</urlset>", f"<url><loc>{DOM}{base}busquedas/</loc><lastmod>{HOY}</lastmod><priority>0.7</priority></url></urlset>"))
+
+for _b in BL: _busquedas_marca(_b)
+print("búsquedas por marca:", sum((OUT / b / "busquedas" / "index.html").exists() for b in BL), "páginas")
+
 # ═══════════════════════════ tarjetas de equipo: iconos en vez de letras, fondo limpio y fotos de producto más nítidas ═══════════════════════════
 from PIL import ImageFilter as _IF   # noqa: E402
 
