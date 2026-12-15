@@ -188,7 +188,7 @@ FOOTER = ('<footer><div class="w"><span class="fl"><b>Servicio Técnico en Quito
           "<div><h3>Marcas</h3>" + ulinks([(BU(b), f"Servicio técnico {BN[b]}") for b in BL]) + "</div>"
           "<div><h3>Zonas</h3>" + ulinks([(f"/servicio-tecnico-en-{z[0]}-quito/", z[1]) for z in ZONAS[:8]] + [("/zonas/", "Todas las zonas")]) + "</div>"
           "<div><h3>Información</h3>" + ulinks([("/quienes-somos/", "Quiénes somos"), ("/contacto/", "Contacto"), ("/terminos-y-condiciones/", "Términos y condiciones"),
-                                                  ("/politica-de-privacidad/", "Política de privacidad"), ("/busquedas/", "Búsquedas populares"), ("/guias/", "Guías"), ("/preguntas-frecuentes/", "Preguntas frecuentes")])
+                                                  ("/politica-de-privacidad/", "Política de privacidad"), ("/busquedas/", "Búsquedas populares"), ("/guias/", "Guías"), ("/fallas-y-codigos-de-error/", "Fallas y códigos de error"), ("/preguntas-frecuentes/", "Preguntas frecuentes")])
           + "<p><small>Los nombres de marcas pertenecen a sus propietarios y se usan solo para indicar los equipos que reparamos.</small></p>"
           f"<p>{esc(TEL)}</p></div></div></div></footer>")
 
@@ -197,8 +197,157 @@ def ld_script(graph):
     return '<script type="application/ld+json">' + json.dumps({"@context": "https://schema.org", "@graph": graph}, ensure_ascii=False) + "</script>"
 
 
+
+# ═══════════════════════════ fotos y contenido extra (equipos, zonas, guías) ═══════════════════════════
+from PIL import Image as _PI          # noqa: E402
+from cst_sitio import QUITO as _Q     # noqa: E402
+
+EXTRA_CSS = (".fig{margin:0}.fig img{width:100%;height:auto;border-radius:16px;display:block}.fig figcaption{font-size:.9rem;color:#5a6b85;margin-top:8px}"
+             ".gal{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:16px;margin:12px 0}"
+             ".gal figure{background:#fff;border-radius:16px;padding:12px;margin:0;box-shadow:0 2px 10px rgba(6,52,74,.1)}"
+             ".gal img{width:100%!important;height:190px!important;aspect-ratio:auto!important;object-fit:contain!important;display:block;border-radius:0!important}.gal figcaption{font-size:.88rem;color:#5a6b85;margin-top:8px;text-align:center}"
+             ".split{display:grid;grid-template-columns:1.15fr 1fr;gap:28px;align-items:center}.split>div>ul:first-child{margin-top:0}@media(max-width:760px){.split{grid-template-columns:1fr}}"
+             ".logos{display:flex;gap:10px;align-items:center;margin-bottom:6px}.logos img{height:30px;width:auto}")
+THEME = THEME + EXTRA_CSS
+_DIM = {}
+
+
+def foto(rel, alt, cls="", lazy=True, w_attr=None):
+    """<img> con srcset si existe la versión liviana. rel: 'marca/archivo.webp' (dentro de /img/)."""
+    p = OUT / "img" / rel
+    if rel not in _DIM:
+        _DIM[rel] = _PI.open(p).size
+    w, h = _DIM[rel]
+    base = rel[:-5]
+    ligera = OUT / "img" / f"{base}-w640.webp"
+    ss = f' srcset="/img/{base}-w640.webp 640w, /img/{rel} {w}w" sizes="(max-width:700px) 92vw, 520px"' if ligera.exists() and w > 640 else ""
+    c = f' class="{cls}"' if cls else ""
+    return f'<img{c} src="/img/{rel}" alt="{esc(alt, True)}" width="{w}" height="{h}"{" loading=\"lazy\"" if lazy else ""} decoding="async"{ss}>'
+
+
+def figura(rel, alt, cap=""):
+    return f'<figure class="fig">{foto(rel, alt)}' + (f"<figcaption>{esc(cap)}</figcaption>" if cap else "") + "</figure>"
+
+
+# fotos de personas sin logo visible de marca, para las páginas multimarca (nombre en /img/, texto alternativo)
+F = {
+    "familia-nevera": ("electrolux/clientes-familia-refrigeradora-electrolux-dispensador.webp", "Familia en su cocina sirviéndose agua de una refrigeradora de puertas dobles"),
+    "lavadora-diag": ("electrolux/tecnico-electrolux-diagnostico-lavadora-multimetro.webp", "Técnico revisando con un multímetro una lavadora de carga frontal en una cocina"),
+    "explica-clienta": ("electrolux/tecnico-electrolux-explicando-diagnostico-a-clienta.webp", "Técnico explicando el diagnóstico de una lavadora a una clienta en su cocina"),
+    "explica-cliente": ("frigidaire/tecnico-frigidaire-explicando-diagnostico-cliente-hogar.webp", "Técnicos explicando el diagnóstico a un cliente en su cocina"),
+    "llegada": ("frigidaire/tecnico-frigidaire-llegada-hogar-herramientas.webp", "Técnico con su maletín de herramientas llegando a una cocina para una visita a domicilio"),
+    "sala": ("samsung/tecnico-explicando-diagnostico-con-tablet.webp", "Técnico explicando un diagnóstico con una tableta a un cliente en la sala de su casa"),
+    "lavanderia": ("whirlpool/familia-whirlpool-lavanderia.webp", "Familia en su cuarto de lavandería junto a una lavadora y una secadora"),
+    "secadora-rep": ("whirlpool/tecnico-whirlpool-reparando-secadora.webp", "Técnico reparando una secadora en la lavandería de una casa"),
+}
+POOLS = {"refrigeradoras": ["familia-nevera", "explica-cliente", "llegada"], "lavadoras": ["lavadora-diag", "explica-clienta", "lavanderia"],
+         "secadoras": ["secadora-rep", "lavanderia", "lavadora-diag"], "centros-de-lavado": ["lavadora-diag", "lavanderia", "explica-clienta"],
+         "default": ["explica-cliente", "llegada", "sala", "explica-clienta", "lavanderia", "secadora-rep", "familia-nevera", "lavadora-diag"]}
+
+
+def pick_foto(ruta, salto=0):
+    pool = POOLS["default"]
+    for k in ("refrigeradoras", "lavadoras", "secadoras", "centros-de-lavado"):
+        if k in ruta:
+            pool = POOLS[k]
+            break
+    h = sum(ord(c) for c in ruta)
+    return F[pool[(h + salto) % len(pool)]]
+
+
+# fotos de producto por equipo (las marcas salen en la foto): archivo, texto alternativo, pie
+GAL = {
+    "refrigeradoras": [("general-electric/producto-refrigeradora-ge-side-by-side-inox.webp", "Refrigeradora side by side de acero inoxidable", "Side by side"),
+                       ("lg/producto-nevera-lg-french-door-negra.webp", "Refrigeradora French Door de acabado oscuro", "French Door"),
+                       ("general-electric/producto-refrigeradora-ge-negra-dispensador-agua.webp", "Refrigeradora negra con dispensador de agua", "Con dispensador")],
+    "lavadoras": [("electrolux/producto-lavadora-carga-frontal-electrolux.webp", "Lavadora de carga frontal gris", "Carga frontal"),
+                  ("lg/producto-lavadora-lg-carga-frontal-gris.webp", "Lavadora de carga frontal de acero", "Carga frontal"),
+                  ("lg/producto-lavadora-lg-carga-superior-negra.webp", "Lavadora de carga superior negra", "Carga superior")],
+    "secadoras": [("electrolux/producto-secadora-electrolux.webp", "Secadora blanca de carga frontal", "Secadora a gas o eléctrica"),
+                  ("whirlpool/producto-secadora-whirlpool.webp", "Secadora blanca de carga superior", "Carga superior"),
+                  ("lg/producto-secadora-lg-blanca-carga-frontal.webp", "Secadora blanca de carga frontal con puerta de vidrio", "Carga frontal")],
+    "aires-acondicionados": [("general-electric/producto-aire-acondicionado-ge-split-blanco.webp", "Aire acondicionado tipo split de pared", "Tipo split")],
+    "cocinas-y-hornos": [("electrolux/producto-estufa-electrolux.webp", "Cocina empotrable a gas de vidrio negro", "Cubierta a gas"),
+                         ("mabe/producto-horno-empotrado-mabe.webp", "Horno empotrado eléctrico", "Horno empotrado"),
+                         ("whirlpool/producto-estufa-whirlpool.webp", "Estufa a gas con horno de acero", "Estufa con horno")],
+    "lavavajillas": [("lg/producto-lavavajillas-lg.webp", "Lavavajillas de acero inoxidable", "Acero inoxidable"),
+                     ("whirlpool/producto-lavavajillas-whirlpool.webp", "Lavavajillas empotrable plateado", "Empotrable")],
+    "microondas": [("general-electric/producto-microondas-ge-espejo-digital.webp", "Microondas digital con puerta de espejo", "Digital")],
+    "centros-de-lavado": [("lg/producto-centro-lavado-lg-torre-gris.webp", "Centro de lavado en torre gris", "Torre lavadora y secadora")],
+}
+REVISA = {
+    "refrigeradoras": (["Sensor de temperatura, termostato y placa de control.", "Ventilador del evaporador y sistema de deshielo.", "Compresor, relé de arranque y protector térmico.", "Sellos de las puertas, drenaje y válvula de agua del dispensador."],
+                       ["Enfría poco o nada, o forma hielo en el fondo.", "Hace un zumbido, chasquido o ruido nuevo.", "Gotea agua por dentro o por debajo.", "El compresor arranca y se detiene a cada rato."]),
+    "lavadoras": (["Bomba de desagüe y manguera.", "Válvula de entrada de agua y presostato.", "Rodamientos, amortiguadores y correa o motor.", "Sensor de la puerta y placa electrónica."],
+                  ["No llena de agua o no desagua.", "No centrifuga o vibra con fuerza.", "La puerta no abre o no cierra.", "Muestra un código de error que se repite."]),
+    "secadoras": (["Resistencia o quemador y fusible térmico.", "Termostato y sensor de humedad.", "Correa, rodillos y motor.", "Filtro de pelusa y ducto de salida."],
+                  ["No calienta o tarda mucho en secar.", "Se apaga sola o se recalienta.", "Hace ruido al girar.", "Huele a quemado."]),
+    "aires-acondicionados": (["Filtros, serpentines y drenaje.", "Nivel de gas, presiones y fugas.", "Compresor, capacitor y ventiladores.", "Tarjeta electrónica y sensores."],
+                             ["No enfría como antes.", "Gotea agua dentro de la casa.", "Tiene mal olor o hace ruido.", "Se apaga solo o muestra un código."]),
+    "cocinas-y-hornos": (["Encendedores, quemadores y válvulas de gas.", "Resistencias, termostato y ventilador del horno.", "Perillas, selectores y placa de control.", "Empaque y bisagras de la puerta del horno."],
+                         ["Los quemadores no encienden o la llama es irregular.", "El horno no calienta o calienta mal.", "La puerta no cierra bien.", "La placa de inducción marca error."]),
+    "lavavajillas": (["Bomba de drenaje y filtro inferior.", "Brazos de lavado y boquillas.", "Válvula de entrada de agua y sensores de nivel.", "Resistencia de secado y placa de control."],
+                     ["No drena y deja agua en el fondo.", "No lava bien o deja residuos blancos.", "Gotea.", "No enciende o no avanza el ciclo."]),
+    "microondas": (["Magnetrón, capacitor y diodo de alta tensión.", "Fusibles, interruptores y seguro de la puerta.", "Motor del plato giratorio.", "Panel de control."],
+                   ["No calienta.", "Hace chispas dentro.", "El plato no gira.", "La puerta no cierra bien."]),
+    "centros-de-lavado": (["Bomba de desagüe y válvulas de la parte de lavado.", "Ventilación y sensores de la parte de secado.", "Rodamientos, correa y motor.", "Placa electrónica común a las dos partes."],
+                          ["No centrifuga o no seca bien.", "Hace ruido o vibra.", "Muestra un código de error.", "Una parte funciona y la otra no."]),
+}
+
+
+def extra_equipo(e):
+    rev, sen = REVISA[e["k"]]
+    gal = GAL.get(e["k"], [])
+    marcas = ", ".join(BN[b] for b in BRAND_EQ[e["k"]])
+    s1 = sec(f"Qué revisa el técnico en {e['art']}", '<div class="split"><div><ul>' + "".join(f"<li>{esc(x)}</li>" for x in rev) + "</ul>"
+             f"<p>En la visita el técnico revisa el equipo contigo presente, te explica la causa y te da el valor por escrito antes de reparar.</p></div>" + figura(*pick_foto(R_EQ(e), 1), "Diagnóstico a domicilio en Quito") + "</div>")
+    s2 = sec(f"Señales de que {e['art']} necesita un técnico", "<ul>" + "".join(f"<li>{esc(x)}</li>" for x in sen) + "</ul>"
+             "<p>Si notas una de estas señales, deja de usar el equipo si hay olor a quemado o chispas y pide una revisión: una falla pequeña es más barata de reparar que una grande.</p>", alt=True)
+    s3 = ""
+    if gal:
+        s3 = sec(f"Tipos de {e['n']} que reparamos", f"<p>Atendemos {e['n']} de {marcas}. Algunos tipos frecuentes:</p>"
+                 '<div class="gal">' + "".join(f"<figure>{foto(r, a)}<figcaption>{esc(c)}</figcaption></figure>" for r, a, c in gal) + "</div>")
+    return s1 + s2 + s3
+
+
+def extra_zona(zs):
+    zn = ZN[zs]
+    k = Z2S.get(zs, (None, ""))[0]
+    zx = _Q["zx"].get(k) if k else None
+    cl = _Q["clima"].get(k) if k else None
+    if not zx:
+        return ""
+    viv, acc, barrios = zx
+    t1 = (f"<p>En {zn} predominan {viv}. Para que la visita sea ágil conviene tener en cuenta {acc}.</p>"
+          f"<p>En este sector atendemos barrios como {barrios}. Escríbenos con tu dirección y la marca del equipo y coordinamos el día y la franja.</p>")
+    t2 = (f"<p>En esta parte de Quito pesan {cl}. Por eso, además de reparar, el técnico te recomienda cómo proteger tus equipos: protector de voltaje, ventilación y limpieza periódica.</p>"
+          + f"<p>{esc(_Q['intro_clima'])}</p>")
+    return sec(f"Cómo es la visita en {zn}", '<div class="split"><div>' + t1 + "</div>" + figura(*pick_foto(R_ZN(zs), 1), f"Visita a domicilio en {zn}") + "</div>") \
+        + sec(f"El clima de Quito y tus equipos en {zn}", t2, alt=True)
+
+
+def enriquecer(ruta, main):
+    # foto a la derecha del título en las páginas multimarca (misma estructura que las páginas de marca)
+    if '<section class="hero" style="--bgi:none"><div class="w"><div>' in main and "<img" not in main.split("</section>", 1)[0]:
+        rel, alt = pick_foto(ruta)
+        main = main.replace("</div></div></section>", "</div>" + foto(rel, alt, lazy=False) + "</div></section>", 1)
+    ex = ""
+    if ruta in EQ_RUTA:
+        ex = extra_equipo(EQ_RUTA[ruta])
+    elif ruta in ZN_RUTA:
+        ex = extra_zona(ZN_RUTA[ruta])
+    if ex:
+        m = re.search(r'<section class="s(?: alt)?"[^>]*><div class="w"><h2>Preguntas frecuentes</h2>', main)
+        if m:
+            main = main[:m.start()] + ex + main[m.start():]
+        else:
+            main += ex
+    return main
+
+
 def pagina(ruta, titulo, desc, main, graph, home=False, image=None):
     url = DOM + ruta
+    main = enriquecer(ruta, main)
     gsc = "".join(f'<meta name="google-site-verification" content="{g}">' for g in GSC) if home else ""
     img = image or LOGO
     head = ('<!doctype html><html lang="es-EC"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">'
@@ -207,7 +356,7 @@ def pagina(ruta, titulo, desc, main, graph, home=False, image=None):
             '<meta name="geo.region" content="EC-P"><meta name="geo.placename" content="Quito"><meta name="twitter:card" content="summary_large_image">'
             '<meta name="theme-color" content="#0b4f6c"><meta name="robots" content="index,follow,max-image-preview:large,max-snippet:-1">' + gsc +
             f'<meta property="og:type" content="website"><meta property="og:title" content="{esc(titulo, True)}"><meta property="og:description" content="{esc(desc, True)}">'
-            f'<meta property="og:url" content="{url}"><meta property="og:locale" content="es_CO"><meta property="og:site_name" content="{NOMBRE}">'
+            f'<meta property="og:url" content="{url}"><meta property="og:locale" content="es_EC"><meta property="og:site_name" content="{NOMBRE}">'
             f'<meta name="twitter:title" content="{esc(titulo, True)}"><meta name="twitter:description" content="{esc(desc, True)}">'
             f'<meta property="article:modified_time" content="{HOY}"><meta property="og:image" content="{img}"><meta name="twitter:image" content="{img}">'
             + ICON + CSS + f"<style>{THEME}</style>" + ld_script(graph) + "</head>")
@@ -288,6 +437,8 @@ def reg(ruta, pr="0.6"):
 R_EQ = lambda e: f"/reparacion-de-{e['k']}-en-quito/"            # noqa: E731
 R_ZN = lambda z: f"/servicio-tecnico-en-{z}-quito/"              # noqa: E731
 R_EZ = lambda e, z: f"/reparacion-de-{e['k']}-en-{z}-quito/"     # noqa: E731
+EQ_RUTA = {R_EQ(e): e for e in EQ}
+ZN_RUTA = {R_ZN(z[0]): z[0] for z in ZONAS}
 cards_marca = "".join(f'<a class="card l" href="{BU(b)}"><span class="t">Servicio técnico {esc(BN[b])}</span><br><small>Equipos, fallas, códigos de error y zonas de {esc(BN[b])} en Quito</small></a>' for b in BL)
 cards_eq = "".join(f'<a class="card l" href="{R_EQ(e)}"><span class="t">{esc(e["t"])}</span><br><small>{esc(e["f"][0].capitalize())}, {esc(e["f"][1])} y más</small></a>' for e in EQ)
 pills_zona = "".join(f'<a class="pill" href="{R_ZN(z[0])}">{esc(z[1])}</a>' for z in ZONAS)
@@ -511,14 +662,58 @@ GUIAS = [
       ("Secadora", "<ul><li>Limpia el filtro de pelusa después de cada ciclo.</li><li>Revisa que el ducto de salida no esté doblado ni tapado.</li></ul>"
        + CTA)],
      [("¿Cada cuánto conviene revisar mis equipos?", "Con el uso diario conviene una limpieza básica cada cierto tiempo y una revisión técnica cuando notes ruidos, fallas o un consumo distinto al habitual.")]),
+    ("/guias/senales-de-que-tu-refrigeradora-necesita-un-tecnico/", "Señales de que tu refrigeradora necesita un técnico",
+     "Seis señales de que tu refrigeradora necesita revisión: no enfría, hielo de más, goteo, ruidos, compresor que no para o dispensador que no sirve.",
+     "Señales de que tu refrigeradora necesita un técnico", "Detectar la falla a tiempo evita perder alimentos y que el daño crezca.",
+     [("Las señales más comunes", "<ul><li><strong>No enfría o enfría poco:</strong> el congelador puede enfriar y la parte de abajo no, por ejemplo cuando el ventilador del evaporador se detiene.</li><li><strong>Forma hielo de más:</strong> escarcha en el fondo o en las paredes suele indicar un problema de deshielo o de sellos.</li><li><strong>Gotea agua:</strong> por dentro o por debajo, casi siempre es un drenaje tapado o una válvula de agua.</li><li><strong>Ruidos nuevos:</strong> zumbidos, chasquidos o golpes rítmicos.</li><li><strong>El compresor no para o arranca a cada rato.</strong></li><li><strong>El dispensador no saca agua o hielo.</strong></li></ul>"),
+      ("Qué puedes hacer antes de llamar", "<ul><li>Revisa que esté enchufada y que la temperatura esté bien configurada.</li><li>Limpia el polvo del condensador y deja espacio de ventilación.</li><li>Saca los alimentos que se puedan dañar si el equipo lleva horas sin enfriar.</li></ul>"),
+      ("Cuándo pedir un técnico", "<p>Si las señales se repiten después de revisar lo básico, pide una visita. El técnico diagnostica en tu casa y te da el valor por escrito antes de reparar.</p>" + CTA)],
+     [("¿Qué hago si mi refrigeradora dejó de enfriar y tengo alimentos adentro?", "Mantén las puertas cerradas para conservar el frío, pasa lo que puedas a una nevera portátil con hielo y pide una revisión lo antes posible.")]),
+    ("/guias/lavadora-no-centrifuga-o-no-desagua-que-revisar/", "Lavadora que no centrifuga o no desagua: qué revisar",
+     "Qué revisar si tu lavadora no centrifuga, no desagua o deja agua en el tambor: filtro, manguera, carga y cuándo llamar al técnico.",
+     "Lavadora que no centrifuga o no desagua: qué revisar", "Casi siempre es algo sencillo de revisar antes de llamar; si persiste, hay que mirar bomba, sensores o placa.",
+     [("Revisa esto primero", "<ul><li>Que la manguera de desagüe no esté doblada ni tapada.</li><li>El filtro de la bomba: pelusas, monedas o prendas pequeñas pueden bloquearlo.</li><li>Que la carga esté bien repartida: una carga pesada de un solo lado impide centrifugar.</li><li>Que la puerta cierre bien.</li></ul>"),
+      ("Si sigue fallando", "<p>Puede ser la bomba de desagüe, el sensor de nivel o de la puerta, un rodamiento o la placa electrónica. Si la lavadora muestra un código de error que se repite al reiniciar, anótalo y envíanoslo.</p>" + CTA)],
+     [("¿Por qué mi lavadora deja agua en el tambor?", "Suele ser un desagüe o un filtro tapado, o una bomba que no funciona. Si ya revisaste el filtro y la manguera, pide una revisión.")]),
+    ("/guias/secadora-que-no-seca-o-se-recalienta/", "Secadora que no seca o se recalienta: causas y qué hacer",
+     "Por qué una secadora no seca o se recalienta: filtro de pelusa, ducto de salida, resistencia o sensor, y cuándo desconectarla.",
+     "Secadora que no seca o se recalienta: causas y qué hacer", "La pelusa acumulada es la causa más común; otras causas son la resistencia, el termostato o el sensor.",
+     [("Causas frecuentes", "<ul><li><strong>Filtro de pelusa lleno:</strong> límpialo después de cada ciclo.</li><li><strong>Ducto de salida doblado o tapado:</strong> la humedad no sale y el ciclo se alarga.</li><li><strong>Resistencia o quemador, termostato o sensor</strong> con falla.</li></ul>"),
+      ("Seguridad", "<p>Si la secadora huele a quemado o se recalienta, desconéctala y no la uses hasta que un técnico la revise.</p>" + CTA)],
+     [("¿Es seguro usar una secadora que huele a quemado?", "No. Desconéctala y pide una revisión: puede haber pelusa acumulada o una pieza recalentada.")]),
+    ("/guias/cocinas-y-hornos-cuidados-y-senales-de-alerta/", "Cocinas y hornos: cuidados y señales de alerta",
+     "Cuidados básicos para cocinas y hornos y qué hacer si hueles a gas, los quemadores no encienden o el horno calienta mal.",
+     "Cocinas y hornos: cuidados y señales de alerta", "La seguridad con el gas va primero; el resto son revisiones sencillas.",
+     [("Si hueles a gas", "<p>Cierra la llave de paso, abre ventanas, no accciones interruptores ni enciendas llamas y llama a tu proveedor de gas. No uses la cocina hasta que la revise un técnico.</p>".replace("accciones", "accione")),
+      ("Señales de que necesita revisión", "<ul><li>Los quemadores no encienden o la llama es amarilla o irregular.</li><li>El horno no calienta o calienta mal.</li><li>La puerta del horno no cierra bien.</li><li>La perilla no gira o la placa marca error.</li></ul>" + CTA)],
+     [("¿Cada cuánto debo limpiar los quemadores?", "Con cada derrame y a fondo cada cierto tiempo: los residuos tapan los orificios y hacen que la llama sea irregular.")]),
 ]
 for ruta, t_, d_, h1, lead, secs, faqs in GUIAS:
-    cuerpo = "".join(sec(h, c, alt=(i % 2 == 1)) for i, (h, c) in enumerate(secs)) + sec("Preguntas frecuentes", faq_html(faqs), alt=True) \
+    _fr, _fa = pick_foto(ruta, 1)
+    cuerpo = "".join(sec(h, (('<div class="split"><div>' + c + "</div>" + figura(_fr, _fa) + "</div>") if i == 0 else c), alt=(i % 2 == 1)) for i, (h, c) in enumerate(secs)) + sec("Preguntas frecuentes", faq_html(faqs), alt=True) \
         + sec("Más guías", ulinks([(g[0], g[1]) for g in GUIAS if g[0] != ruta] + [("/preguntas-frecuentes/", "Preguntas frecuentes")]))
     pg(ruta, t_ + " | Quito", d_, h1, lead, "Quito · guía", cuerpo, faqs, [("/guias/", "Guías")])
 pg("/guias/", "Guías para el cuidado de tus electrodomésticos en Quito", "Guías prácticas para Quito: altura, frío y lluvias, picos de voltaje, reparar o cambiar y qué datos enviar para pedir un técnico.",
    "Guías de cuidado de electrodomésticos en Quito", "Consejos prácticos para cuidar tus equipos y pedir el servicio técnico a domicilio.", "Quito · guías",
    sec("Todas las guías", '<div class="g c3">' + "".join(f'<a class="card l" href="{g[0]}"><span class="t">{esc(g[1])}</span><br><small>{esc(g[2])}</small></a>' for g in GUIAS) + "</div>"))
+def _hub():
+    bloques = ""
+    for b in BL:
+        enl = []
+        for sl, tx in (("codigos-de-error", "Códigos de error"), ("fallas", "Fallas frecuentes"), ("cuanto-cuesta-la-reparacion", "Cuánto cuesta la reparación"),
+                       ("cuanto-demora-una-reparacion", "Cuánto demora"), ("garantia", "Garantía"), ("preguntas-frecuentes", "Preguntas frecuentes"), ("guia-de-cuidado", "Guía de cuidado")):
+            if (OUT / b / sl / "index.html").exists():
+                enl.append((f"/{b}/{sl}/", f"{tx} {BN[b]}"))
+        lg = f'<div class="logos"><img src="/img/logos/{b}.png" alt="Logo {esc(BN[b], True)}" height="30" loading="lazy"></div>' if (OUT / "img" / "logos" / f"{b}.png").exists() else ""
+        bloques += f'<div class="card">{lg}<h3>{esc(BN[b])}</h3>' + ulinks([(BU(b), f"Servicio técnico {BN[b]} en Quito")] + enl) + "</div>"
+    return '<div class="g c3">' + bloques + "</div>"
+
+
+pg("/fallas-y-codigos-de-error/", "Fallas y códigos de error por marca en Quito", "Fallas frecuentes y códigos de error de Samsung, LG, Whirlpool, Mabe, Frigidaire, Electrolux, General Electric, Haceb y KitchenAid: qué significan y cuándo llamar al técnico.",
+   "Fallas y códigos de error por marca", "Encuentra la página de tu marca para ver sus fallas, códigos de error, garantía y cuánto demora una reparación.", "Quito · fallas y códigos",
+   sec("Elige tu marca", "<p>Cada marca tiene sus propias páginas de fallas y códigos de error, con pasos para revisar antes de llamar.</p>" + _hub())
+   + sec("Si el equipo muestra un código", "<p>Anota el código tal como aparece en la pantalla, la marca y el modelo, y envíanoslos por WhatsApp. Si el código se repite después de reiniciar el equipo, es mejor pedir una revisión.</p>" + CTA, alt=True)
+   + sec("Guías para revisar antes de llamar", ulinks([(g[0], g[1]) for g in GUIAS])))
 FAQ_P = FAQ_GEN + [
     ("¿Atienden fuera de Quito?", "Atendemos las zonas y los valles de la lista de zonas. Para otro lugar, escríbenos por WhatsApp y te confirmamos si podemos llegar."),
     ("¿Cuánto demora la visita?", "Coordinamos por WhatsApp el día y la franja según tu zona; te confirmamos la disponibilidad al escribirnos."),
@@ -533,7 +728,7 @@ pg("/preguntas-frecuentes/", "Preguntas frecuentes del servicio técnico en Quit
 
 # ═══════════════════════════ enlaces desde las páginas de cada marca hacia el sitio multimarca ═══════════════════════════
 n_f = 0
-ENL = '<div class="w"><p><a href="/marcas/">Todas las marcas en Quito</a> · <a href="/zonas/">Zonas de Quito</a> · <a href="/busquedas/">Búsquedas populares</a> · <a href="/guias/">Guías</a> · <a href="/preguntas-frecuentes/">Preguntas frecuentes</a></p></div></footer>'
+ENL = '<div class="w"><p><a href="/marcas/">Todas las marcas en Quito</a> · <a href="/zonas/">Zonas de Quito</a> · <a href="/busquedas/">Búsquedas populares</a> · <a href="/guias/">Guías</a> · <a href="/fallas-y-codigos-de-error/">Fallas y códigos</a> · <a href="/preguntas-frecuentes/">Preguntas frecuentes</a></p></div></footer>'
 for b in BL:
     for f in (OUT / b).rglob("index.html"):
         t = leer(f)
@@ -595,7 +790,7 @@ L = [f"# {NOMBRE}", f"> Servicio técnico a domicilio en Quito, Ecuador, de toda
 L += [f"- [Reparación de {e['n']} en Quito]({DOM}{R_EQ(e)})" for e in EQ]
 L += ["", "## Marcas"] + [f"- [Servicio técnico {BN[b]} en Quito]({DOM}/{b}/)" for b in BL]
 L += ["", "## Zonas", f"- [Todas las zonas de Quito]({DOM}/zonas/)"] + [f"- [{z[1]}]({DOM}{R_ZN(z[0])})" for z in ZONAS]
-L += ["", "## Información", f"- [Contacto]({DOM}/contacto/)", f"- [Quiénes somos]({DOM}/quienes-somos/)", f"- [Búsquedas populares]({DOM}/busquedas/)", f"- [Guías]({DOM}/guias/)", f"- [Preguntas frecuentes]({DOM}/preguntas-frecuentes/)"]
+L += ["", "## Información", f"- [Contacto]({DOM}/contacto/)", f"- [Quiénes somos]({DOM}/quienes-somos/)", f"- [Búsquedas populares]({DOM}/busquedas/)", f"- [Guías]({DOM}/guias/)", f"- [Fallas y códigos de error]({DOM}/fallas-y-codigos-de-error/)", f"- [Preguntas frecuentes]({DOM}/preguntas-frecuentes/)"]
 escribir(OUT / "llms.txt", "\n".join(L) + "\n")
 ex = [q.stem for q in OUT.glob("*.txt") if re.fullmatch(r"[0-9a-f]{32}", q.stem)]
 key = ex[0] if ex else secrets.token_hex(16)
