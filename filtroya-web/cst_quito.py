@@ -470,23 +470,8 @@ g_home = [NEGOCIO, {"@type": "WebSite", "@id": DOM + "/#sitio", "url": DOM + "/"
 
 # ═══════════════════════════ portada = Samsung, con la oferta de refrigeradoras de todas las marcas ═══════════════════════════
 _home = leer(OUT / "index.html")
-_otras = [b for b in BL if b != "samsung"]
-_pills = "".join(f'<a class="pill" href="{BU(b)}">Refrigeradora {esc(BN[b])}</a>' for b in _otras)
-_sec = ('<section class="s alt" id="todas-las-marcas"><div class="w"><h2>Refrigeradoras de todas las marcas</h2>'
-        "<p>Samsung es nuestra marca principal, y también reparamos refrigeradoras de las demás marcas en Quito. "
-        "Escríbenos por WhatsApp con la marca, el modelo y la falla, y coordinamos la visita a domicilio.</p>"
-        f'<div class="pills"><a class="pill" href="/reparacion-de-refrigeradoras-en-quito/">Reparación de refrigeradoras en Quito</a>{_pills}'
-        '<a class="pill" href="/marcas/">Ver todas las marcas</a></div></div></section>')
-_a = '<section class="stats">'
-assert _home.count(_a) == 1
-_home = _home.replace(_a, _sec + _a, 1)
-_b = "<p><a href=\"/samsung/quienes-somos/\">Conoce más sobre nosotros</a></p>"
-if _home.count(_b) == 1:
-    _home = _home.replace(_b, "<p>Reparamos refrigeradoras de todas las marcas.</p>" + _b)
-_old_d = re.search(r'<meta name="description" content="[^"]*">', _home).group(0)
-_new_d = '<meta name="description" content="Servicio técnico Samsung en Quito y servicio técnico de refrigeradoras de todas las marcas. Reparación a domicilio y WhatsApp.">'
-_home = _home.replace(_old_d, _new_d, 1)
-_home = _home.replace('<a href="/samsung/cobertura/">Zonas</a>', '<a href="/marcas/">Todas las marcas</a><a href="/samsung/cobertura/">Zonas</a>', 1)
+# La portada es solo de Samsung: sin enlaces ni nombres de otras marcas (cada marca tiene su propia página).
+_home = _home.replace('<a href="/marcas/">Todas las marcas</a>', "")
 escribir(OUT / "index.html", _home)
 
 # ═══════════════════════════ /marcas/ ═══════════════════════════
@@ -727,15 +712,7 @@ pg("/preguntas-frecuentes/", "Preguntas frecuentes del servicio técnico en Quit
    sec("Preguntas frecuentes", faq_html(FAQ_P)) + sec("Guías", ulinks([(g[0], g[1]) for g in GUIAS]), alt=True), FAQ_P)
 
 # ═══════════════════════════ enlaces desde las páginas de cada marca hacia el sitio multimarca ═══════════════════════════
-n_f = 0
-ENL = '<div class="w"><p><a href="/marcas/">Todas las marcas en Quito</a> · <a href="/zonas/">Zonas de Quito</a> · <a href="/busquedas/">Búsquedas populares</a> · <a href="/guias/">Guías</a> · <a href="/fallas-y-codigos-de-error/">Fallas y códigos</a> · <a href="/preguntas-frecuentes/">Preguntas frecuentes</a></p></div></footer>'
-for b in BL:
-    for f in (OUT / b).rglob("index.html"):
-        t = leer(f)
-        if "</footer>" in t and 'href="/marcas/"' not in t:
-            escribir(f, t.replace("</footer>", ENL, 1))
-            n_f += 1
-print("pie de marcas con enlaces al sitio multimarca:", n_f)
+
 
 # ═══════════════════════════ ajustes finales en todas las páginas ═══════════════════════════
 def fit_title(ti):
@@ -773,6 +750,31 @@ for f in OUT.rglob("index.html"):
         visto.add(u)
         return mm.group(0)
     t = IMG.sub(quita, t)
+    # datos para Google de las páginas de marca: solo la marca de la página (sin la lista de las otras marcas)
+    rel = f.relative_to(OUT).parts
+    own = rel[0] if rel and rel[0] in BL else ("samsung" if len(rel) == 1 else None)
+    if own:
+        otras = {f"Servicio técnico {BN[x]}" for x in BL if x != own}
+
+        def _ld(mm):
+            try:
+                j = json.loads(mm.group(1))
+            except Exception:
+                return mm.group(0)
+
+            def limpia(o):
+                if isinstance(o, dict):
+                    for k, v in list(o.items()):
+                        if k == "knowsAbout" and isinstance(v, list):
+                            o[k] = [x for x in v if x not in otras]
+                        else:
+                            limpia(v)
+                elif isinstance(o, list):
+                    for v in o:
+                        limpia(v)
+            limpia(j)
+            return '<script type="application/ld+json">' + json.dumps(j, ensure_ascii=False) + "</script>"
+        t = re.sub(r'<script type="application/ld\+json">(.*?)</script>', _ld, t, flags=re.S)
     if t != o:
         escribir(f, t)
 print(f"ajustes: títulos acortados {n_t} · descripciones ampliadas {n_d} · fotos repetidas quitadas {n_i}")
